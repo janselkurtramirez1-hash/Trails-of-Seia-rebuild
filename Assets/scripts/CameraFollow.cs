@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public enum CameraFollowMode
@@ -23,6 +24,25 @@ public class CameraFollow : MonoBehaviour
 	private Vector3 m_maxBounds;
 	private bool m_hasBounds;
 
+	private Camera m_camera;
+	private float m_baseView;
+	private float m_zoomFactor = 1f;
+	private Coroutine m_zoomRoutine;
+
+	private Vector3 m_appliedShake;
+	private float m_shakeMagnitude;
+	private float m_shakeDuration;
+	private float m_shakeTimer;
+
+	private void Awake()
+	{
+		m_camera = GetComponent<Camera>();
+		if (m_camera == null) m_camera = Camera.main;
+
+		if (m_camera != null)
+			m_baseView = m_camera.orthographic ? m_camera.orthographicSize : m_camera.fieldOfView;
+	}
+
 	private void Start()
 	{
 		if (startingDivision != null)
@@ -31,6 +51,8 @@ public class CameraFollow : MonoBehaviour
 
 	private void FixedUpdate()
 	{
+		RemoveShake();
+
 		if (Mode != CameraFollowMode.Following || target == null) return;
 
 		Vector3 desiredPosition = target.localPosition + offset;
@@ -48,6 +70,92 @@ public class CameraFollow : MonoBehaviour
 		transform.localPosition = smoothedPosition;
 	}
 
+	private void LateUpdate()
+	{
+		RemoveShake();
+
+		if (m_shakeTimer <= 0f) return;
+
+		m_shakeTimer -= Time.unscaledDeltaTime;
+		float fade = Mathf.Clamp01(m_shakeTimer / m_shakeDuration);
+		float magnitude = m_shakeMagnitude * fade * fade;
+		float time = Time.unscaledTime * 35f;
+
+		m_appliedShake = new Vector3(
+			(Mathf.PerlinNoise(time, 0.37f) - 0.5f) * 2f * magnitude,
+			(Mathf.PerlinNoise(7.13f, time) - 0.5f) * 2f * magnitude,
+			0f);
+
+		transform.localPosition += m_appliedShake;
+	}
+
+	private void RemoveShake()
+	{
+		if (m_appliedShake == Vector3.zero) return;
+
+		transform.localPosition -= m_appliedShake;
+		m_appliedShake = Vector3.zero;
+	}
+
+	public void Shake(float magnitude, float duration)
+	{
+		if (duration <= 0f) return;
+
+		m_shakeMagnitude = magnitude;
+		m_shakeDuration = duration;
+		m_shakeTimer = duration;
+	}
+
+	public void ZoomPulse(float factor, float inTime, float outTime)
+	{
+		if (m_camera == null) return;
+
+		if (m_zoomRoutine != null)
+			StopCoroutine(m_zoomRoutine);
+
+		m_zoomRoutine = StartCoroutine(ZoomPulseRoutine(factor, inTime, outTime));
+	}
+
+	private IEnumerator ZoomPulseRoutine(float factor, float inTime, float outTime)
+	{
+		float from = m_zoomFactor;
+		float t = 0f;
+
+		while (t < inTime)
+		{
+			t += Time.unscaledDeltaTime;
+			m_zoomFactor = Mathf.Lerp(from, factor, Mathf.SmoothStep(0f, 1f, t / inTime));
+			ApplyZoom();
+			yield return null;
+		}
+
+		m_zoomFactor = factor;
+		ApplyZoom();
+
+		t = 0f;
+		while (t < outTime)
+		{
+			t += Time.unscaledDeltaTime;
+			m_zoomFactor = Mathf.Lerp(factor, 1f, Mathf.SmoothStep(0f, 1f, t / outTime));
+			ApplyZoom();
+			yield return null;
+		}
+
+		m_zoomFactor = 1f;
+		ApplyZoom();
+		m_zoomRoutine = null;
+	}
+
+	private void ApplyZoom()
+	{
+		if (m_camera == null) return;
+
+		if (m_camera.orthographic)
+			m_camera.orthographicSize = m_baseView * m_zoomFactor;
+		else
+			m_camera.fieldOfView = m_baseView * m_zoomFactor;
+	}
+
 	public void SetTarget(Transform targetToSet)
 	{
 		target = targetToSet;
@@ -55,6 +163,8 @@ public class CameraFollow : MonoBehaviour
 
 	public void SnapToDivision(CameraDivisionZone zone)
 	{
+		RemoveShake();
+
 		Mode = CameraFollowMode.Fixed;
 		m_hasBounds = false;
 

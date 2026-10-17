@@ -6,6 +6,7 @@ TagManager:
   tags:
   - Foreground
   - Ground
+  - FxTemporaire
   layers:
   - Default
   - TransparentFX
@@ -60,6 +61,9 @@ TagManager:
     locked: 0
   - name: foreground
     uniqueID: 4061851137
+    locked: 0
+  - name: UI
+    uniqueID: 4118664805
     locked: 0
   m_RenderingLayers:
   - Default

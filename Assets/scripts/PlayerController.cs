@@ -262,7 +262,7 @@ public class PlayerController : MonoBehaviour
 			return;
 		}
 
-		if (basicAttack != null && aim != null && InputSystem.BasicAttackHeld())
+		if (basicAttack != null && aim != null && InputSystem.BasicAttackHeld() && (sword == null || !sword.ConsumesAttackInput))
 		{
 			basicAttack.TryFire(aim.AimDirection, aim.AimAngleDegrees);
 		}

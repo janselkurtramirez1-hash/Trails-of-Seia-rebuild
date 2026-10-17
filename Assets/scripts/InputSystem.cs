@@ -66,5 +66,10 @@ public class InputSystem : MonoBehaviour
 	{
 		return Input.mousePosition;
 	}
+	
+	public static bool SwordHeld()
+	{
+		return Input.GetButton(SwordInput);
+	}
 
 }
