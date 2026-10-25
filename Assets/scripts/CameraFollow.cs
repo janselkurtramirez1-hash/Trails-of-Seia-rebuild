@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 
@@ -18,7 +19,12 @@ public class CameraFollow : MonoBehaviour
 	[Tooltip("Which division the camera should be locked to at scene start, before the player has triggered any zone yet.")]
 	[SerializeField] private CameraDivisionZone startingDivision;
 
+	[Header("Division transition")]
+	[Tooltip("Shape of the glide from wherever the camera is to a division's viewpoint. 0 = start, 1 = arrived.")]
+	[SerializeField] private AnimationCurve divisionTransitionCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
+
 	public CameraFollowMode Mode { get; private set; } = CameraFollowMode.Fixed;
+	public bool IsTransitioning => m_transitionRoutine != null;
 
 	private Vector3 m_minBounds;
 	private Vector3 m_maxBounds;
@@ -28,6 +34,8 @@ public class CameraFollow : MonoBehaviour
 	private float m_baseView;
 	private float m_zoomFactor = 1f;
 	private Coroutine m_zoomRoutine;
+
+	private Coroutine m_transitionRoutine;
 
 	private Vector3 m_appliedShake;
 	private float m_shakeMagnitude;
@@ -163,6 +171,7 @@ public class CameraFollow : MonoBehaviour
 
 	public void SnapToDivision(CameraDivisionZone zone)
 	{
+		StopTransitionRoutine();
 		RemoveShake();
 
 		Mode = CameraFollowMode.Fixed;
@@ -173,8 +182,64 @@ public class CameraFollow : MonoBehaviour
 		transform.localPosition = new Vector3(viewpoint.x, viewpoint.y, pos.z);
 	}
 
+	/// <summary>
+	/// Smoothly glides the camera to the division's fixed viewpoint, then calls onArrived.
+	/// Duration 0 (or less) behaves like SnapToDivision and calls onArrived immediately.
+	/// Interrupted (and onArrived never called) if another zone grabs the camera mid-glide.
+	/// </summary>
+	public void TransitionToDivision(CameraDivisionZone zone, float duration, Action onArrived = null)
+	{
+		if (duration <= 0f)
+		{
+			SnapToDivision(zone);
+			onArrived?.Invoke();
+			return;
+		}
+
+		StopTransitionRoutine();
+		RemoveShake();
+
+		// Fixed mode so FixedUpdate stops following the player while we glide.
+		Mode = CameraFollowMode.Fixed;
+		m_hasBounds = false;
+
+		m_transitionRoutine = StartCoroutine(TransitionRoutine(zone.ViewpointPosition, duration, onArrived));
+	}
+
+	private IEnumerator TransitionRoutine(Vector3 viewpoint, float duration, Action onArrived)
+	{
+		Vector3 from = transform.localPosition;
+		Vector3 to = new Vector3(viewpoint.x, viewpoint.y, from.z);
+
+		float t = 0f;
+		while (t < 1f)
+		{
+			t += Time.deltaTime / duration;
+
+			RemoveShake();
+			transform.localPosition = Vector3.LerpUnclamped(from, to, divisionTransitionCurve.Evaluate(Mathf.Clamp01(t)));
+			yield return null;
+		}
+
+		RemoveShake();
+		transform.localPosition = to;
+		m_transitionRoutine = null;
+
+		onArrived?.Invoke();
+	}
+
+	private void StopTransitionRoutine()
+	{
+		if (m_transitionRoutine == null) return;
+
+		StopCoroutine(m_transitionRoutine);
+		m_transitionRoutine = null;
+	}
+
 	public void EnterTransition(CameraTransitionZone zone)
 	{
+		StopTransitionRoutine();
+
 		Mode = CameraFollowMode.Following;
 		m_hasBounds = zone.HasBounds;
 		if (m_hasBounds)

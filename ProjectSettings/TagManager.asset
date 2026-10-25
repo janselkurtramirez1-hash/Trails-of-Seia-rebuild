@@ -7,6 +7,7 @@ TagManager:
   - Foreground
   - Ground
   - FxTemporaire
+  - Enemy
   layers:
   - Default
   - TransparentFX
@@ -17,7 +18,7 @@ TagManager:
   - Forground
   - Player
   - Ground
-  - 
+  - Enemy
   - 
   - 
   - 
@@ -58,6 +59,9 @@ TagManager:
     locked: 0
   - name: Player
     uniqueID: 2768395959
+    locked: 0
+  - name: Enemy
+    uniqueID: 2229425227
     locked: 0
   - name: foreground
     uniqueID: 4061851137

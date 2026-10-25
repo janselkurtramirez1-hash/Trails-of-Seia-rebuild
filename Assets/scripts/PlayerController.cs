@@ -79,7 +79,7 @@ public class PlayerController : MonoBehaviour
 		m_extraJumps = extraJumpCount;
 		m_dashTime = startDashTime;
 		m_dashCooldown = dashCooldown;
-		m_extraJumpForce = jumpForce * 0.7f;
+		m_extraJumpForce = jumpForce * 1.2f;
 
 		m_rb = GetComponent<Rigidbody2D>();
 		m_dustParticle = GetComponentInChildren<ParticleSystem>();

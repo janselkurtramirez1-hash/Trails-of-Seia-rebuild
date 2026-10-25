@@ -1,177 +1,142 @@
 using System.Collections;
 using UnityEngine;
 
-[RequireComponent(typeof(Rigidbody2D))]
-[RequireComponent(typeof(SpriteRenderer))]
-public class ZombieEnemy : MonoBehaviour, IDamageable
+/// <summary>
+/// Common melee enemy: walks up to the player (jumping over terrain), stops, charges up
+/// (shrinking ring), then swings. While the attack is on cooldown it doesn't stand still —
+/// it paces back and forth around the player.
+/// </summary>
+public class ZombieEnemy : EnemyBase
 {
-	[Header("Stats")]
-	[SerializeField] private int maxHealth = 30;
-	[SerializeField] private int contactDamage = 10;
-	[Tooltip("Knockback applied to the PLAYER on contact.")]
-	[SerializeField] private float contactKnockbackForce = 8f;
-	[Tooltip("Seconds between contact-damage ticks while touching the player, so it doesn't melt their health every physics frame.")]
-	[SerializeField] private float contactDamageCooldown = 0.5f;
-
 	[Header("Movement")]
 	[SerializeField] private float moveSpeed = 2f;
-	[Tooltip("Horizontal distance within which this zombie notices and chases the player.")]
-	[SerializeField] private float detectRange = 6f;
-	[Tooltip("Leave empty to auto-find by the 'Player' tag at Awake.")]
-	[SerializeField] private Transform player;
 
-	[Header("Ledge detection")]
-	[Tooltip("Checked one step ahead, in whichever direction the zombie is currently facing, before it advances — stops it from walking off ledges. X = how far ahead, Y = how far below (negative).")]
-	[SerializeField] private Vector2 ledgeCheckOffset = new Vector2(0.5f, -0.6f);
-	[SerializeField] private float ledgeCheckRadius = 0.15f;
-	[SerializeField] private LayerMask whatIsGround;
+	[Header("Attack")]
+	[SerializeField] private int attackDamage = 10;
+	[Tooltip("Knockback applied to the PLAYER when the swing connects.")]
+	[SerializeField] private float attackKnockbackForce = 8f;
+	[Tooltip("Starts charging up once the player is this close.")]
+	[SerializeField] private float attackStartRange = 1.2f;
+	[Tooltip("Charge-up time = how long the ring takes to shrink. Player's window to dodge.")]
+	[SerializeField] private float windupTime = 0.6f;
+	[Tooltip("Hit area centre in front of the zombie (X is flipped automatically with facing).")]
+	[SerializeField] private Vector2 attackHitOffset = new Vector2(0.8f, 0f);
+	[SerializeField] private float attackHitRadius = 0.9f;
+	[Tooltip("Time before it can attack again — it repositions during this.")]
+	[SerializeField] private float attackCooldown = 1.2f;
 
-	[Header("Hit feedback")]
-	[SerializeField] private Color flashColor = Color.white;
-	[SerializeField] private float flashDuration = 0.08f;
-	[Tooltip("How long this zombie's own movement AI pauses after taking a hit, so the knockback it receives doesn't get instantly overwritten by its own chase movement.")]
-	[SerializeField] private float knockbackLockDuration = 0.15f;
+	[Header("Repositioning (while attack is on cooldown)")]
+	[Tooltip("It picks a spot this far from the player (min..max, on X) and walks to it.")]
+	[SerializeField] private float repositionMinDistance = 1.8f;
+	[SerializeField] private float repositionMaxDistance = 3.5f;
+	[SerializeField] private float repositionSpeedMultiplier = 0.8f;
+	[Tooltip("It re-picks a new spot every random time between X and Y seconds, so it keeps moving.")]
+	[SerializeField] private Vector2 repositionInterval = new Vector2(0.5f, 1f);
+	[Tooltip("Chance it picks a spot on the side it's already on (backs off). Otherwise it walks past the player to the other side.")]
+	[Range(0f, 1f)]
+	[SerializeField] private float stayOnSameSideChance = 0.7f;
 
-	private int m_currentHealth;
-	private Rigidbody2D m_rb;
-	private SpriteRenderer m_sprite;
-	private Color m_originalColor;
-	private bool m_facingRight = true;
-	private bool m_isKnockedBack;
-	private float m_contactCooldownTimer;
-	private Coroutine m_flashRoutine;
-	private Coroutine m_knockbackRoutine;
+	private float m_repositionOffset;
+	private float m_nextRepositionPick;
 
-	private void Awake()
+	protected override void Think()
 	{
-		m_rb = GetComponent<Rigidbody2D>();
-		m_sprite = GetComponent<SpriteRenderer>();
-		m_originalColor = m_sprite.color;
-		m_currentHealth = maxHealth;
+		Vector2 toPlayer = Player.position - transform.position;
 
-		if (player == null)
+		if (Mathf.Abs(toPlayer.x) > 0.1f)
+			FaceDirection(toPlayer.x);
+
+		if (AttackReady)
 		{
-			var playerObj = GameObject.FindGameObjectWithTag("Player");
-			if (playerObj != null) player = playerObj.transform;
-		}
-	}
+			if (toPlayer.magnitude <= attackStartRange)
+			{
+				StopHorizontal();
+				StartAttack(AttackRoutine());
+				return;
+			}
 
-	private void Update()
-	{
-		if (m_contactCooldownTimer > 0f)
-			m_contactCooldownTimer -= Time.deltaTime;
-	}
+			// Follow a planned route (walk / jump / drop) to wherever the player is standing.
+			if (FollowPathTo(ChaseGoal, moveSpeed)) return;
 
-	private void FixedUpdate()
-	{
-		if (m_isKnockedBack || player == null) return;
+			// No route (pathfinding off, or it has arrived): plain walk at the player.
+			if (Mathf.Abs(toPlayer.x) <= 0.1f)
+			{
+				StopHorizontal();
+				return;
+			}
 
-		float toPlayerX = player.position.x - transform.position.x;
-
-		if (Mathf.Abs(toPlayerX) > detectRange)
-		{
-			m_rb.linearVelocity = new Vector2(0f, m_rb.linearVelocity.y);
+			MoveHorizontal(toPlayer.x, moveSpeed);
 			return;
 		}
 
-		float dir = Mathf.Sign(toPlayerX);
-		if ((dir > 0f && !m_facingRight) || (dir < 0f && m_facingRight))
-			Flip();
+		Reposition(toPlayer);
+	}
 
-		Vector2 aheadOffset = new Vector2(ledgeCheckOffset.x * (m_facingRight ? 1f : -1f), ledgeCheckOffset.y);
-		bool groundAhead = Physics2D.OverlapCircle((Vector2)transform.position + aheadOffset, ledgeCheckRadius, whatIsGround);
-
-		if (!groundAhead)
+	private void Reposition(Vector2 toPlayer)
+	{
+		if (Time.time >= m_nextRepositionPick)
 		{
-			m_rb.linearVelocity = new Vector2(0f, m_rb.linearVelocity.y);
+			// Side the zombie is currently on, relative to the player.
+			float side = Mathf.Sign(-toPlayer.x);
+			if (Random.value > stayOnSameSideChance) side = -side;
+
+			m_repositionOffset = side * Random.Range(repositionMinDistance, repositionMaxDistance);
+			m_nextRepositionPick = Time.time + Random.Range(repositionInterval.x, repositionInterval.y);
+		}
+
+		float targetX = Player.position.x + m_repositionOffset;
+		float dx = targetX - transform.position.x;
+
+		if (Mathf.Abs(dx) <= 0.15f)
+		{
+			StopHorizontal();
 			return;
 		}
 
-		m_rb.linearVelocity = new Vector2(dir * moveSpeed, m_rb.linearVelocity.y);
+		// allowJump:false -> turns around at walls/ledges instead of hopping them while pacing.
+		if (!MoveHorizontal(dx, moveSpeed * repositionSpeedMultiplier, false))
+		{
+			m_repositionOffset = -m_repositionOffset;
+			m_nextRepositionPick = Time.time + 0.3f;
+		}
 	}
 
-	private void Flip()
+	private IEnumerator AttackRoutine()
 	{
-		m_facingRight = !m_facingRight;
-		Vector3 scale = transform.localScale;
-		scale.x *= -1f;
-		transform.localScale = scale;
+		yield return Windup(windupTime);
+		RaiseAttackStruck();
+
+		float facing = FacingRight ? 1f : -1f;
+		Vector2 center = (Vector2)transform.position + new Vector2(attackHitOffset.x * facing, attackHitOffset.y);
+
+		foreach (var hit in Physics2D.OverlapCircleAll(center, attackHitRadius))
+		{
+			if (!hit.CompareTag("Player")) continue;
+
+			var damageable = hit.GetComponentInParent<IDamageable>();
+			if (damageable == null) continue;
+
+			Vector2 knockDir = (Vector2)hit.transform.position - (Vector2)transform.position;
+			if (knockDir.sqrMagnitude < 0.0001f) knockDir = Vector2.up;
+			knockDir.Normalize();
+
+			damageable.TakeDamage(new DamageInfo(attackDamage, knockDir * attackKnockbackForce, isProjectile: false));
+			break;
+		}
+
+		SetAttackCooldown(attackCooldown);
+
+		// Start repositioning immediately after the swing.
+		m_nextRepositionPick = 0f;
 	}
 
-	public void TakeDamage(DamageInfo info)
+	protected override void OnDrawGizmosSelected()
 	{
-		if (m_currentHealth <= 0) return;
+		base.OnDrawGizmosSelected();
 
-		m_currentHealth -= info.amount;
-
-		m_rb.linearVelocity = info.knockback;
-
-		if (m_knockbackRoutine != null) StopCoroutine(m_knockbackRoutine);
-		m_knockbackRoutine = StartCoroutine(KnockbackLockRoutine());
-
-		if (m_flashRoutine != null) StopCoroutine(m_flashRoutine);
-		m_flashRoutine = StartCoroutine(FlashRoutine());
-
-		if (m_currentHealth <= 0)
-			Die();
-	}
-
-	private IEnumerator KnockbackLockRoutine()
-	{
-		m_isKnockedBack = true;
-		yield return new WaitForSeconds(knockbackLockDuration);
-		m_isKnockedBack = false;
-		m_knockbackRoutine = null;
-	}
-
-	private IEnumerator FlashRoutine()
-	{
-		m_sprite.color = flashColor;
-		yield return new WaitForSeconds(flashDuration);
-		m_sprite.color = m_originalColor;
-		m_flashRoutine = null;
-	}
-
-	private void Die()
-	{
-
-		Destroy(gameObject);
-	}
-
-	private void OnCollisionStay2D(Collision2D collision)
-	{
-		TryHitPlayer(collision.collider);
-	}
-
-	private void OnTriggerStay2D(Collider2D other)
-	{
-		TryHitPlayer(other);
-	}
-
-	private void TryHitPlayer(Collider2D other)
-	{
-		if (m_contactCooldownTimer > 0f) return;
-		if (!other.CompareTag("Player")) return;
-
-		var damageable = other.GetComponent<IDamageable>();
-		if (damageable == null) return;
-
-		m_contactCooldownTimer = contactDamageCooldown;
-
-		Vector2 knockDir = (Vector2)other.transform.position - (Vector2)transform.position;
-		if (knockDir.sqrMagnitude < 0.0001f) knockDir = Vector2.up;
-		knockDir.Normalize();
-
-		damageable.TakeDamage(new DamageInfo(contactDamage, knockDir * contactKnockbackForce, isProjectile: false));
-	}
-
-	private void OnDrawGizmosSelected()
-	{
-		Gizmos.color = Color.yellow;
-		Gizmos.DrawWireSphere(transform.position, detectRange);
-
-		Gizmos.color = Color.cyan;
-		Vector2 aheadOffset = new Vector2(ledgeCheckOffset.x * (m_facingRight ? 1f : -1f), ledgeCheckOffset.y);
-		Gizmos.DrawWireSphere((Vector2)transform.position + aheadOffset, ledgeCheckRadius);
+		Gizmos.color = Color.red;
+		float facing = FacingRight ? 1f : -1f;
+		Gizmos.DrawWireSphere((Vector2)transform.position + new Vector2(attackHitOffset.x * facing, attackHitOffset.y), attackHitRadius);
+		Gizmos.DrawWireSphere(transform.position, attackStartRange);
 	}
 }

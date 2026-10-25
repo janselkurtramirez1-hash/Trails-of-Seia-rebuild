@@ -11,6 +11,11 @@ public class PoolManager : MonoBehaviour {
 
     Dictionary<EntityId, Queue<ObjectInstance>> poolDictionary = new Dictionary<EntityId, Queue<ObjectInstance>>();
 
+    public bool HasPool(GameObject prefab)
+    {
+        return poolDictionary.ContainsKey(prefab.GetEntityId());
+    }
+
     public void CreatePool(GameObject prefab, int poolSize, Transform parent= null)
     {
         var poolKey = prefab.GetEntityId();
