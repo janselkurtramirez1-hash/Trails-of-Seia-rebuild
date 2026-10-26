@@ -94,6 +94,14 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 	[Tooltip("If true, getting hit during a charge-up cancels the attack.")]
 	[SerializeField] private bool hitInterruptsAttack = true;
 
+	[Header("Health bar & damage numbers")]
+	[Tooltip("Adds an EnemyHealthBar (floating bar above the enemy) automatically at Awake. Turn off if you add/tune the component by hand.")]
+	[SerializeField] private bool showHealthBar = true;
+	[SerializeField] private bool showDamageNumbers = true;
+	[SerializeField] private Color damageNumberColor = new Color(1f, 0.85f, 0.25f, 1f);
+	[Tooltip("Multiplier for the size of the floating damage numbers.")]
+	[SerializeField] private float damageNumberSize = 1f;
+
 	/// <summary>Raised once when this enemy is destroyed (died or removed). Division waves listen to this.</summary>
 	public event Action<EnemyBase> Removed;
 	public event Action Hit;
@@ -107,6 +115,8 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 	private bool m_removedRaised;
 
 	public bool IsDead { get; private set; }
+	public int MaxHealth => maxHealth;
+	public int CurrentHealth => Mathf.Max(0, m_currentHealth);
 
 	protected Rigidbody2D Rb => m_rb;
 	protected Transform Player => player;
@@ -211,6 +221,9 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 		}
 
 		m_telegraph = AttackTelegraph.Create(transform, telegraphOffset, telegraphColor, telegraphLineWidth);
+
+		if (showHealthBar && GetComponent<EnemyHealthBar>() == null)
+			gameObject.AddComponent<EnemyHealthBar>();
 	}
 
 	private void FixedUpdate()
@@ -694,6 +707,9 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 
 		m_currentHealth -= info.amount;
 		m_rb.linearVelocity = info.knockback;
+
+		if (showDamageNumbers)
+			DamageNumber.Spawn(new Vector3(GetBounds().center.x, GetBounds().max.y + 0.2f, 0f), info.amount, damageNumberColor, damageNumberSize);
 		Hit?.Invoke();
 
 		if (hitInterruptsAttack && IsAttacking)

@@ -18,6 +18,10 @@ public class PlayerController : MonoBehaviour
 	[Tooltip("Time (in seconds) between dashes")]
 	[SerializeField] private float dashCooldown = 0.2f;
 	[SerializeField] private GameObject dashEffect;
+	[Tooltip("The player can't be hurt while dashing (I-frames).")]
+	[SerializeField] private bool dashGivesIFrames = true;
+	[Tooltip("Extra seconds of invulnerability right after the dash ends, so a hit on the very last frame still whiffs.")]
+	[SerializeField] private float dashIFrameLinger = 0.05f;
 	[Header("Aiming & Skills (pentab)")]
 	public PenAimController aim;
 	public BasicAttackSkill basicAttack;
@@ -63,6 +67,10 @@ public class PlayerController : MonoBehaviour
 	private float m_wallStick = 0f;
 	private bool m_wallJumping = false;
 	private float m_dashCooldown;
+	private float m_iFrameUntil;
+
+	/// <summary>True while the dash I-frames are active. PlayerHealth ignores all damage during this.</summary>
+	public bool HasDashIFrames => dashGivesIFrames && (isDashing || Time.time < m_iFrameUntil);
 
 	private int m_onWallSide = 0;
 	private int m_playerSide = 1;
@@ -139,6 +147,7 @@ public class PlayerController : MonoBehaviour
 				if (m_dashTime <= 0f)
 				{
 					isDashing = false;
+					m_iFrameUntil = Time.time + dashIFrameLinger;
 					m_dashCooldown = dashCooldown;
 					m_dashTime = startDashTime;
 					m_rb.linearVelocity = Vector2.zero;

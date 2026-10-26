@@ -20,10 +20,14 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 	[Tooltip("How long PlayerController holds off overwriting velocity after a hit, so the knockback impulse isn't instantly cancelled. Keep this shorter than invincibilityDuration so you regain control before invincibility itself runs out.")]
 	[SerializeField] private float knockbackLockDuration = 0.15f;
 	[SerializeField] private float invincibilityFlickerInterval = 0.08f;
+	[Tooltip("Sprite alpha while the dash I-frames are active (1 = no visual change).")]
+	[Range(0.1f, 1f)]
+	[SerializeField] private float dashGhostAlpha = 0.5f;
 
 	public int MaxHealth => maxHealth;
 	public int CurrentHealth { get; private set; }
 	public bool IsInvincible { get; private set; }
+	public bool IsDead => CurrentHealth <= 0;
 
 	public System.Action<int, int> OnHealthChanged;
 	public System.Action OnDied;
@@ -38,10 +42,26 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 		CurrentHealth = maxHealth;
 	}
 
+	private void Update()
+	{
+		if (sprite == null || controller == null) return;
+
+		float target = controller.HasDashIFrames ? dashGhostAlpha : 1f;
+		Color c = sprite.color;
+		if (!Mathf.Approximately(c.a, target))
+		{
+			c.a = target;
+			sprite.color = c;
+		}
+	}
+
 	public void TakeDamage(DamageInfo info)
 	{
 		if (IsInvincible) return;
 		if (CurrentHealth <= 0) return;
+
+		// Dash I-frames: the hit passes straight through (no damage, no knockback, shield untouched).
+		if (controller != null && controller.HasDashIFrames) return;
 
 		if (info.isProjectile && shield != null && shield.IsActive)
 		{

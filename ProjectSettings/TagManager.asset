@@ -45,6 +45,9 @@ TagManager:
   - name: Default
     uniqueID: 0
     locked: 0
+  - name: Background Lower
+    uniqueID: 319840793
+    locked: 0
   - name: Background
     uniqueID: 2998675483
     locked: 0
@@ -54,14 +57,14 @@ TagManager:
   - name: Ground
     uniqueID: 261533483
     locked: 0
-  - name: Closer Objects
-    uniqueID: 623711997
-    locked: 0
   - name: Player
     uniqueID: 2768395959
     locked: 0
   - name: Enemy
     uniqueID: 2229425227
+    locked: 0
+  - name: Closer Objects
+    uniqueID: 623711997
     locked: 0
   - name: foreground
     uniqueID: 4061851137
