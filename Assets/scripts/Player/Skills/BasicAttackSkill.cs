@@ -1,0 +1,39 @@
+using UnityEngine;
+
+public class BasicAttackSkill : MonoBehaviour
+{
+	[SerializeField] private Transform player;
+	[Tooltip("The wand/pivotVisual object PenAimController already rotates to track the aim — drag your existing 'Wand' object here. Bolts spawn from its position/rotation. Leave empty to fall back to player position + spawnDistance.")]
+	[SerializeField] private Transform wandTip;
+	[SerializeField] private GameObject energyBallPrefab;
+	private const float fireRate = 6f; //Fire rate
+	private const float spawnDistance = 0.5f; //Spawn distance
+	private const int poolSize = 20; //Pool size
+
+	private float m_cooldown;
+
+	private void Start()
+	{
+		if (energyBallPrefab != null && PoolManager.instance != null)
+			PoolManager.instance.CreatePool(energyBallPrefab, poolSize);
+	}
+
+	private void Update()
+	{
+		if (m_cooldown > 0f) m_cooldown -= Time.deltaTime;
+	}
+
+	public void TryFire(Vector2 aimDirection, float aimAngleDegrees)
+	{
+		if (m_cooldown > 0f) return;
+		if (energyBallPrefab == null || PoolManager.instance == null) return;
+
+		m_cooldown = 1f / Mathf.Max(fireRate, 0.01f);
+
+		Vector2 spawnPos = wandTip != null
+			? (Vector2)wandTip.position
+			: (Vector2)player.position + aimDirection * spawnDistance;
+
+		PoolManager.instance.ReuseObject(energyBallPrefab, spawnPos, Quaternion.Euler(0f, 0f, aimAngleDegrees));
+	}
+}

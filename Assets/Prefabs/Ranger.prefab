@@ -174,7 +174,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RangerEnemy
   maxHealth: 30
-  detectRange: 17.51
+  detectRange: 15.9
   onlyActWhenOnScreen: 1
   screenMargin: 0.05
   player: {fileID: 0}
@@ -196,7 +196,8 @@ MonoBehaviour:
   ceilingClearance: 0.8
   usePathfinding: 1
   repathInterval: 0.35
-  maxFallHeight: 6
+  maxDropHeight: 30
+  airborneChaseHeight: 4
   speedVariation: 0.15
   maxReactionDelay: 0.4
   approachSpread: 1.5
@@ -213,6 +214,10 @@ MonoBehaviour:
   flashMaterial: {fileID: 0}
   knockbackLockDuration: 0.15
   hitInterruptsAttack: 1
+  showHealthBar: 1
+  showDamageNumbers: 1
+  damageNumberColor: {r: 1, g: 0.85, b: 0.25, a: 1}
+  damageNumberSize: 1
   deathDelay: 1
   moveSpeed: 3.2
   preferredDistance: 4.25
@@ -220,7 +225,7 @@ MonoBehaviour:
   distanceVariation: 0.2
   arrowPrefab: {fileID: 3653873637950805807, guid: 85ecbce9c47963a4f937738eb591ec6d, type: 3}
   arrowPoolSize: 5
-  shootRange: 17.6
+  shootRange: 21.1
   axisTolerance: 1.5
   windupTime: 0.8
   shootCooldown: 2
@@ -236,6 +241,11 @@ MonoBehaviour:
   strafeRange: 2.5
   strafeSpeedMultiplier: 0.8
   strafeInterval: {x: 0.6, y: 1.2}
+  preferHighGround: 1
+  stayOnHighGround: 1
+  highGroundMinHeight: 5
+  highGroundSearchHeight: 8
+  highGroundBonus: 8
 --- !u!95 &1911903892297833859
 Animator:
   serializedVersion: 7
@@ -272,14 +282,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RangerAnimator
   animator: {fileID: 1911903892297833859}
   layer: 0
-  idleState: 
+  idleState: Idle
   walkState: Walking
-  riseState: 
-  fallState: 
+  riseState: Rise
+  fallState: Fall
   windupState: attack
   strikeState: attack
-  hitState: 
-  deathState: 
+  hitState: Hit
+  deathState: Death
   crossFadeTime: 0.08
   strikeTime: 0.3
   hitTime: 0.2
