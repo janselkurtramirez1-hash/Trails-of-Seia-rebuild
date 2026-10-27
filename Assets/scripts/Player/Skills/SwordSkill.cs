@@ -36,7 +36,7 @@ public class SwordSkill : MonoBehaviour
 	private const float maxSpinTime = 5f; //Max spin time
 	[Header("Spin")]
 	[SerializeField] private bool spinClockwise = true;
-	private const int spinDamage = 8; //Spin damage
+	private const int spinDamage = 10; //Spin damage
 	private const float spinKnockback = 8f; //Spin knockback
 	private const float spinHitInterval = 0.25f; //Spin hit interval
 

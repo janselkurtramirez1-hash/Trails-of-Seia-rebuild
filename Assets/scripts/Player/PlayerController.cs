@@ -3,7 +3,7 @@
 public class PlayerController : MonoBehaviour
 {
 	private const float speed = 7f; //Speed
-	private const float jumpForce = 8f; //Jump force
+	private const float jumpForce = 7.8f; //Jump force
 	private const float fallMultiplier = 2.5f; //Fall multiplier
 	[Header("Jumping")]
 	[SerializeField] private Transform groundCheck;
