@@ -15,7 +15,8 @@ public class ParallaxLayer : MonoBehaviour
 
     [Header("Infinite horizontal tiling (optional)")]
     public bool infiniteHorizontal = false;
-    public const float tileWidthOverride = 0f; //Tile width override
+    [Tooltip("Width of one repeating strip, in world units. 0 = auto (first child sprite width).")]
+    public float tileWidthOverride = 0f; //Tile width override
 
     Transform cam;
     Vector3 startPos;
@@ -58,6 +59,8 @@ public class ParallaxLayer : MonoBehaviour
 
         if (infiniteHorizontal && tileWidth > 0f)
         {
+            // Snap to the nearest whole tile. The strip must hold two copies of the
+            // pattern (+-tileWidth) so the view stays covered at every snap phase.
             float offset = cam.position.x - x;
             x += Mathf.Round(offset / tileWidth) * tileWidth;
         }

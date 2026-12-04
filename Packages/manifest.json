@@ -1,5 +1,8 @@
 {
   "dependencies": {
+    "com.ramenvr.aura-unity": "https://github.com/ramenvr/AuraForUnityPlugin.git",
+    "com.coplaydev.unity-mcp": "https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity",
+    "com.ramenvr.autopilot": "https://github.com/ramenvr/autopilot.git?path=/plugin/unity/com.ramenvr.autopilot#286ee8a758e89dd77921b8f55ba409306410c5c5",
     "com.unity.2d.animation": "16.0.1",
     "com.unity.2d.aseprite": "6.0.0",
     "com.unity.2d.psdimporter": "15.0.1",

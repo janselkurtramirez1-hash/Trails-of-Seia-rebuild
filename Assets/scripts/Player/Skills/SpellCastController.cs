@@ -14,6 +14,7 @@ public class SpellCastController : MonoBehaviour
 	[SerializeField] private SwordSkill sword;
 	[SerializeField] private BeamSkill beam;
 	[SerializeField] private ShieldSkill shield;
+	[SerializeField] private HealSkill heal;
 
 	[Header("Slow-mo settings")]
 	[Range(0.05f, 1f)] public float slowMoTimeScale = 0.15f;
@@ -36,6 +37,11 @@ public class SpellCastController : MonoBehaviour
 	private void Awake()
 	{
 		m_originalFixedDeltaTime = Time.fixedDeltaTime;
+
+		//Heal takes no aim, so a reference is all it needs — resolve it if the field was left empty.
+		if (heal == null) heal = GetComponent<HealSkill>();
+		if (heal == null) heal = GetComponentInParent<HealSkill>();
+		if (heal == null) heal = GetComponentInChildren<HealSkill>();
 	}
 
 	private void OnDisable()
@@ -188,6 +194,9 @@ public class SpellCastController : MonoBehaviour
 				break;
 			case "shield":
 				shield?.Activate(aim.AimAngleDegrees);
+				break;
+			case "heal":
+				heal?.Activate();
 				break;
 			default:
 

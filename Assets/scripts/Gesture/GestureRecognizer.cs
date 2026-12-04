@@ -223,6 +223,30 @@ public class GestureRecognizer : MonoBehaviour
 		});
 
 		AddTemplate("beam", BuildCircleTemplate(16));
+
+		//Heal: a square, registered in both directions so it can be drawn either way
+		AddTemplate("heal", BuildSquareTemplate(16, true));
+		AddTemplate("heal", BuildSquareTemplate(16, false));
+	}
+
+	private List<Vector2> BuildSquareTemplate(int perEdge, bool clockwise)
+	{
+		//Corners walked in order; each edge is then sampled so point spacing matches a drawn stroke.
+		//Both directions are registered, so which one is "clockwise" does not matter.
+		var corners = clockwise
+			? new[] { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(0f, 1f), new Vector2(0f, 0f) }
+			: new[] { new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f), new Vector2(0f, 0f) };
+
+		var pts = new List<Vector2>(perEdge * (corners.Length - 1) + 1);
+
+		for (int i = 0; i < corners.Length - 1; i++)
+		{
+			for (int s = 0; s < perEdge; s++)
+				pts.Add(Vector2.Lerp(corners[i], corners[i + 1], (float)s / perEdge));
+		}
+		pts.Add(corners[corners.Length - 1]);
+
+		return pts;
 	}
 
 	private List<Vector2> BuildCircleTemplate(int segments)

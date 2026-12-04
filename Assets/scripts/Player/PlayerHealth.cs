@@ -104,6 +104,19 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 			OnDied?.Invoke();
 	}
 
+	/// <summary>
+	/// Restores health, clamped to maxHealth. Ignores the call while dead or already at full health.
+	/// Fires OnHealthChanged so the HUD updates; grants no invincibility.
+	/// </summary>
+	public void Heal(int amount)
+	{
+		if (CurrentHealth <= 0 || amount <= 0) return;
+		if (CurrentHealth >= maxHealth) return;
+
+		CurrentHealth = Mathf.Min(maxHealth, CurrentHealth + amount);
+		OnHealthChanged?.Invoke(CurrentHealth, maxHealth);
+	}
+
 	private IEnumerator KnockbackLockRoutine()
 	{
 		controller.isKnockedBack = true;

@@ -44,8 +44,16 @@ public class PlayerController : MonoBehaviour
 	public Vector2 grabLeftOffset = new Vector2(-0.16f, 0f);
 	public const float grabCheckRadius = 0.24f; //Grab check radius
 	public const float slideSpeed = 2.5f; //Slide speed
-	public static readonly Vector2 wallJumpForce = new Vector2(8f, 12f); //Wall jump force
-	public static readonly Vector2 wallClimbForce = new Vector2(4f, 12f); //Wall climb force
+	[Tooltip("Wall jump: x = launch speed away from the wall, y = launch height.")]
+	public Vector2 wallJumpForce = new Vector2(8f, 12f); //Wall jump force
+	[Tooltip("Wall climb: used when jump is pressed while steering into the wall.")]
+	public Vector2 wallClimbForce = new Vector2(4f, 12f); //Wall climb force
+	[Tooltip("Seconds after a wall jump during which steering is ignored, so the launch arc reads clearly.")]
+	public float wallJumpControlLock = 0.14f;
+	[Tooltip("Seconds over which steering eases back in once the lock ends. 0 = snap straight back to full control.")]
+	public float wallJumpControlBlend = 0.2f;
+	[Tooltip("How hard steering pulls the horizontal velocity during the ease-in, in units per second squared.")]
+	public float wallJumpAirAcceleration = 45f;
 
 	private Rigidbody2D m_rb;
 	private ParticleSystem m_dustParticle;
@@ -63,6 +71,7 @@ public class PlayerController : MonoBehaviour
 	private readonly float m_wallStickTime = 0.25f; //Wall stick time
 	private float m_wallStick = 0f;
 	private bool m_wallJumping = false;
+	private float m_wallJumpTimer = 0f;
 	private float m_dashCooldown;
 	private float m_iFrameUntil;
 
@@ -97,13 +106,15 @@ public class PlayerController : MonoBehaviour
 	private void FixedUpdate()
 	{
 
-		isGrounded = Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, whatIsGround);
-		var position = transform.position;
+		//Physics step length — used for every per-step timer below so behaviour does not drift with framerate.
+		float step = Time.fixedDeltaTime;
+		Vector2 position = transform.position;
 
-		m_onWall = Physics2D.OverlapCircle((Vector2)position + grabRightOffset, grabCheckRadius, whatIsGround)
-		          || Physics2D.OverlapCircle((Vector2)position + grabLeftOffset, grabCheckRadius, whatIsGround);
-		m_onRightWall = Physics2D.OverlapCircle((Vector2)position + grabRightOffset, grabCheckRadius, whatIsGround);
-		m_onLeftWall = Physics2D.OverlapCircle((Vector2)position + grabLeftOffset, grabCheckRadius, whatIsGround);
+		//Wall flags are probed once each, then combined, so a step costs 3 overlap queries instead of up to 5.
+		isGrounded = Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, whatIsGround);
+		m_onRightWall = Physics2D.OverlapCircle(position + grabRightOffset, grabCheckRadius, whatIsGround);
+		m_onLeftWall = Physics2D.OverlapCircle(position + grabLeftOffset, grabCheckRadius, whatIsGround);
+		m_onWall = m_onRightWall || m_onLeftWall;
 
 		CalculateSides();
 
@@ -119,11 +130,26 @@ public class PlayerController : MonoBehaviour
 			{
 				if(m_wallJumping)
 				{
-					m_rb.linearVelocity = Vector2.Lerp(m_rb.linearVelocity, (new Vector2(moveInput * speed, m_rb.linearVelocity.y)), 1.5f * Time.fixedDeltaTime);
+					//Steering is held off for a moment so the launch arc reads, then eased back in across the blend window.
+					m_wallJumpTimer -= step;
+					if (m_wallJumpTimer <= 0f)
+					{
+						m_wallJumping = false;
+					}
+					else
+					{
+						float control = wallJumpControlBlend > 0f
+							? Mathf.Clamp01(1f - m_wallJumpTimer / wallJumpControlBlend)
+							: 1f;
+
+						Vector2 jumpVelocity = m_rb.linearVelocity;
+						jumpVelocity.x = Mathf.MoveTowards(jumpVelocity.x, moveInput * speed, wallJumpAirAcceleration * control * step);
+						m_rb.linearVelocity = jumpVelocity;
+					}
 				}
 				else
 				{
-					if(canMove && !m_wallGrabbing)
+					if(canMove && !actuallyWallGrabbing)
 						m_rb.linearVelocity = new Vector2(moveInput * speed, m_rb.linearVelocity.y);
 					else if(!canMove)
 						m_rb.linearVelocity = new Vector2(0f, m_rb.linearVelocity.y);
@@ -132,7 +158,7 @@ public class PlayerController : MonoBehaviour
 
 			if (m_rb.linearVelocity.y < 0f)
 			{
-				m_rb.linearVelocity += Vector2.up * Physics2D.gravity.y * (fallMultiplier - 1) * Time.fixedDeltaTime;
+				m_rb.linearVelocity += Vector2.up * Physics2D.gravity.y * (fallMultiplier - 1) * step;
 			}
 
 			if (!isKnockedBack)
@@ -155,7 +181,7 @@ public class PlayerController : MonoBehaviour
 				}
 				else
 				{
-					m_dashTime -= Time.deltaTime;
+					m_dashTime -= step;
 					if(m_facingRight)
 						m_rb.linearVelocity = Vector2.right * dashSpeed;
 					else
@@ -171,7 +197,7 @@ public class PlayerController : MonoBehaviour
 				m_wallStick = m_wallStickTime;
 			} else
 			{
-				m_wallStick -= Time.deltaTime;
+				m_wallStick -= step;
 				actuallyWallGrabbing = false;
 				if (m_wallStick <= 0f)
 					m_wallGrabbing = false;
@@ -231,36 +257,42 @@ public class PlayerController : MonoBehaviour
 		if (m_hasDashedInAir && isGrounded)
 			m_hasDashedInAir = false;
 
-		if(InputSystem.Jump() && m_extraJumps > 0 && !isGrounded && !m_wallGrabbing)
-		{
-			m_rb.linearVelocity = new Vector2(m_rb.linearVelocity.x, m_extraJumpForce); ;
-			m_extraJumps--;
+		//Read the jump button once per frame instead of once per branch.
+		bool jumpPressed = InputSystem.Jump();
 
-			PoolManager.instance.ReuseObject(jumpEffect, groundCheck.position, Quaternion.identity);
-		}
-		else if(InputSystem.Jump() && (isGrounded || m_groundedRemember > 0f))
+		if(jumpPressed && isGrounded)
 		{
 			m_rb.linearVelocity = new Vector2(m_rb.linearVelocity.x, jumpForce);
 
 			PoolManager.instance.ReuseObject(jumpEffect, groundCheck.position, Quaternion.identity);
 		}
-		else if(InputSystem.Jump() && m_wallGrabbing && moveInput!=m_onWallSide )
+		//A wall jump works off any wall contact — not just an active grab — and outranks the extra jump, so the
+		//second and third jumps of a chain fire the moment the player reaches the next wall instead of a double jump.
+		else if(jumpPressed && !isGrounded && (m_wallGrabbing || m_onWall))
 		{
 			m_wallGrabbing = false;
 			m_wallJumping = true;
-			Debug.Log("Wall jumped");
+			m_wallJumpTimer = wallJumpControlLock + wallJumpControlBlend;
 			if (m_playerSide == m_onWallSide)
 				Flip();
-			m_rb.linearVelocity = new Vector2(-m_onWallSide * wallJumpForce.x, wallJumpForce.y);
+
+			if (moveInput != 0 && moveInput == m_onWallSide)
+				m_rb.linearVelocity = new Vector2(-m_onWallSide * wallClimbForce.x, wallClimbForce.y);
+			else
+				m_rb.linearVelocity = new Vector2(-m_onWallSide * wallJumpForce.x, wallJumpForce.y);
 		}
-		else if(InputSystem.Jump() && m_wallGrabbing && moveInput != 0 && (moveInput == m_onWallSide))
+		else if(jumpPressed && !isGrounded && m_extraJumps > 0)
 		{
-			m_wallGrabbing = false;
-			m_wallJumping = true;
-			Debug.Log("Wall climbed");
-			if (m_playerSide == m_onWallSide)
-				Flip();
-			m_rb.linearVelocity = new Vector2(-m_onWallSide * wallClimbForce.x, wallClimbForce.y);
+			m_rb.linearVelocity = new Vector2(m_rb.linearVelocity.x, m_extraJumpForce);
+			m_extraJumps--;
+
+			PoolManager.instance.ReuseObject(jumpEffect, groundCheck.position, Quaternion.identity);
+		}
+		else if(jumpPressed && m_groundedRemember > 0f)
+		{
+			m_rb.linearVelocity = new Vector2(m_rb.linearVelocity.x, jumpForce);
+
+			PoolManager.instance.ReuseObject(jumpEffect, groundCheck.position, Quaternion.identity);
 		}
 
 	}
@@ -312,8 +344,8 @@ public class PlayerController : MonoBehaviour
 			m_onWallSide = 1;
 		else if (m_onLeftWall)
 			m_onWallSide = -1;
-		else
-			m_onWallSide = 0;
+		else if (!m_wallGrabbing)
+			m_onWallSide = 0; //Keep the remembered side through the grab window so a late jump still launches off the wall.
 
 		if (m_facingRight)
 			m_playerSide = 1;
