@@ -44,6 +44,7 @@ public class CameraFollow : MonoBehaviour
 
 	private void Awake()
 	{
+		Current = this;
 		m_camera = GetComponent<Camera>();
 		if (m_camera == null) m_camera = Camera.main;
 
@@ -63,19 +64,21 @@ public class CameraFollow : MonoBehaviour
 
 		if (Mode != CameraFollowMode.Following || target == null) return;
 
-		Vector3 desiredPosition = target.localPosition + offset;
-		var localPosition = transform.localPosition;
-		Vector3 smoothedPosition = Vector3.Lerp(localPosition, desiredPosition, smoothSpeed);
+		// World space throughout: this camera and the player sit under different parents
+		// (Main Camera is a child of "Main function"), so raw local positions are not
+		// comparable, and division viewpoints are authored in world space.
+		Vector3 desiredPosition = target.position + offset;
+		Vector3 smoothedPosition = Vector3.Lerp(transform.position, desiredPosition, smoothSpeed);
 
 		if (m_hasBounds)
 		{
-			smoothedPosition = new Vector3(
-				Mathf.Clamp(smoothedPosition.x, m_minBounds.x, m_maxBounds.x),
-				Mathf.Clamp(smoothedPosition.y, m_minBounds.y, m_maxBounds.y),
-				Mathf.Clamp(smoothedPosition.z, m_minBounds.z, m_maxBounds.z));
+			// Only X/Y are corridor limits. Z is the camera's render depth — clamping it
+			// to a 2D bounds rectangle would push the camera through the sprite planes.
+			smoothedPosition.x = Mathf.Clamp(smoothedPosition.x, m_minBounds.x, m_maxBounds.x);
+			smoothedPosition.y = Mathf.Clamp(smoothedPosition.y, m_minBounds.y, m_maxBounds.y);
 		}
 
-		transform.localPosition = smoothedPosition;
+		transform.position = smoothedPosition;
 	}
 
 	private void LateUpdate()
@@ -94,14 +97,14 @@ public class CameraFollow : MonoBehaviour
 			(Mathf.PerlinNoise(7.13f, time) - 0.5f) * 2f * magnitude,
 			0f);
 
-		transform.localPosition += m_appliedShake;
+		transform.position += m_appliedShake;
 	}
 
 	private void RemoveShake()
 	{
 		if (m_appliedShake == Vector3.zero) return;
 
-		transform.localPosition -= m_appliedShake;
+		transform.position -= m_appliedShake;
 		m_appliedShake = Vector3.zero;
 	}
 
@@ -169,6 +172,21 @@ public class CameraFollow : MonoBehaviour
 		target = targetToSet;
 	}
 
+	/// <summary>The camera in the scene (registered in Awake). Lets effects call Current.Shake without a reference.</summary>
+	public static CameraFollow Current { get; private set; }
+
+	/// <summary>Instantly puts the camera on the follow target (plus offset), keeping its depth. Used after teleporting the player when no division zone is given.</summary>
+	public void SnapToTarget()
+	{
+		if (target == null) return;
+
+		StopTransitionRoutine();
+		RemoveShake();
+
+		Vector3 desired = target.position + offset;
+		transform.position = new Vector3(desired.x, desired.y, transform.position.z);
+	}
+
 	public void SnapToDivision(CameraDivisionZone zone)
 	{
 		StopTransitionRoutine();
@@ -177,9 +195,9 @@ public class CameraFollow : MonoBehaviour
 		Mode = CameraFollowMode.Fixed;
 		m_hasBounds = false;
 
+		// ViewpointPosition is a world position (collider bounds center, or the override transform).
 		Vector3 viewpoint = zone.ViewpointPosition;
-		var pos = transform.localPosition;
-		transform.localPosition = new Vector3(viewpoint.x, viewpoint.y, pos.z);
+		transform.position = new Vector3(viewpoint.x, viewpoint.y, transform.position.z);
 	}
 
 	/// <summary>
@@ -208,7 +226,7 @@ public class CameraFollow : MonoBehaviour
 
 	private IEnumerator TransitionRoutine(Vector3 viewpoint, float duration, Action onArrived)
 	{
-		Vector3 from = transform.localPosition;
+		Vector3 from = transform.position;
 		Vector3 to = new Vector3(viewpoint.x, viewpoint.y, from.z);
 
 		float t = 0f;
@@ -217,12 +235,12 @@ public class CameraFollow : MonoBehaviour
 			t += Time.deltaTime / duration;
 
 			RemoveShake();
-			transform.localPosition = Vector3.LerpUnclamped(from, to, divisionTransitionCurve.Evaluate(Mathf.Clamp01(t)));
+			transform.position = Vector3.LerpUnclamped(from, to, divisionTransitionCurve.Evaluate(Mathf.Clamp01(t)));
 			yield return null;
 		}
 
 		RemoveShake();
-		transform.localPosition = to;
+		transform.position = to;
 		m_transitionRoutine = null;
 
 		onArrived?.Invoke();

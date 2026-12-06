@@ -285,7 +285,7 @@ public class BeamSkill : MonoBehaviour, ISkillCooldown
 		foreach (var hit in hits)
 		{
 			var damageable = hit.GetComponent<IDamageable>();
-			damageable?.TakeDamage(new DamageInfo(damagePerTick, m_direction * knockbackForce, isProjectile: false));
+			damageable?.TakeDamage(new DamageInfo(damagePerTick, m_direction * knockbackForce, isProjectile: false, source: DamageSource.Beam));
 		}
 	}
 

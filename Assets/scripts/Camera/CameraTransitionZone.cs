@@ -9,13 +9,33 @@ public class CameraTransitionZone : MonoBehaviour
 	[SerializeField] private Vector3 minBounds;
 	[SerializeField] private Vector3 maxBounds;
 
+	[Header("Zone shape")]
+	[Tooltip("Fit this zone's rectangle to 16:9 so it matches the camera view. When Clamp To Bounds is on, the clamp range comes from this rectangle instead of Min/Max Bounds.")]
+	[SerializeField] private bool use16x9Shape = true;
+
 	[Tooltip("Drag your Main Camera's CameraFollow component here.")]
 	[SerializeField] private CameraFollow cam;
 	[SerializeField] private string playerTag = "Player";
 
+	/// <summary>
+	/// The rectangle this zone actually uses: the collider bounds, or the 16:9 rectangle fitted
+	/// inside them when use16x9Shape is on. This is the orange square drawn in the scene view.
+	/// </summary>
+	public Bounds ShapeBounds
+	{
+		get
+		{
+			var col = GetComponent<Collider2D>();
+			if (col == null) return new Bounds(transform.position, Vector3.zero);
+
+			Bounds raw = col.bounds;
+			return use16x9Shape ? CameraZoneShape.Fit16x9(raw) : raw;
+		}
+	}
+
 	public bool HasBounds => clampToBounds;
-	public Vector3 MinBounds => minBounds;
-	public Vector3 MaxBounds => maxBounds;
+	public Vector3 MinBounds => clampToBounds && use16x9Shape ? ShapeBounds.min : minBounds;
+	public Vector3 MaxBounds => clampToBounds && use16x9Shape ? ShapeBounds.max : maxBounds;
 
 	private void Reset()
 	{
@@ -35,13 +55,33 @@ public class CameraTransitionZone : MonoBehaviour
 		var col = GetComponent<Collider2D>();
 		if (col == null) return;
 
+		Bounds raw = col.bounds;
+		Bounds shape = use16x9Shape ? CameraZoneShape.Fit16x9(raw) : raw;
+
+		// Painted collider, faint — the shaped rectangle always stays inside it.
+		Gizmos.color = new Color(1f, 0.55f, 0.2f, 0.10f);
+		Gizmos.DrawWireCube(raw.center, raw.size);
+
+		// What the camera clamp actually uses.
 		Gizmos.color = new Color(1f, 0.55f, 0.2f, 0.25f);
-		Gizmos.DrawCube(col.bounds.center, col.bounds.size);
+		Gizmos.DrawCube(shape.center, shape.size);
 		Gizmos.color = new Color(1f, 0.55f, 0.2f, 1f);
-		Gizmos.DrawWireCube(col.bounds.center, col.bounds.size);
+		Gizmos.DrawWireCube(shape.center, shape.size);
+
+		if (clampToBounds && !use16x9Shape)
+		{
+			// Manual clamp range for the camera while it follows through this corridor.
+			Vector3 min = Vector3.Min(minBounds, maxBounds);
+			Vector3 max = Vector3.Max(minBounds, maxBounds);
+			Gizmos.color = new Color(0.2f, 1f, 0.4f, 1f);
+			Gizmos.DrawWireCube((min + max) * 0.5f, max - min);
+		}
 
 #if UNITY_EDITOR
-		UnityEditor.Handles.Label(col.bounds.center, "Transition: " + name);
+		string label = "Transition: " + name;
+		if (use16x9Shape) label += "  16:9";
+		if (clampToBounds) label += "  (clamped)";
+		UnityEditor.Handles.Label(col.bounds.center, label);
 #endif
 	}
 }

@@ -34,7 +34,7 @@ public class EnergyBallProjectile : PoolObject
 		if ((mask & enemyLayer) != 0)
 		{
 			var damageable = other.GetComponent<IDamageable>();
-			damageable?.TakeDamage(new DamageInfo(damage, (Vector2)transform.right * knockbackForce, isProjectile: true));
+			damageable?.TakeDamage(new DamageInfo(damage, (Vector2)transform.right * knockbackForce, isProjectile: true, source: DamageSource.Missile));
 			Impact(other);
 			return;
 		}

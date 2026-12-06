@@ -28,10 +28,13 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 
 	public System.Action<int, int> OnHealthChanged;
 	public System.Action OnDied;
+	/// <summary>Raised after a hit is accepted (not for shield blocks, i-frames or dash i-frames). Passes the damage dealt.</summary>
+	public System.Action<int> OnHit;
 
 	private Rigidbody2D m_rb;
 	private Coroutine m_invincibilityRoutine;
 	private Coroutine m_knockbackLockRoutine;
+	private float m_lockDuration = knockbackLockDuration;
 
 	private void Awake()
 	{
@@ -75,11 +78,13 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 		OnHealthChanged?.Invoke(CurrentHealth, maxHealth);
 
 		m_rb.linearVelocity = info.knockback;
+		OnHit?.Invoke(info.amount);
 
 		if (controller != null)
 		{
+			m_lockDuration = Mathf.Max(knockbackLockDuration, info.stunDuration);
 			if (m_knockbackLockRoutine != null) StopCoroutine(m_knockbackLockRoutine);
-			m_knockbackLockRoutine = StartCoroutine(KnockbackLockRoutine());
+			m_knockbackLockRoutine = StartCoroutine(KnockbackLockRoutine(info.stunDuration > knockbackLockDuration));
 		}
 
 		if (m_invincibilityRoutine != null) StopCoroutine(m_invincibilityRoutine);
@@ -117,11 +122,13 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 		OnHealthChanged?.Invoke(CurrentHealth, maxHealth);
 	}
 
-	private IEnumerator KnockbackLockRoutine()
+	private IEnumerator KnockbackLockRoutine(bool fullStun)
 	{
 		controller.isKnockedBack = true;
-		yield return new WaitForSeconds(knockbackLockDuration);
+		controller.isStunned = fullStun;
+		yield return new WaitForSeconds(m_lockDuration);
 		controller.isKnockedBack = false;
+		controller.isStunned = false;
 		m_knockbackLockRoutine = null;
 	}
 

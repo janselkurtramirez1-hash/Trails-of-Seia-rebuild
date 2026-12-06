@@ -181,18 +181,7 @@ public class RangerEnemy : EnemyBase
 	/// </summary>
 	private bool ShotIsClear(Vector2 from, Vector2 dir, float distance)
 	{
-		LayerMask mask = BlockerMask;
-		if (mask.value == 0) return true;
-
-		Vector2 spawn = from + dir * arrowSpawnDistance;
-
-		// The arrow would be killed the instant it appears.
-		if (Physics2D.OverlapCircle(spawn, arrowClearRadius, mask) != null) return false;
-
-		// A wall between the muzzle and the player (circle cast = respects the arrow's thickness at corners).
-		float remaining = Mathf.Max(0f, distance - arrowSpawnDistance);
-		RaycastHit2D hit = Physics2D.CircleCast(spawn, arrowClearRadius, dir, remaining, mask);
-		return hit.collider == null;
+		return ShotCheck.IsClear(from, dir, distance, BlockerMask, arrowSpawnDistance, arrowClearRadius);
 	}
 
 	// ------------------------------------------------------------------ positioning

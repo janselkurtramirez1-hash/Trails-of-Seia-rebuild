@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class PlayerController : MonoBehaviour
 {
@@ -36,6 +36,8 @@ public class PlayerController : MonoBehaviour
 	[HideInInspector] public bool isCasting = false;
 	[Tooltip("Set true by PlayerHealth for a brief moment after taking a hit, so this script's own movement code doesn't instantly overwrite the knockback velocity that was just applied.")]
 	[HideInInspector] public bool isKnockedBack = false;
+	[Tooltip("Set true by PlayerHealth while a hit with a stun duration is in effect. Unlike isKnockedBack it also blocks jumping, dashing and starting a spell cast.")]
+	[HideInInspector] public bool isStunned = false;
 	[HideInInspector] public bool actuallyWallGrabbing = false;
 
 	[HideInInspector] public bool isCurrentlyPlayable = false;
@@ -77,6 +79,22 @@ public class PlayerController : MonoBehaviour
 	private bool m_jumpCutArmed = false;
 	private float m_dashCooldown;
 	private float m_iFrameUntil;
+	private float m_slowMultiplier = 1f;
+	private float m_slowUntil;
+
+	/// <summary>
+	/// Slows walking speed to the given multiplier (0.5 = half speed) for the given time. Hazards such as the goo puddle
+	/// call this every physics step while the player overlaps them; the strongest slow wins and the timer is refreshed.
+	/// </summary>
+	public void ApplySlow(float multiplier, float duration)
+	{
+		multiplier = Mathf.Clamp(multiplier, 0.05f, 1f);
+		if (Time.time >= m_slowUntil || multiplier <= m_slowMultiplier)
+			m_slowMultiplier = multiplier;
+		m_slowUntil = Mathf.Max(m_slowUntil, Time.time + duration);
+	}
+
+	private float CurrentSpeed => Time.time < m_slowUntil ? speed * m_slowMultiplier : speed;
 
 	/// <summary>True while the dash I-frames are active. PlayerHealth ignores all damage during this.</summary>
 	public bool HasDashIFrames => dashGivesIFrames && (isDashing || Time.time < m_iFrameUntil);
@@ -146,14 +164,14 @@ public class PlayerController : MonoBehaviour
 							: 1f;
 
 						Vector2 jumpVelocity = m_rb.linearVelocity;
-						jumpVelocity.x = Mathf.MoveTowards(jumpVelocity.x, moveInput * speed, wallJumpAirAcceleration * control * step);
+						jumpVelocity.x = Mathf.MoveTowards(jumpVelocity.x, moveInput * CurrentSpeed, wallJumpAirAcceleration * control * step);
 						m_rb.linearVelocity = jumpVelocity;
 					}
 				}
 				else
 				{
 					if(canMove && !actuallyWallGrabbing)
-						m_rb.linearVelocity = new Vector2(moveInput * speed, m_rb.linearVelocity.y);
+						m_rb.linearVelocity = new Vector2(moveInput * CurrentSpeed, m_rb.linearVelocity.y);
 					else if(!canMove)
 						m_rb.linearVelocity = new Vector2(0f, m_rb.linearVelocity.y);
 				}
@@ -201,7 +219,7 @@ public class PlayerController : MonoBehaviour
 			{
 				actuallyWallGrabbing = true;
 				m_wallGrabbing = true;
-				m_rb.linearVelocity = new Vector2(moveInput * speed, -slideSpeed);
+				m_rb.linearVelocity = new Vector2(moveInput * CurrentSpeed, -slideSpeed);
 				m_wallStick = m_wallStickTime;
 			} else
 			{
@@ -229,7 +247,7 @@ public class PlayerController : MonoBehaviour
 	private void Update()
 	{
 
-		moveInput = InputSystem.HorizontalRaw();
+		moveInput = isStunned ? 0f : InputSystem.HorizontalRaw();
 
 		if (isGrounded)
 		{
@@ -244,7 +262,7 @@ public class PlayerController : MonoBehaviour
 
 		HandleSkillInput();
 
-		if (!isDashing && !m_hasDashedInAir && m_dashCooldown <= 0f)
+		if (!isDashing && !m_hasDashedInAir && m_dashCooldown <= 0f && !isStunned)
 		{
 
 			if (InputSystem.Dash())
@@ -274,7 +292,7 @@ public class PlayerController : MonoBehaviour
 		}
 
 		//Read the jump button once per frame instead of once per branch.
-		bool jumpPressed = InputSystem.Jump();
+		bool jumpPressed = InputSystem.Jump() && !isStunned;
 
 		if(jumpPressed && isGrounded)
 		{
@@ -344,7 +362,7 @@ public class PlayerController : MonoBehaviour
 			shield.SetAim(aim.AimAngleDegrees);
 		}
 
-		if (spellCast != null && InputSystem.CastSpell())
+		if (spellCast != null && !isStunned && InputSystem.CastSpell())
 		{
 			spellCast.BeginCast();
 		}

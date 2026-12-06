@@ -26,6 +26,8 @@ public class SpellCastController : MonoBehaviour
 	public bool IsDrawing { get; private set; }
 
 	public System.Action<string, List<Vector2>> OnGestureComplete;
+	/// <summary>Raised for every finished (not cancelled) gesture with at least 2 points. Name is null when under the match threshold; score is the recognizer's best score from 0 to 1.</summary>
+	public System.Action<string, float> OnGestureScored;
 
 	private float m_originalFixedDeltaTime;
 	private bool m_casting;
@@ -155,13 +157,23 @@ public class SpellCastController : MonoBehaviour
 		Time.fixedDeltaTime = m_originalFixedDeltaTime;
 
 		string recognized = null;
+		float gestureScore = 0f;
+		bool scored = false;
 		if (recognizer != null && path.Count >= 2)
 		{
-			recognized = recognizer.Recognize(path, out float score);
+			recognized = recognizer.Recognize(path, out gestureScore);
+			scored = true;
 		}
 
 		CastRecognizedSpell(recognized);
+		if (scored) OnGestureScored?.Invoke(recognized, Mathf.Clamp01(gestureScore));
 		OnGestureComplete?.Invoke(recognized, path);
+	}
+
+	/// <summary>Cancels a cast that is in progress (slow-mo ends, nothing is cast). Does nothing when not casting.</summary>
+	public void CancelActiveCast()
+	{
+		if (m_casting) CancelCast();
 	}
 
 	private void CancelCast()

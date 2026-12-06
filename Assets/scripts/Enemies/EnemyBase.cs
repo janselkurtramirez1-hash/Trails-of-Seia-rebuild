@@ -11,7 +11,7 @@ using UnityEngine;
 [RequireComponent(typeof(Rigidbody2D))]
 public abstract class EnemyBase : MonoBehaviour, IDamageable
 {
-	private const int maxHealth = 30; //Max health
+	private const int defaultMaxHealth = 30; //Default max health
 
 	private const float detectRange = 6f; //Detect range
 	[Header("Awareness")]
@@ -30,10 +30,10 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 	[Header("Jumping (Terraria-style)")]
 	[Tooltip("Needs Ground set above and a Collider2D on the enemy. Jumps over steps/walls in its way and across small gaps.")]
 	[SerializeField] private bool canJump = true;
-	private const float jumpForce = 9f; //Jump force
+	private const float defaultJumpForce = 9f; //Default jump force
 	private const float maxJumpObstacleHeight = 2f; //Max jump obstacle height
 	private const float obstacleCheckDistance = 0.2f; //Obstacle check distance
-	private const float jumpCooldown = 0.5f; //Jump cooldown
+	private const float defaultJumpCooldown = 0.5f; //Default jump cooldown
 	[Tooltip("Instead of stopping at a ledge, jump across the gap if there is ground to land on.")]
 	[SerializeField] private bool jumpGaps = true;
 	private const float maxGapWidth = 3f; //Max gap width
@@ -69,6 +69,8 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 	private const float telegraphLineWidth = 0.06f; //Telegraph line width
 	[Tooltip("Ring centre relative to the enemy.")]
 	[SerializeField] private Vector2 telegraphOffset = Vector2.zero;
+	[Tooltip("Optional. Drag in a Telegraph child that already exists in the prefab (a LineRenderer + AttackTelegraph). When empty, the ring is created at Awake exactly like before.")]
+	[SerializeField] private AttackTelegraph telegraphChild;
 
 	[Header("Hit feedback")]
 	[Tooltip("Sprites turn this colour (white) as a solid silhouette when hit.")]
@@ -98,7 +100,7 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 	private bool m_removedRaised;
 
 	public bool IsDead { get; private set; }
-	public int MaxHealth => maxHealth;
+	public int MaxHealth => MaxHP;
 	public int CurrentHealth => Mathf.Max(0, m_currentHealth);
 
 	protected Rigidbody2D Rb => m_rb;
@@ -124,6 +126,9 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 	private Camera m_cam;
 	private Collider2D m_col;
 	private float m_nextJumpTime;
+	private bool m_wasGrounded;
+	private bool m_airTracking;
+	private float m_leftGroundY;
 
 	private float m_speedMul = 1f;
 	private float m_personality;      // -1..1, fixed per enemy
@@ -173,12 +178,39 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 		s_all.Remove(this);
 	}
 
+	/// <summary>Max health of this enemy. Override to give a type its own health pool.</summary>
+	protected virtual int MaxHP => defaultMaxHealth;
+
+	/// <summary>Takes the incoming hit and returns the damage that is really applied. Return 0 to block the hit.</summary>
+	protected virtual int ModifyDamage(DamageInfo info) => info.amount;
+
+	/// <summary>Returns the knockback velocity that is really applied for this hit.</summary>
+	protected virtual Vector2 ModifyKnockback(DamageInfo info) => info.knockback;
+
+	/// <summary>Return false for super-armor: the hit then neither stuns nor cancels the current attack.</summary>
+	protected virtual bool HitStaggers(DamageInfo info) => true;
+
+	/// <summary>Called when ModifyDamage returned 0 (a blocked hit), for sparks and similar feedback.</summary>
+	protected virtual void OnHitBlocked(DamageInfo info) { }
+
+	/// <summary>Jump speed used by every jump and by the path planner.</summary>
+	protected virtual float JumpForceValue => defaultJumpForce;
+
+	/// <summary>Seconds between jumps.</summary>
+	protected virtual float JumpCooldownValue => defaultJumpCooldown;
+
+	/// <summary>Raised from FixedUpdate when the enemy goes from airborne to grounded. fallHeight is how far it dropped.</summary>
+	protected virtual void OnLanded(float fallHeight) { }
+
+	/// <summary>When true (default) horizontal velocity is zeroed every step while an attack runs. Moving attacks return false and drive the velocity themselves.</summary>
+	protected virtual bool FreezeDuringAttack => true;
+
 	protected virtual void Awake()
 	{
 		m_rb = GetComponent<Rigidbody2D>();
 		m_col = GetComponent<Collider2D>();
 		if (m_col == null) m_col = GetComponentInChildren<Collider2D>();
-		m_currentHealth = maxHealth;
+		m_currentHealth = MaxHP;
 
 		m_speedMul = 1f + UnityEngine.Random.Range(-speedVariation, speedVariation);
 		m_personality = UnityEngine.Random.Range(-1f, 1f);
@@ -205,7 +237,15 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 			if (m_playerCol == null) m_playerCol = player.GetComponentInChildren<Collider2D>();
 		}
 
-		m_telegraph = AttackTelegraph.Create(transform, telegraphOffset, telegraphColor, telegraphLineWidth);
+		if (telegraphChild != null)
+		{
+			m_telegraph = telegraphChild;
+			m_telegraph.Init(telegraphColor, telegraphLineWidth, true);
+		}
+		else
+		{
+			m_telegraph = AttackTelegraph.Create(transform, telegraphOffset, telegraphColor, telegraphLineWidth);
+		}
 
 		if (showHealthBar && GetComponent<EnemyHealthBar>() == null)
 			gameObject.AddComponent<EnemyHealthBar>();
@@ -213,12 +253,14 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 
 	private void FixedUpdate()
 	{
+		CheckLanding();
+
 		if (IsDead || m_isStunned) return;
 
 		// Mid-attack the enemy stands still (the windup is the player's chance to dodge).
 		if (IsAttacking)
 		{
-			StopHorizontal();
+			if (FreezeDuringAttack) StopHorizontal();
 			return;
 		}
 
@@ -246,6 +288,27 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 
 		Think();
 		ApplySeparation();
+	}
+
+	/// <summary>Tracks the Y where the enemy left the ground and raises OnLanded when it touches down again.</summary>
+	private void CheckLanding()
+	{
+		if (whatIsGround.value == 0 || m_col == null) return;
+
+		bool grounded = IsGrounded();
+		if (!grounded && (m_wasGrounded || !m_airTracking))
+		{
+			// Left the ground (or spawned in the air): remember where.
+			m_leftGroundY = FeetPos.y;
+			m_airTracking = true;
+		}
+		else if (grounded && m_airTracking)
+		{
+			m_airTracking = false;
+			if (!IsDead) OnLanded(Mathf.Max(0f, m_leftGroundY - FeetPos.y));
+		}
+
+		m_wasGrounded = grounded;
 	}
 
 	/// <summary>Nudges this enemy away from close neighbours so a group doesn't stack on one pixel.</summary>
@@ -392,7 +455,8 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 		return true;
 	}
 
-	protected void StopHorizontal()
+	/// <summary>Zeroes horizontal velocity. Flying enemies override this to stop completely.</summary>
+	protected virtual void StopHorizontal()
 	{
 		m_rb.linearVelocity = new Vector2(0f, m_rb.linearVelocity.y);
 	}
@@ -438,15 +502,15 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 	private float JumpApex()
 	{
 		float g = Gravity();
-		return g < 0.01f ? 0f : (jumpForce * jumpForce) / (2f * g);
+		return g < 0.01f ? 0f : (JumpForceValue * JumpForceValue) / (2f * g);
 	}
 
 	private bool TryJump(float horizontalVelocity)
 	{
 		if (!canJump || Time.time < m_nextJumpTime) return false;
 
-		m_nextJumpTime = Time.time + jumpCooldown;
-		m_rb.linearVelocity = new Vector2(horizontalVelocity, jumpForce);
+		m_nextJumpTime = Time.time + JumpCooldownValue;
+		m_rb.linearVelocity = new Vector2(horizontalVelocity, JumpForceValue);
 		return true;
 	}
 
@@ -456,7 +520,7 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 		if (g < 0.01f) return false;
 
 		// How far it can actually travel horizontally during one jump.
-		float reach = speed * (2f * jumpForce / g) * 0.8f;
+		float reach = speed * (2f * JumpForceValue / g) * 0.8f;
 		float maxDist = Mathf.Min(maxGapWidth, reach);
 
 		for (float d = ledgeCheckOffset.x + 0.5f; d <= maxDist; d += 0.5f)
@@ -560,7 +624,7 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 			ground = whatIsGround,
 			bodySize = GetBounds().size,
 			speed = speed,
-			jumpForce = canJump ? jumpForce : 0f,
+			jumpForce = canJump ? JumpForceValue : 0f,
 			gravity = Gravity(),
 			maxFallHeight = maxDropHeight
 		};
@@ -723,21 +787,33 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 	{
 		if (IsDead) return;
 
-		m_currentHealth -= info.amount;
-		m_rb.linearVelocity = info.knockback;
-
-		if (showDamageNumbers)
-			DamageNumber.Spawn(new Vector3(GetBounds().center.x, GetBounds().max.y + 0.2f, 0f), info.amount, damageNumberColor, damageNumberSize);
-		Hit?.Invoke();
-
-		if (hitInterruptsAttack && IsAttacking)
+		int damage = ModifyDamage(info);
+		if (damage <= 0)
 		{
-			CancelAttack();
-			SetAttackCooldown(0.5f);
+			OnHitBlocked(info);
+			return;
 		}
 
-		if (m_stunRoutine != null) StopCoroutine(m_stunRoutine);
-		m_stunRoutine = StartCoroutine(StunRoutine());
+		bool staggers = HitStaggers(info);
+
+		m_currentHealth -= damage;
+		m_rb.linearVelocity = ModifyKnockback(info);
+
+		if (showDamageNumbers)
+			DamageNumber.Spawn(new Vector3(GetBounds().center.x, GetBounds().max.y + 0.2f, 0f), damage, damageNumberColor, damageNumberSize);
+		Hit?.Invoke();
+
+		if (staggers)
+		{
+			if (hitInterruptsAttack && IsAttacking)
+			{
+				CancelAttack();
+				SetAttackCooldown(0.5f);
+			}
+
+			if (m_stunRoutine != null) StopCoroutine(m_stunRoutine);
+			m_stunRoutine = StartCoroutine(StunRoutine());
+		}
 
 		if (m_flashRoutine != null) StopCoroutine(m_flashRoutine);
 		m_flashRoutine = StartCoroutine(FlashRoutine());

@@ -29,7 +29,8 @@ public class AttackTelegraph : MonoBehaviour
 		return telegraph;
 	}
 
-	private void Init(Color color, float lineWidth)
+	/// <summary>Prepares the ring (colour, width, material). EnemyBase calls this on a telegraph child that already exists in the prefab.</summary>
+	public void Init(Color color, float lineWidth, bool keepAssignedMaterial = false)
 	{
 		m_color = color;
 		m_line = GetComponent<LineRenderer>();
@@ -37,7 +38,7 @@ public class AttackTelegraph : MonoBehaviour
 		if (s_lineMaterial == null)
 			s_lineMaterial = new Material(Shader.Find("Sprites/Default"));
 
-		m_line.sharedMaterial = s_lineMaterial;
+		if (!keepAssignedMaterial || m_line.sharedMaterial == null) m_line.sharedMaterial = s_lineMaterial;
 		m_line.useWorldSpace = true; // so the parent flipping its scale never mirrors/distorts the ring
 		m_line.loop = true;
 		m_line.positionCount = Segments;

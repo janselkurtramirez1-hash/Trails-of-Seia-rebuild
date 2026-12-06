@@ -254,7 +254,7 @@ public class SwordSkill : MonoBehaviour, ISkillCooldown
 		for (int i = 1; i <= samples; i++)
 		{
 			float angle = previous + delta * i / samples;
-			DamageBlade(OrbitPoint(angle), angle, spinDamage, spinKnockback, Vector2.zero, spinHitInterval);
+			DamageBlade(OrbitPoint(angle), angle, spinDamage, spinKnockback, Vector2.zero, spinHitInterval, SwordHitPhase.Spin);
 		}
 
 		if (!InputSystem.SwordHeld() || m_stateTimer <= 0f)
@@ -304,7 +304,7 @@ public class SwordSkill : MonoBehaviour, ISkillCooldown
 
 		ApplySword();
 
-		DamageBlade(m_handle, m_bladeDir, throwDamage, throwKnockback, m_velocity.normalized, float.MaxValue);
+		DamageBlade(m_handle, m_bladeDir, throwDamage, throwKnockback, m_velocity.normalized, float.MaxValue, SwordHitPhase.Throw);
 
 		if (m_stateTimer <= 0f || Vector2.Distance(Center, m_handle) >= maxThrowDistance)
 			BeginReturn();
@@ -356,7 +356,7 @@ public class SwordSkill : MonoBehaviour, ISkillCooldown
 
 		ApplySword();
 
-		DamageBlade(m_handle, m_bladeDir, returnDamage, returnKnockback, direction, float.MaxValue);
+		DamageBlade(m_handle, m_bladeDir, returnDamage, returnKnockback, direction, float.MaxValue, SwordHitPhase.Return);
 	}
 
 	private Vector2 OrbitPoint(float angleDegrees)
@@ -421,7 +421,7 @@ public class SwordSkill : MonoBehaviour, ISkillCooldown
 		}
 	}
 
-	private void DamageBlade(Vector2 handle, float angleDegrees, int damage, float knockback, Vector2 direction, float rehitDelay)
+	private void DamageBlade(Vector2 handle, float angleDegrees, int damage, float knockback, Vector2 direction, float rehitDelay, SwordHitPhase phase)
 	{
 		float rad = angleDegrees * Mathf.Deg2Rad;
 		Vector2 bladeCenter = handle + new Vector2(Mathf.Cos(rad), Mathf.Sin(rad)) * (m_bladeLength * 0.5f);
@@ -442,7 +442,7 @@ public class SwordSkill : MonoBehaviour, ISkillCooldown
 				knockDir = Vector2.up;
 			knockDir.Normalize();
 
-			damageable.TakeDamage(new DamageInfo(damage, knockDir * knockback, isProjectile: false));
+			damageable.TakeDamage(new DamageInfo(damage, knockDir * knockback, isProjectile: false, source: DamageSource.Sword, swordPhase: phase));
 			SpawnHitEffect(hit.ClosestPoint(bladeCenter));
 		}
 	}

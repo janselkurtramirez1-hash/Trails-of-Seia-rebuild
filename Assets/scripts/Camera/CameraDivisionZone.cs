@@ -35,6 +35,10 @@ public class CameraDivisionZone : MonoBehaviour
 	[SerializeField] private CameraFollow cam;
 	[SerializeField] private string playerTag = "Player";
 
+	[Header("Zone shape")]
+	[Tooltip("Fit the zone rectangle to 16:9 so it matches the camera view. The rectangle is fitted inside the painted collider, centred on it.")]
+	[SerializeField] private bool use16x9Shape = true;
+
 	private const float cameraTransitionTime = 0.6f; //Camera transition time
 
 	[Header("Waves (leave empty for a plain camera division with no fight)")]
@@ -65,13 +69,26 @@ public class CameraDivisionZone : MonoBehaviour
 	public bool IsLocked => m_state == State.Locked;
 	public bool IsCleared => m_state == State.Cleared;
 
+	/// <summary>
+	/// The rectangle this zone actually uses: the collider bounds, or the 16:9 rectangle fitted
+	/// inside them when use16x9Shape is on. This is the blue square drawn in the scene view.
+	/// </summary>
+	public Bounds ShapeBounds
+	{
+		get
+		{
+			if (m_collider == null) m_collider = GetComponent<Collider2D>();
+			Bounds raw = m_collider.bounds;
+			return use16x9Shape ? CameraZoneShape.Fit16x9(raw) : raw;
+		}
+	}
+
 	public Vector3 ViewpointPosition
 	{
 		get
 		{
 			if (viewpointOverride != null) return viewpointOverride.position;
-			if (m_collider == null) m_collider = GetComponent<Collider2D>();
-			return m_collider.bounds.center;
+			return ShapeBounds.center;
 		}
 	}
 
@@ -194,7 +211,7 @@ public class CameraDivisionZone : MonoBehaviour
 			if (point != null) return point.position;
 		}
 
-		Bounds b = m_collider.bounds;
+		Bounds b = ShapeBounds;
 		return new Vector3(UnityEngine.Random.Range(b.min.x + lockPadding, b.max.x - lockPadding), b.center.y, 0f);
 	}
 
@@ -237,7 +254,7 @@ public class CameraDivisionZone : MonoBehaviour
 	{
 		if (m_state != State.Locked || m_playerRb == null) return;
 
-		Bounds b = m_collider.bounds;
+		Bounds b = ShapeBounds;
 		Vector2 pos = m_playerRb.position;
 		Vector2 vel = m_playerRb.linearVelocity;
 		Vector2 clamped = pos;
@@ -271,10 +288,18 @@ public class CameraDivisionZone : MonoBehaviour
 		var col = GetComponent<Collider2D>();
 		if (col == null) return;
 
+		Bounds raw = col.bounds;
+		Bounds shape = use16x9Shape ? CameraZoneShape.Fit16x9(raw) : raw;
+
+		// Painted collider, faint — the shaped rectangle always stays inside it.
+		Gizmos.color = new Color(0.2f, 0.6f, 1f, 0.10f);
+		Gizmos.DrawWireCube(raw.center, raw.size);
+
+		// What the camera viewpoint, player lock and spawn range actually use.
 		Gizmos.color = new Color(0.2f, 0.6f, 1f, 0.25f);
-		Gizmos.DrawCube(col.bounds.center, col.bounds.size);
+		Gizmos.DrawCube(shape.center, shape.size);
 		Gizmos.color = new Color(0.2f, 0.6f, 1f, 1f);
-		Gizmos.DrawWireCube(col.bounds.center, col.bounds.size);
+		Gizmos.DrawWireCube(shape.center, shape.size);
 
 		if (spawnPoints != null)
 		{
@@ -285,6 +310,7 @@ public class CameraDivisionZone : MonoBehaviour
 
 #if UNITY_EDITOR
 		string label = "Division: " + name;
+		if (use16x9Shape) label += "  16:9";
 		if (waves != null && waves.Length > 0) label += "  (" + waves.Length + " waves)";
 		UnityEditor.Handles.Label(col.bounds.center, label);
 #endif

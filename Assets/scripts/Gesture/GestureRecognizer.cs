@@ -10,6 +10,7 @@ public class GestureRecognizer : MonoBehaviour
 	}
 
 	private const int ResamplePoints = 64; //Resample points
+	private const int StartTurns = 4; //Quarter turns tried per template, so the start point does not matter
 	private const float SquareSize = 250f; //Square size
 	private static readonly Vector2 Origin = Vector2.zero;
 	private static readonly float AngleRange = 45f * Mathf.Deg2Rad;
@@ -38,20 +39,42 @@ public class GestureRecognizer : MonoBehaviour
 		if (rawPoints == null || rawPoints.Count < 2 || m_templates.Count == 0)
 			return null;
 
-		var candidate = Process(rawPoints);
+		//A stroke can be drawn from either end, so the reversed path is scored as well.
+		var candidates = new List<List<Vector2>>(2)
+		{
+			Process(rawPoints),
+			Process(Reverse(rawPoints))
+		};
 
 		foreach (var template in m_templates)
 		{
-			float distance = DistanceAtBestAngle(candidate, template.points, -AngleRange, AngleRange, AnglePrecision);
-			float score = 1f - distance / (0.5f * Mathf.Sqrt(SquareSize * SquareSize * 2f));
-			if (score > bestScore)
+			foreach (var candidate in candidates)
 			{
-				bestScore = score;
-				bestName = template.name;
+				//$1 only compares against the template in the orientation implied by where the stroke
+				//began. Quarter turns make the shape match wherever the player started drawing.
+				for (int turn = 0; turn < StartTurns; turn++)
+				{
+					var turned = turn == 0 ? candidate : RotateBy(candidate, turn * Mathf.PI * 0.5f);
+					float distance = DistanceAtBestAngle(turned, template.points, -AngleRange, AngleRange, AnglePrecision);
+					float score = 1f - distance / (0.5f * Mathf.Sqrt(SquareSize * SquareSize * 2f));
+					if (score > bestScore)
+					{
+						bestScore = score;
+						bestName = template.name;
+					}
+				}
 			}
 		}
 
 		return bestScore >= matchThreshold ? bestName : null;
+	}
+
+	private static List<Vector2> Reverse(List<Vector2> points)
+	{
+		var result = new List<Vector2>(points.Count);
+		for (int i = points.Count - 1; i >= 0; i--)
+			result.Add(points[i]);
+		return result;
 	}
 
 	private List<Vector2> Process(List<Vector2> rawPoints)
@@ -222,11 +245,60 @@ public class GestureRecognizer : MonoBehaviour
 			new Vector2(500f, 905f)
 		});
 
+		//Shield drawn as an open "U": down one side, round the bottom, up the other.
+		AddTemplate("shield", BuildUShieldTemplate(24));
+
+		AddTemplate("shield", BuildHeraldicShieldTemplate(16));
+
 		AddTemplate("beam", BuildCircleTemplate(16));
 
 		//Heal: a square, registered in both directions so it can be drawn either way
 		AddTemplate("heal", BuildSquareTemplate(16, true));
 		AddTemplate("heal", BuildSquareTemplate(16, false));
+	}
+
+	private List<Vector2> BuildHeraldicShieldTemplate(int perEdge)
+	{
+		//Flat top, straight sides, pointed bottom: a shield as most players draw it.
+		var corners = new[]
+		{
+			new Vector2(-100f, 100f), new Vector2(100f, 100f), new Vector2(100f, 0f),
+			new Vector2(0f, -130f), new Vector2(-100f, 0f), new Vector2(-100f, 100f)
+		};
+
+		var pts = new List<Vector2>(perEdge * (corners.Length - 1) + 1);
+		for (int i = 0; i < corners.Length - 1; i++)
+			for (int s = 0; s < perEdge; s++)
+				pts.Add(Vector2.Lerp(corners[i], corners[i + 1], (float)s / perEdge));
+		pts.Add(corners[corners.Length - 1]);
+
+		return pts;
+	}
+
+	private List<Vector2> BuildUShieldTemplate(int perSide)
+	{
+		var pts = new List<Vector2>(perSide * 4 + 1);
+		int n = perSide * 4;
+
+		for (int i = 0; i <= n; i++)
+		{
+			float t = (float)i / n;
+			Vector2 p;
+
+			if (t < 0.35f)
+				p = new Vector2(-100f, Mathf.Lerp(100f, -40f, t / 0.35f));
+			else if (t < 0.65f)
+			{
+				float a = Mathf.Lerp(180f, 360f, (t - 0.35f) / 0.3f) * Mathf.Deg2Rad;
+				p = new Vector2(Mathf.Cos(a) * 100f, -40f + Mathf.Sin(a) * 100f);
+			}
+			else
+				p = new Vector2(100f, Mathf.Lerp(-40f, 100f, (t - 0.65f) / 0.35f));
+
+			pts.Add(p);
+		}
+
+		return pts;
 	}
 
 	private List<Vector2> BuildSquareTemplate(int perEdge, bool clockwise)
