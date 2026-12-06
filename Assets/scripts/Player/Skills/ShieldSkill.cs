@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class ShieldSkill : MonoBehaviour
+public class ShieldSkill : MonoBehaviour, ISkillCooldown
 {
 	[SerializeField] private Transform player;
 	[SerializeField] private Transform shieldVisual;
@@ -10,6 +10,9 @@ public class ShieldSkill : MonoBehaviour
 
 	public bool IsActive { get; private set; }
 	public float FacingAngleDegrees { get; private set; }
+
+	public float CooldownRemaining => IsActive ? Mathf.Max(0f, m_activeTimer) : 0f;
+	public float CooldownDuration => activeDuration;
 
 	private float m_activeTimer;
 

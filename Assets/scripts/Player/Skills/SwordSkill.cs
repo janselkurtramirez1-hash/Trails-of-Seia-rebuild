@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class SwordSkill : MonoBehaviour
+public class SwordSkill : MonoBehaviour, ISkillCooldown
 {
 	private enum State
 	{
@@ -67,6 +67,9 @@ public class SwordSkill : MonoBehaviour
 	public bool IsActive => m_state != State.Idle;
 	public bool ConsumesAttackInput => m_state == State.Ready || m_state == State.Spinning;
 
+	public float CooldownRemaining => Mathf.Max(0f, m_cooldownEnd - Time.time);
+	public float CooldownDuration => m_cooldownLength;
+
 	private State m_state = State.Idle;
 	private float m_stateTimer;
 	private float m_spinAngle;
@@ -75,6 +78,8 @@ public class SwordSkill : MonoBehaviour
 	private float m_bladeDir;
 	private float m_returnSpeed;
 	private float m_sag;
+	private float m_cooldownEnd;
+	private float m_cooldownLength = readyDuration + maxSpinTime + maxThrowTime + embedTime + 1.5f;
 	private Vector2 m_handle;
 	private Vector2 m_velocity;
 
@@ -156,6 +161,9 @@ public class SwordSkill : MonoBehaviour
 		m_spinAngle = startAngleDegrees;
 		m_nextHitTime.Clear();
 
+		m_cooldownLength = readyDuration + maxSpinTime + maxThrowTime + embedTime + 1.5f;
+		m_cooldownEnd = Time.time + m_cooldownLength;
+
 		if (sword != null) sword.gameObject.SetActive(true);
 		if (chain != null) chain.enabled = false;
 
@@ -167,6 +175,7 @@ public class SwordSkill : MonoBehaviour
 	{
 		m_state = State.Idle;
 		m_nextHitTime.Clear();
+		m_cooldownEnd = 0f;
 
 		if (sword != null) sword.gameObject.SetActive(false);
 		if (chain != null) chain.enabled = false;

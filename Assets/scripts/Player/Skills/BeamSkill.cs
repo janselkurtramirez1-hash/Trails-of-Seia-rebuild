@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class BeamSkill : MonoBehaviour
+public class BeamSkill : MonoBehaviour, ISkillCooldown
 {
 	private enum State
 	{
@@ -50,6 +50,18 @@ public class BeamSkill : MonoBehaviour
 
 	public bool IsActive => m_state != State.Idle;
 	public bool IsFiring => m_state == State.Firing;
+
+	public float CooldownRemaining
+	{
+		get
+		{
+			if (m_state == State.Idle) return 0f;
+			if (m_state == State.Charging) return Mathf.Max(0f, m_stateTimer) + activeDuration;
+			return Mathf.Max(0f, m_stateTimer);
+		}
+	}
+
+	public float CooldownDuration => chargeDuration + activeDuration;
 
 	private State m_state = State.Idle;
 	private float m_stateTimer;

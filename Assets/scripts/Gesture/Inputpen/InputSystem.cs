@@ -22,6 +22,11 @@ public class InputSystem : MonoBehaviour
 		return Input.GetButtonDown(JumpInput);
 	}
 
+	public static bool JumpHeld()
+	{
+		return Input.GetButton(JumpInput);
+	}
+
 	public static bool Dash()
 	{
 		return Input.GetButtonDown(DashInput);

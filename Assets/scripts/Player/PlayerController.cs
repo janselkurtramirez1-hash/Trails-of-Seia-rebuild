@@ -3,8 +3,10 @@
 public class PlayerController : MonoBehaviour
 {
 	private const float speed = 7f; //Speed
-	private const float jumpForce = 7.8f; //Jump force
+	private const float jumpForce = 11.5f; //Jump force (raised together with riseMultiplier, so the apex height is unchanged and only the hang is gone)
+	private const float riseMultiplier = 2.2f; //Extra gravity while rising
 	private const float fallMultiplier = 2.5f; //Fall multiplier
+	private const float lowJumpCut = 0.45f; //Vertical velocity kept when the jump button is released early
 	[Header("Jumping")]
 	[SerializeField] private Transform groundCheck;
 	private const float groundCheckRadius = 0.2f; //Ground check radius
@@ -72,6 +74,7 @@ public class PlayerController : MonoBehaviour
 	private float m_wallStick = 0f;
 	private bool m_wallJumping = false;
 	private float m_wallJumpTimer = 0f;
+	private bool m_jumpCutArmed = false;
 	private float m_dashCooldown;
 	private float m_iFrameUntil;
 
@@ -159,6 +162,11 @@ public class PlayerController : MonoBehaviour
 			if (m_rb.linearVelocity.y < 0f)
 			{
 				m_rb.linearVelocity += Vector2.up * Physics2D.gravity.y * (fallMultiplier - 1) * step;
+			}
+			else if (m_rb.linearVelocity.y > 0f)
+			{
+				//Extra gravity on the way up kills the long hang; jumpForce is sized to keep the same apex.
+				m_rb.linearVelocity += Vector2.up * Physics2D.gravity.y * (riseMultiplier - 1) * step;
 			}
 
 			if (!isKnockedBack)
@@ -257,12 +265,21 @@ public class PlayerController : MonoBehaviour
 		if (m_hasDashedInAir && isGrounded)
 			m_hasDashedInAir = false;
 
+		//Releasing the jump button early trims the rise, so a tap is a short hop instead of a full floaty arc.
+		if (m_jumpCutArmed && !InputSystem.JumpHeld())
+		{
+			m_jumpCutArmed = false;
+			if (m_rb.linearVelocity.y > 0f)
+				m_rb.linearVelocity = new Vector2(m_rb.linearVelocity.x, m_rb.linearVelocity.y * lowJumpCut);
+		}
+
 		//Read the jump button once per frame instead of once per branch.
 		bool jumpPressed = InputSystem.Jump();
 
 		if(jumpPressed && isGrounded)
 		{
 			m_rb.linearVelocity = new Vector2(m_rb.linearVelocity.x, jumpForce);
+			m_jumpCutArmed = true;
 
 			PoolManager.instance.ReuseObject(jumpEffect, groundCheck.position, Quaternion.identity);
 		}
@@ -273,6 +290,7 @@ public class PlayerController : MonoBehaviour
 			m_wallGrabbing = false;
 			m_wallJumping = true;
 			m_wallJumpTimer = wallJumpControlLock + wallJumpControlBlend;
+			m_jumpCutArmed = false; //Wall jumps keep their full arc — the chain depends on it.
 			if (m_playerSide == m_onWallSide)
 				Flip();
 
@@ -285,12 +303,14 @@ public class PlayerController : MonoBehaviour
 		{
 			m_rb.linearVelocity = new Vector2(m_rb.linearVelocity.x, m_extraJumpForce);
 			m_extraJumps--;
+			m_jumpCutArmed = true;
 
 			PoolManager.instance.ReuseObject(jumpEffect, groundCheck.position, Quaternion.identity);
 		}
 		else if(jumpPressed && m_groundedRemember > 0f)
 		{
 			m_rb.linearVelocity = new Vector2(m_rb.linearVelocity.x, jumpForce);
+			m_jumpCutArmed = true;
 
 			PoolManager.instance.ReuseObject(jumpEffect, groundCheck.position, Quaternion.identity);
 		}

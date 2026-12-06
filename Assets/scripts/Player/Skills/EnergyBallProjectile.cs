@@ -8,6 +8,8 @@ public class EnergyBallProjectile : PoolObject
 	private const int damage = 2; //Damage
 	private const float knockbackForce = 3f; //Knockback force
 	[SerializeField] private LayerMask enemyLayer;
+	[Tooltip("Walls and floor. The bolt plays the impact VFX and disappears when it hits one of these.")]
+	[SerializeField] private LayerMask obstacleLayer = 1 << 8;
 
 	private float m_timer;
 
@@ -27,10 +29,26 @@ public class EnergyBallProjectile : PoolObject
 
 	private void OnTriggerEnter2D(Collider2D other)
 	{
-		if (((1 << other.gameObject.layer) & enemyLayer) == 0) return;
+		int mask = 1 << other.gameObject.layer;
 
-		var damageable = other.GetComponent<IDamageable>();
-		damageable?.TakeDamage(new DamageInfo(damage, (Vector2)transform.right * knockbackForce, isProjectile: true));
+		if ((mask & enemyLayer) != 0)
+		{
+			var damageable = other.GetComponent<IDamageable>();
+			damageable?.TakeDamage(new DamageInfo(damage, (Vector2)transform.right * knockbackForce, isProjectile: true));
+			Impact(other);
+			return;
+		}
+
+		if ((mask & obstacleLayer) != 0)
+			Impact(other);
+	}
+
+	private void Impact(Collider2D other)
+	{
+		Vector2 point = other != null ? other.ClosestPoint(transform.position) : (Vector2)transform.position;
+
+		if (SpellImpactFX.instance != null)
+			SpellImpactFX.instance.PlayAt(point);
 
 		gameObject.SetActive(false);
 	}

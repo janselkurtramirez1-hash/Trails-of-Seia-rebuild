@@ -6,6 +6,8 @@ public class BasicAttackSkill : MonoBehaviour
 	[Tooltip("The wand/pivotVisual object PenAimController already rotates to track the aim — drag your existing 'Wand' object here. Bolts spawn from its position/rotation. Leave empty to fall back to player position + spawnDistance.")]
 	[SerializeField] private Transform wandTip;
 	[SerializeField] private GameObject energyBallPrefab;
+	[Tooltip("Scene VFX parented to the wand tip. Played once per shot.")]
+	[SerializeField] private SpellVfxGroup muzzleVfx;
 	private const float fireRate = 6f; //Fire rate
 	private const float spawnDistance = 0.5f; //Spawn distance
 	private const int poolSize = 20; //Pool size
@@ -29,6 +31,9 @@ public class BasicAttackSkill : MonoBehaviour
 		if (energyBallPrefab == null || PoolManager.instance == null) return;
 
 		m_cooldown = 1f / Mathf.Max(fireRate, 0.01f);
+
+		if (muzzleVfx != null)
+			muzzleVfx.Play();
 
 		Vector2 spawnPos = wandTip != null
 			? (Vector2)wandTip.position

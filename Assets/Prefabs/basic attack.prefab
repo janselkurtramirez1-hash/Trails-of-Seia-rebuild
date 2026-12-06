@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: -4781261308638952123}
   - component: {fileID: -8084090377716955310}
   m_Layer: 0
-  m_Name: Circle
+  m_Name: basic attack
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

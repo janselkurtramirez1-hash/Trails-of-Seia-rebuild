@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class HealSkill : MonoBehaviour
+public class HealSkill : MonoBehaviour, ISkillCooldown
 {
 	[Header("References")]
 	[Tooltip("Leave empty to find the PlayerHealth on this object or its parents.")]
@@ -13,6 +13,7 @@ public class HealSkill : MonoBehaviour
 
 	public bool IsReady => Time.time >= m_readyTime;
 	public float CooldownRemaining => Mathf.Max(0f, m_readyTime - Time.time);
+	public float CooldownDuration => cooldownDuration;
 
 	private float m_readyTime;
 
