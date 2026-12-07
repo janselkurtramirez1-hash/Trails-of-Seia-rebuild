@@ -13,9 +13,9 @@ public static class LevelBuildTools
 	public static void AddTransitionScenesToBuildSettings()
 	{
 		var wanted = new List<string>();
-		foreach (var zone in Object.FindObjectsByType<AreaTransitionZone>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+		foreach (var zone in Object.FindObjectsByType<AreaTransitionZone>(FindObjectsInactive.Include))
 			zone.CollectSceneNames(wanted);
-		foreach (var zone in Object.FindObjectsByType<LevelEndZone>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+		foreach (var zone in Object.FindObjectsByType<LevelEndZone>(FindObjectsInactive.Include))
 			zone.CollectSceneNames(wanted);
 
 		var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
