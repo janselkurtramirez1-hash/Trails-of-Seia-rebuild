@@ -63,6 +63,14 @@ public class ZombieEnemy : EnemyBase
 			return;
 		}
 
+		// Player is somewhere this zombie can't get to: stand at the closest reachable spot instead of
+		// pacing back and forth along the edge while the attack recharges.
+		if (PlayerUnreachable)
+		{
+			if (!FollowPathTo(ChaseGoal, moveSpeed)) StopHorizontal();
+			return;
+		}
+
 		Reposition(toPlayer);
 	}
 

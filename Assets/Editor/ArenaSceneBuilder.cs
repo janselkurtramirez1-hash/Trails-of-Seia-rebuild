@@ -5,10 +5,10 @@ using UnityEngine;
 using UnityEngine.Tilemaps;
 
 /// <summary>
-/// Menu: Tools/Build Enemy Test Arena. Builds Assets/Scenes/EnemyTestArena.unity: a flat floor (with a GroundVisual copy for
-/// the Mound tile ripple), the player prefab, a ScreenWipe, a RunStatsTracker, a ResultsScreen and one CameraDivisionZone wave
-/// per enemy in a row, plus a transition zone and an end zone. Everything is a normal scene object the designer can edit.
-/// Run Tools/Build Enemy Prefabs and Tools/Build Level and UI Prefabs first.
+/// Menu: Tools/Build Enemy Test Arena. Builds Assets/Scenes/EnemyTestArena.unity: a flat floor (the Mound's tile ripple
+/// reads the real tiles straight off it), the player prefab, a ScreenWipe, a RunStatsTracker, a ResultsScreen and one
+/// CameraDivisionZone wave per enemy in a row, plus a transition zone and an end zone. Everything is a normal scene
+/// object the designer can edit. Run Tools/Build Enemy Prefabs and Tools/Build Level and UI Prefabs first.
 /// </summary>
 public static class ArenaSceneBuilder
 {
@@ -157,7 +157,7 @@ public static class ArenaSceneBuilder
 		return zone;
 	}
 
-	/// <summary>Floor tilemap with a collider, plus a GroundVisual copy (no collider) for the Mound tile ripple.</summary>
+	/// <summary>Floor tilemap with a collider, plus the TileRippleEffect the Mound's shockwave draws from.</summary>
 	private static void BuildFloor()
 	{
 		var tile = AssetDatabase.LoadAssetAtPath<Tile>(tilePath);
@@ -188,15 +188,11 @@ public static class ArenaSceneBuilder
 		tileCollider.compositeOperation = Collider2D.CompositeOperation.Merge;
 		composite.geometryType = CompositeCollider2D.GeometryType.Polygons;
 
-		// GroundVisual: same tiles, no colliders, a little above the real ground. The Mound ripple lifts these copies.
-		var visual = new GameObject("GroundVisual");
-		visual.transform.SetParent(ground.transform, false);
-		var visualMap = visual.AddComponent<Tilemap>();
-		var visualRenderer = visual.AddComponent<TilemapRenderer>();
-		visualRenderer.sortingLayerName = "Ground";
-		visualRenderer.sortingOrder = 1;
-		var ripple = visual.AddComponent<TileRippleEffect>();
-		BuilderUtil.SetObject(ripple, "visualMap", visualMap);
+		// The ripple reads sprite, material and colour off this tilemap at runtime, so it needs no visual copy and
+		// no per-tileset setup. Lifters are created automatically when the component has none assigned.
+		var rippleGo = new GameObject("TileRippleEffect");
+		rippleGo.transform.SetParent(grid.transform, false);
+		rippleGo.AddComponent<TileRippleEffect>();
 
 		int bottomY = Mathf.RoundToInt(floorTopY) - floorRows;
 		int fromX = -20;
@@ -215,7 +211,6 @@ public static class ArenaSceneBuilder
 		}
 
 		groundMap.SetTiles(positions, tiles);
-		visualMap.SetTiles(positions, tiles);
 	}
 
 	private static void AddSceneToBuildSettings(string path)

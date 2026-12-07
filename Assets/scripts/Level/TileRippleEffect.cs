@@ -4,9 +4,9 @@ using UnityEngine;
 using UnityEngine.Tilemaps;
 
 /// <summary>
-/// Visual-only tile wave. Put it on a COPY of the ground Tilemap called "GroundVisual" (no colliders, sorting order just above
-/// the real ground). RaiseAt() lifts the top tile of one column up and back down, so a shockwave looks like it travels through
-/// the floor. The real collision tilemap never moves. It registers itself in a static list, so nothing is created at runtime.
+/// Visual-only tile wave. It reads the real ground Tilemap under the wave (found through the collider the wave's
+/// floor raycast hit) and lifts a copy of that exact tile — same sprite, material, colour and sorting layer — using a
+/// small pool of SpriteRenderers. No copy tilemap and no per-tileset setup, and the real collision tiles never move.
 /// </summary>
 public class TileRippleEffect : MonoBehaviour
 {
@@ -14,125 +14,237 @@ public class TileRippleEffect : MonoBehaviour
 	private const float riseTime = 0.12f; //Seconds to rise
 	private const float holdTime = 0.1f; //Seconds held at the top
 	private const float fallTime = 0.2f; //Seconds to settle back
-	private const int searchRowsAbove = 3; //Rows above the given height that are searched for a tile
-	private const int searchRowsBelow = 4; //Rows below the given height that are searched for a tile
+	private const int searchRowsAbove = 3; //Rows above the floor cell that are searched for the top tile
+	private const int searchRowsBelow = 2; //Rows below the floor cell that are searched for the top tile
+	private const int defaultLifterCount = 14; //How many tiles can be lifted at the same time
 
-	[Header("References")]
-	[Tooltip("The visual copy of the ground tilemap. Leave empty to use the Tilemap on this object.")]
-	[SerializeField] private Tilemap visualMap;
+	[Header("Lifters")]
+	[Tooltip("Child SpriteRenderers used to draw a lifted tile. Created automatically at Awake when empty.")]
+	[SerializeField] private SpriteRenderer[] lifters;
 
-	private static readonly List<TileRippleEffect> s_effects = new List<TileRippleEffect>();
-
-	private readonly Dictionary<Vector3Int, Coroutine> m_running = new Dictionary<Vector3Int, Coroutine>();
-
-	/// <summary>Width of one tile column in world units (the tilemap's cell size).</summary>
-	public float ColumnWidth => visualMap != null ? visualMap.cellSize.x * visualMap.transform.lossyScale.x : 1f;
-
-	private void Reset()
+	private sealed class Lifter
 	{
-		visualMap = GetComponent<Tilemap>();
+		public SpriteRenderer renderer;
+		public Tilemap map;
+		public Vector3Int cell;
+		public bool busy;
 	}
 
-	private void OnEnable()
-	{
-		if (visualMap == null) visualMap = GetComponent<Tilemap>();
-		if (!s_effects.Contains(this)) s_effects.Add(this);
-	}
+	private static TileRippleEffect s_instance;
 
-	private void OnDisable()
-	{
-		s_effects.Remove(this);
+	private readonly List<Lifter> m_lifters = new List<Lifter>();
 
-		foreach (var pair in m_running)
+	private static TileRippleEffect Instance
+	{
+		get
 		{
-			if (pair.Value != null) StopCoroutine(pair.Value);
-			if (visualMap != null) visualMap.SetTransformMatrix(pair.Key, Matrix4x4.identity);
+			if (s_instance != null) return s_instance;
+
+			s_instance = FindAnyObjectByType<TileRippleEffect>();
+			if (s_instance != null) return s_instance;
+
+			// Nothing in the scene: make one, so a wave works in any level without setup.
+			var go = new GameObject("TileRippleEffect");
+			s_instance = go.AddComponent<TileRippleEffect>();
+			return s_instance;
 		}
-		m_running.Clear();
 	}
 
-	/// <summary>Finds the registered effect whose tilemap covers this world column. Returns null if none does.</summary>
-	private static TileRippleEffect FindEffect(Vector3 worldPos)
+	private void Awake()
 	{
-		for (int i = 0; i < s_effects.Count; i++)
+		if (s_instance == null) s_instance = this;
+		EnsureLifters();
+	}
+
+	private void OnDestroy()
+	{
+		if (s_instance == this) s_instance = null;
+	}
+
+	// ------------------------------------------------------------------ public API
+
+	/// <summary>Tile column under a world position, so a moving wave knows when it enters a new one.</summary>
+	public static int GetColumn(Vector3 worldPos, Collider2D floorCollider)
+	{
+		Tilemap map = ResolveTilemap(worldPos, floorCollider);
+		if (map == null) return Mathf.FloorToInt(worldPos.x);
+		return map.WorldToCell(worldPos).x;
+	}
+
+	/// <summary>
+	/// Lifts the top tile of the column under worldPos. The tile is read from the tilemap the floor collider belongs
+	/// to, so it always matches the ground the wave is travelling on.
+	/// </summary>
+	public static void RaiseAt(Vector3 worldPos, Collider2D floorCollider)
+	{
+		Tilemap map = ResolveTilemap(worldPos, floorCollider);
+		if (map == null) return;
+
+		Instance.Raise(map, worldPos);
+	}
+
+	// ------------------------------------------------------------------ setup
+
+	private void EnsureLifters()
+	{
+		if (m_lifters.Count > 0) return;
+
+		if (lifters != null && lifters.Length > 0)
 		{
-			TileRippleEffect effect = s_effects[i];
-			if (effect == null || effect.visualMap == null) continue;
-
-			Vector3Int cell = effect.visualMap.WorldToCell(worldPos);
-			BoundsInt bounds = effect.visualMap.cellBounds;
-			if (cell.x >= bounds.xMin && cell.x < bounds.xMax) return effect;
+			for (int i = 0; i < lifters.Length; i++)
+			{
+				if (lifters[i] == null) continue;
+				m_lifters.Add(new Lifter { renderer = lifters[i] });
+			}
 		}
-		return null;
+
+		if (m_lifters.Count > 0) return;
+
+		lifters = new SpriteRenderer[defaultLifterCount];
+		for (int i = 0; i < defaultLifterCount; i++)
+		{
+			var go = new GameObject("RippleLifter" + i);
+			go.transform.SetParent(transform, false);
+			var sr = go.AddComponent<SpriteRenderer>();
+			sr.enabled = false;
+			lifters[i] = sr;
+			m_lifters.Add(new Lifter { renderer = sr });
+		}
 	}
 
-	/// <summary>Gives the tile column index under a world position, so a moving wave knows when it enters a new column. Falls back to 1-unit columns without a ripple map.</summary>
-	public static int GetColumn(Vector3 worldPos)
+	/// <summary>Finds the tilemap the wave is over: from the hit collider, or from whatever collider sits at that point.</summary>
+	private static Tilemap ResolveTilemap(Vector3 worldPos, Collider2D floorCollider)
 	{
-		TileRippleEffect effect = FindEffect(worldPos);
-		if (effect == null) return Mathf.FloorToInt(worldPos.x);
-		return effect.visualMap.WorldToCell(worldPos).x;
+		if (floorCollider != null)
+		{
+			Tilemap map = floorCollider.GetComponent<Tilemap>();
+			if (map == null) map = floorCollider.GetComponentInParent<Tilemap>();
+			if (map == null && floorCollider.attachedRigidbody != null) map = floorCollider.attachedRigidbody.GetComponent<Tilemap>();
+			if (map != null) return map;
+		}
+
+		Collider2D hit = Physics2D.OverlapPoint(worldPos);
+		return hit != null ? hit.GetComponentInParent<Tilemap>() : null;
 	}
 
-	/// <summary>Raises the top tile of the column under worldPos (searching near worldPos.y) and lets it fall back.</summary>
-	public static void RaiseAt(Vector3 worldPos)
-	{
-		TileRippleEffect effect = FindEffect(worldPos);
-		if (effect != null) effect.Raise(worldPos);
-	}
+	// ------------------------------------------------------------------ ripple
 
-	private void Raise(Vector3 worldPos)
+	private void Raise(Tilemap map, Vector3 worldPos)
 	{
-		Vector3Int start = visualMap.WorldToCell(worldPos);
+		Vector3Int start = map.WorldToCell(worldPos);
 
 		for (int y = start.y + searchRowsAbove; y >= start.y - searchRowsBelow; y--)
 		{
-			var cell = new Vector3Int(start.x, y, 0);
-			if (!visualMap.HasTile(cell)) continue;
+			Vector3Int cell = new Vector3Int(start.x, y, start.z);
+			if (!map.HasTile(cell)) continue;
+			if (IsBusy(map, cell)) return; // never animate one tile twice at once
 
-			if (m_running.ContainsKey(cell)) return; // never animate one tile twice at once
+			Sprite sprite = GetSprite(map, cell);
+			if (sprite == null) continue;
 
-			visualMap.SetTileFlags(cell, TileFlags.None); // tiles lock their transform by default
-			m_running[cell] = StartCoroutine(RippleRoutine(cell));
+			Lifter lifter = TakeLifter();
+			if (lifter == null) return;
+
+			Bind(lifter, map, cell, sprite);
+			StartCoroutine(RippleRoutine(lifter));
 			return;
 		}
 	}
 
-	private IEnumerator RippleRoutine(Vector3Int cell)
+	private static Sprite GetSprite(Tilemap map, Vector3Int cell)
 	{
-		yield return Animate(cell, 0f, 1f, riseTime);
-		yield return new WaitForSeconds(holdTime);
-		yield return Animate(cell, 1f, 0f, fallTime);
+		Sprite sprite = map.GetSprite(cell);
+		if (sprite != null) return sprite;
 
-		visualMap.SetTransformMatrix(cell, Matrix4x4.identity);
-		m_running.Remove(cell);
+		Tile tile = map.GetTile(cell) as Tile;
+		return tile != null ? tile.sprite : null;
 	}
 
-	private IEnumerator Animate(Vector3Int cell, float from, float to, float duration)
+	private bool IsBusy(Tilemap map, Vector3Int cell)
 	{
-		float t = 0f;
-		while (t < 1f)
+		for (int i = 0; i < m_lifters.Count; i++)
 		{
-			t += Time.deltaTime / Mathf.Max(0.01f, duration);
-			float eased = Mathf.SmoothStep(from, to, Mathf.Clamp01(t));
-			visualMap.SetTransformMatrix(cell, Matrix4x4.Translate(new Vector3(0f, liftHeight * eased, 0f)));
+			Lifter lifter = m_lifters[i];
+			if (lifter.busy && lifter.map == map && lifter.cell == cell) return true;
+		}
+		return false;
+	}
+
+	private Lifter TakeLifter()
+	{
+		for (int i = 0; i < m_lifters.Count; i++)
+			if (!m_lifters[i].busy && m_lifters[i].renderer != null) return m_lifters[i];
+
+		return null;
+	}
+
+	/// <summary>Copies the tile's look and puts the lifter exactly where the tilemap draws that tile.</summary>
+	private void Bind(Lifter lifter, Tilemap map, Vector3Int cell, Sprite sprite)
+	{
+		SpriteRenderer sr = lifter.renderer;
+
+		lifter.map = map;
+		lifter.cell = cell;
+		lifter.busy = true;
+
+		sr.sprite = sprite;
+		sr.color = map.GetColor(cell);
+		sr.flipX = false;
+		sr.flipY = false;
+		sr.enabled = true;
+
+		TilemapRenderer mapRenderer = map.GetComponent<TilemapRenderer>();
+		if (mapRenderer != null)
+		{
+			if (mapRenderer.sharedMaterial != null) sr.sharedMaterial = mapRenderer.sharedMaterial;
+			sr.sortingLayerID = mapRenderer.sortingLayerID;
+			sr.sortingOrder = mapRenderer.sortingOrder + 1; // draw over the real tile
+		}
+		else
+		{
+			sr.sortingOrder = 1;
+		}
+
+		// Ride on the tilemap transform so position, rotation and scale all match how the tile is drawn.
+		Transform t = sr.transform;
+		t.SetParent(map.transform, false);
+		t.localRotation = Quaternion.identity;
+		t.localScale = Vector3.one;
+		t.localPosition = map.CellToLocal(cell) + Vector3.Scale(map.cellSize, map.tileAnchor);
+	}
+
+	private IEnumerator RippleRoutine(Lifter lifter)
+	{
+		Transform t = lifter.renderer.transform;
+		Vector3 baseLocal = t.localPosition;
+
+		yield return Animate(t, baseLocal, 0f, 1f, riseTime);
+		yield return new WaitForSeconds(holdTime);
+		yield return Animate(t, baseLocal, 1f, 0f, fallTime);
+
+		t.localPosition = baseLocal;
+		lifter.renderer.enabled = false;
+		lifter.busy = false;
+		lifter.map = null;
+	}
+
+	private static IEnumerator Animate(Transform t, Vector3 baseLocal, float from, float to, float duration)
+	{
+		float time = 0f;
+		while (time < 1f)
+		{
+			time += Time.deltaTime / Mathf.Max(0.01f, duration);
+			float eased = Mathf.SmoothStep(from, to, Mathf.Clamp01(time));
+			t.localPosition = baseLocal + Vector3.up * (liftHeight * eased);
 			yield return null;
 		}
+
+		t.localPosition = baseLocal + Vector3.up * (liftHeight * to);
 	}
 
 	private void OnDrawGizmosSelected()
 	{
-		if (visualMap == null) return;
-
-		BoundsInt bounds = visualMap.cellBounds;
-		Vector3 min = visualMap.CellToWorld(new Vector3Int(bounds.xMin, bounds.yMin, 0));
-		Vector3 max = visualMap.CellToWorld(new Vector3Int(bounds.xMax, bounds.yMax, 0));
-
-		Gizmos.color = new Color(0.4f, 1f, 0.4f, 0.6f);
-		Gizmos.DrawWireCube((min + max) * 0.5f, max - min);
-
-		// One ripple column: width of a cell, raised by the lift height.
 		Gizmos.color = Color.yellow;
-		Gizmos.DrawWireCube(new Vector3(transform.position.x, transform.position.y + liftHeight * 0.5f, 0f), new Vector3(ColumnWidth, liftHeight, 0f));
+		Gizmos.DrawWireCube(transform.position + Vector3.up * (liftHeight * 0.5f), new Vector3(1f, liftHeight, 0f));
 	}
 }

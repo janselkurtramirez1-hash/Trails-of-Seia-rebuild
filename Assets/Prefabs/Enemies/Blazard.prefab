@@ -249,7 +249,7 @@ CapsuleCollider2D:
   m_Enabled: 1
   serializedVersion: 3
   m_Density: 1
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 6200000, guid: 54d9f291942873a42a11f945866627f3, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -290,7 +290,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BlazardEnemy
   onlyActWhenOnScreen: 1
   player: {fileID: 0}
-  ledgeCheckOffset: {x: 0.5, y: -0.6}
+  ledgeCheckOffset: {x: 0.05, y: -0.25}
   whatIsGround:
     serializedVersion: 2
     m_Bits: 256
@@ -3714,7 +3714,7 @@ BoxCollider2D:
   m_Enabled: 1
   serializedVersion: 3
   m_Density: 1
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 6200000, guid: 54d9f291942873a42a11f945866627f3, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0

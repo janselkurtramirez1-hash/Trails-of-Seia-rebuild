@@ -22,9 +22,12 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 	[SerializeField] private Transform player;
 
 	[Header("Ledge detection")]
-	[Tooltip("Checked one step ahead in the walking direction before advancing — stops enemies walking off ledges. X = how far ahead, Y = how far below (negative). Leave Ground empty to disable.")]
-	[SerializeField] private Vector2 ledgeCheckOffset = new Vector2(0.5f, -0.6f);
+	[Tooltip("Where the ledge probe sits, measured from the collider: X = how far beyond the front edge, Y = how far below the feet (negative). Leave Ground empty to disable (it then falls back to the 'Ground' layer).")]
+	[SerializeField] private Vector2 ledgeCheckOffset = new Vector2(0.05f, -0.25f);
 	private const float ledgeCheckRadius = 0.15f; //Ledge check radius
+	private const float wallProbeDistance = 0.08f; //How far past the collider face a wall probe reaches
+	private const int wallProbeRays = 6; //Horizontal rays used to catch tile corners
+	private const float wallProbeMinNormalX = 0.6f; //Only faces this vertical count as a wall
 	[SerializeField] private LayerMask whatIsGround;
 
 	[Header("Jumping (Terraria-style)")]
@@ -142,16 +145,17 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 	private int m_pathIndex;
 	private bool m_pathValid;
 	private bool m_pathReached;
-	private Vector2 m_pathGoal;
 	private Vector2 m_lastPlayerGround;
 	private bool m_hasPlayerGround;
-	private float m_pathSpeed;
 	private float m_nextRepathTime;
 	private float m_pathActiveUntil;
 	private float m_stuckTimer;
 	private float m_stuckRefX;
+	private bool m_routeUnreachable;
+	private float m_nextPlayerLookup;
 
 	private static Material s_defaultFlashMaterial;
+	private static PhysicsMaterial2D s_noFriction;
 
 	/// <summary>Fixed random value between -1 and 1 for this enemy. Subclasses use it to vary their own distances etc.</summary>
 	protected float Personality => m_personality;
@@ -210,7 +214,17 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 		m_rb = GetComponent<Rigidbody2D>();
 		m_col = GetComponent<Collider2D>();
 		if (m_col == null) m_col = GetComponentInChildren<Collider2D>();
+		UseFrictionlessMaterial();
 		m_currentHealth = MaxHP;
+
+		// Hand-placed enemies often have this left empty. Fall back to the standard ground layer so
+		// grounding, ledge checks and pathfinding keep working instead of silently switching off.
+		if (whatIsGround.value == 0)
+		{
+			whatIsGround = LayerMask.GetMask("Ground");
+			if (whatIsGround.value == 0)
+				Debug.LogWarning("EnemyBase: 'What Is Ground' is empty on " + name + " and there is no 'Ground' layer. Grounding, ledge checks and pathfinding are disabled.", this);
+		}
 
 		m_speedMul = 1f + UnityEngine.Random.Range(-speedVariation, speedVariation);
 		m_personality = UnityEngine.Random.Range(-1f, 1f);
@@ -225,17 +239,7 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 			m_originalMaterials[i] = m_sprites[i].sharedMaterial;
 		}
 
-		if (player == null)
-		{
-			var playerObj = GameObject.FindGameObjectWithTag("Player");
-			if (playerObj != null) player = playerObj.transform;
-		}
-
-		if (player != null)
-		{
-			m_playerCol = player.GetComponent<Collider2D>();
-			if (m_playerCol == null) m_playerCol = player.GetComponentInChildren<Collider2D>();
-		}
+		EnsurePlayerReference();
 
 		if (telegraphChild != null)
 		{
@@ -249,6 +253,43 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 
 		if (showHealthBar && GetComponent<EnemyHealthBar>() == null)
 			gameObject.AddComponent<EnemyHealthBar>();
+	}
+
+	/// <summary>
+	/// Gives the body collider a frictionless material. Ground tiles use the project default (friction 0.4), and with a
+	/// frictiony contact the body drags slowly down a ledge face instead of pressing flat against it. Combine is set to
+	/// Minimum so the tile's own friction never wins. Applied at runtime, so hand-placed enemies are fixed too.
+	/// </summary>
+	private void UseFrictionlessMaterial()
+	{
+		if (m_col == null || m_col.isTrigger) return;
+
+		if (s_noFriction == null)
+		{
+			s_noFriction = new PhysicsMaterial2D("EnemyNoFriction") { friction = 0f, bounciness = 0f };
+			s_noFriction.frictionCombine = PhysicsMaterialCombine2D.Minimum;
+		}
+
+		m_col.sharedMaterial = s_noFriction;
+	}
+
+	/// <summary>
+	/// Finds the player by tag when none is assigned. Retried on a short timer, so enemies placed in a level
+	/// before the player exists (or spawned by a wave later) still get a target instead of standing still forever.
+	/// </summary>
+	private void EnsurePlayerReference()
+	{
+		if (player != null) return;
+		if (Time.time < m_nextPlayerLookup) return;
+
+		m_nextPlayerLookup = Time.time + 0.5f;
+
+		GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
+		if (playerObj == null) return;
+
+		player = playerObj.transform;
+		m_playerCol = player.GetComponent<Collider2D>();
+		if (m_playerCol == null) m_playerCol = player.GetComponentInChildren<Collider2D>();
 	}
 
 	private void FixedUpdate()
@@ -334,12 +375,7 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 		push = Mathf.Clamp(push, -1f, 1f);
 
 		// Never shove itself off a ledge.
-		if (whatIsGround.value != 0)
-		{
-			float s = push >= 0f ? 1f : -1f;
-			Vector2 ahead = (Vector2)transform.position + new Vector2(ledgeCheckOffset.x * s, ledgeCheckOffset.y);
-			if (Physics2D.OverlapCircle(ahead, ledgeCheckRadius, whatIsGround) == null) return;
-		}
+		if (!GroundAhead(push >= 0f ? 1f : -1f)) return;
 
 		Vector2 v = m_rb.linearVelocity;
 		v.x += push * separationStrength;
@@ -362,6 +398,7 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 
 	protected bool HasTarget()
 	{
+		EnsurePlayerReference();
 		if (player == null) return false;
 		if (m_alwaysAggro) return true;
 
@@ -441,8 +478,7 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 		}
 
 		// 2) No ground ahead? Jump across if there's somewhere to land, otherwise stop at the ledge.
-		Vector2 ahead = (Vector2)transform.position + new Vector2(ledgeCheckOffset.x * sign, ledgeCheckOffset.y);
-		if (!Physics2D.OverlapCircle(ahead, ledgeCheckRadius, whatIsGround))
+		if (!GroundAhead(sign))
 		{
 			if (jumpAllowed && jumpGaps && GapIsJumpable(sign, b, speed) && TryJump(sign * speed))
 				return true;
@@ -476,8 +512,26 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 	}
 
 	/// <summary>
+	/// Centre of the ledge probe in front of the body on the given side (-1 / +1). X is measured out from the
+	/// collider edge and Y down from the feet, so the probe follows the real body instead of the pivot.
+	/// </summary>
+	private Vector2 LedgeProbe(float sign)
+	{
+		Bounds b = GetBounds();
+		return new Vector2(b.center.x + sign * (b.extents.x + ledgeCheckOffset.x), b.min.y + ledgeCheckOffset.y);
+	}
+
+	/// <summary>True when there is ground under the probe in front of the body (i.e. no ledge that way).</summary>
+	protected bool GroundAhead(float sign)
+	{
+		if (whatIsGround.value == 0 || m_col == null) return true;
+		return Physics2D.OverlapCircle(LedgeProbe(sign), ledgeCheckRadius, whatIsGround) != null;
+	}
+
+	/// <summary>
 	/// True if the body is touching a wall on the given side (-1 / +1). The box is shortened vertically so the
 	/// floor and ceiling don't count. Used so enemies in the air never press into a wall (which makes them stick).
+	/// A box alone can slip past a single tile corner, so the face is also sampled with horizontal rays.
 	/// </summary>
 	protected bool IsTouchingWall(float sign)
 	{
@@ -485,8 +539,23 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 
 		Bounds b = m_col.bounds;
 		Vector2 size = new Vector2(b.size.x, Mathf.Max(0.1f, b.size.y - 0.2f));
-		RaycastHit2D hit = Physics2D.BoxCast(b.center, size, 0f, new Vector2(sign, 0f), 0.06f, whatIsGround);
-		return hit.collider != null;
+		if (Physics2D.BoxCast(b.center, size, 0f, new Vector2(sign, 0f), wallProbeDistance, whatIsGround).collider != null)
+			return true;
+
+		// Corner / ledge-face case: shoot rays along the whole side and keep only near-vertical hits,
+		// so the tile top under the feet never reads as a wall.
+		float reach = b.extents.x + wallProbeDistance;
+		float top = b.max.y - 0.06f;
+		float bottom = b.min.y + 0.06f;
+		for (int i = 0; i < wallProbeRays; i++)
+		{
+			float t = wallProbeRays <= 1 ? 0.5f : (float)i / (wallProbeRays - 1);
+			Vector2 origin = new Vector2(b.center.x, Mathf.Lerp(top, bottom, t));
+			RaycastHit2D hit = Physics2D.Raycast(origin, new Vector2(sign, 0f), Mathf.Max(0.02f, reach), whatIsGround);
+			if (hit.collider != null && hit.distance > 0.01f && Mathf.Abs(hit.normal.x) >= wallProbeMinNormalX) return true;
+		}
+
+		return false;
 	}
 
 	private Bounds GetBounds()
@@ -523,7 +592,7 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 		float reach = speed * (2f * JumpForceValue / g) * 0.8f;
 		float maxDist = Mathf.Min(maxGapWidth, reach);
 
-		for (float d = ledgeCheckOffset.x + 0.5f; d <= maxDist; d += 0.5f)
+		for (float d = b.extents.x + 0.5f; d <= maxDist; d += 0.5f)
 		{
 			Vector2 origin = new Vector2(b.center.x + sign * d, b.min.y + 0.5f);
 			if (Physics2D.Raycast(origin, Vector2.down, 1.5f, whatIsGround))
@@ -538,9 +607,13 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 		if (!canJump || player == null) return;
 		if (Time.time < m_nextJumpTime || !IsGrounded()) return;
 
+		// No route to the player means no hop either: this is what turned into jump spam at a ledge.
+		if (PlayerUnreachable) return;
+
 		// Compare against the floor the player stands on, not his height in the air, so a jumping player doesn't make us hop.
 		Vector2 to = PlayerGroundFeet - FeetPos;
 		if (to.y < higherPlayerHeight || Mathf.Abs(to.x) > higherPlayerMaxXDistance) return;
+		if (to.y > JumpApex() * 0.9f) return; // higher than we can possibly reach
 
 		Bounds b = GetBounds();
 		if (Physics2D.Raycast(new Vector2(b.center.x, b.max.y), Vector2.up, ceilingClearance, whatIsGround)) return;
@@ -640,13 +713,13 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 		{
 			m_pathValid = false;
 			m_pathReached = false;
+			m_routeUnreachable = false;
 			return false;
 		}
 
 		m_pathValid = PlatformerPathfinder.FindPath(BuildPathProfile(speed * (1f - speedVariation)), FeetPos, goalFeet, m_path, out m_pathReached);
+		m_routeUnreachable = !m_pathValid || !m_pathReached;
 		m_pathIndex = 1; // index 0 is where it already stands
-		m_pathGoal = goalFeet;
-		m_pathSpeed = speed;
 		m_nextRepathTime = Time.time + repathInterval * UnityEngine.Random.Range(0.8f, 1.25f);
 		return m_pathValid && m_pathReached;
 	}
@@ -664,9 +737,14 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 		bool grounded = IsGrounded() && m_rb.linearVelocity.y < 0.5f;
 
 		// Re-plan on a timer (only on the ground, so the start node is meaningful), or immediately if there's no route.
-		if ((Time.time >= m_nextRepathTime && grounded) || !m_pathValid)
+		if (grounded && (Time.time >= m_nextRepathTime || !m_pathValid))
 		{
-			if (!m_pathValid && Time.time < m_nextRepathTime) return false; // failed recently; don't spam searches
+			PlanPathTo(goalFeet, speed);
+			if (!m_pathValid) return false;
+		}
+		else if (!m_pathValid)
+		{
+			if (Time.time < m_nextRepathTime) return false; // failed recently; don't spam searches
 			PlanPathTo(goalFeet, speed);
 			if (!m_pathValid) return false;
 		}
@@ -684,7 +762,19 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 			else break;
 		}
 
-		if (m_pathIndex >= m_path.Count) return false; // arrived
+		if (m_pathIndex >= m_path.Count)
+		{
+			// The route ended. If it never reached the player, hold still on the closest reachable spot
+			// instead of falling back to walking straight at the ledge.
+			if (!m_pathReached)
+			{
+				StopHorizontal();
+				m_nextRepathTime = Time.time + 0.15f; // look again soon: a route may open any moment
+				return true;
+			}
+
+			return false; // arrived
+		}
 
 		m_pathActiveUntil = Time.time + 0.25f;
 
@@ -695,6 +785,16 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 
 		if (grounded)
 		{
+			// Only a planned drop may leave a ledge. A Walk step that has run out of floor holds still
+			// until the next plan says otherwise, so the enemy never drifts over the lip.
+			bool plannedDrop = m_pathIndex + 1 < m_path.Count && m_path[m_pathIndex + 1].move == PathMove.Fall;
+			if (step.move == PathMove.Walk && !plannedDrop && !GroundAhead(dirX))
+			{
+				StopHorizontal();
+				m_nextRepathTime = Time.time + 0.1f;
+				return true;
+			}
+
 			if (step.move == PathMove.Jump)
 			{
 				// Launch toward the landing spot; the in-air branch below steers it down onto the platform.
@@ -718,7 +818,7 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 				{
 					m_stuckTimer = 0f;
 					m_nextRepathTime = 0f;
-					TryJump(dirX * speed);
+					if (!m_routeUnreachable) TryJump(dirX * speed); // no hop spam where the player can't be reached
 				}
 			}
 		}
@@ -735,6 +835,9 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 
 	/// <summary>True if the last planned route actually reaches its goal.</summary>
 	protected bool PathReachesGoal => m_pathValid && m_pathReached;
+
+	/// <summary>True when pathfinding is on and the last planned route could not get to the player.</summary>
+	protected bool PlayerUnreachable => usePathfinding && whatIsGround.value != 0 && m_routeUnreachable;
 
 	// ------------------------------------------------------------------ attacks
 
@@ -914,14 +1017,28 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 		RaiseRemoved();
 	}
 
+	/// <summary>Toggled by Tools/Enemy Navigation/Show Planned Paths: draws every enemy's route without selecting it.</summary>
+	public static bool ShowPathGizmos;
+
 	protected virtual void OnDrawGizmosSelected()
+	{
+		DrawPathGizmos();
+	}
+
+	private void OnDrawGizmos()
+	{
+		if (ShowPathGizmos) DrawPathGizmos();
+	}
+
+	private void DrawPathGizmos()
 	{
 		Gizmos.color = Color.yellow;
 		Gizmos.DrawWireSphere(transform.position, detectRange);
 
-		Gizmos.color = Color.cyan;
 		float s = m_facingRight ? 1f : -1f;
-		Gizmos.DrawWireSphere((Vector2)transform.position + new Vector2(ledgeCheckOffset.x * s, ledgeCheckOffset.y), ledgeCheckRadius);
+		Gizmos.color = Color.cyan;
+		Gizmos.DrawWireSphere(LedgeProbe(s), ledgeCheckRadius);
+		Gizmos.DrawWireSphere(LedgeProbe(-s), ledgeCheckRadius);
 
 		Gizmos.color = telegraphColor;
 		Gizmos.DrawWireSphere((Vector2)transform.position + telegraphOffset, telegraphStartRadius);
@@ -929,11 +1046,18 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 		// Current route: white = walk, green = jump, orange = drop.
 		for (int i = Mathf.Max(1, m_pathIndex); i < m_path.Count; i++)
 		{
-			PathStep a = m_path[i - 1];
-			PathStep b = m_path[i];
-			Gizmos.color = b.move == PathMove.Jump ? Color.green : (b.move == PathMove.Fall ? new Color(1f, 0.5f, 0f) : Color.white);
-			Gizmos.DrawLine(a.feet, b.feet);
-			Gizmos.DrawWireSphere(b.feet, 0.1f);
+			PathStep from = m_path[i - 1];
+			PathStep to = m_path[i];
+			Gizmos.color = to.move == PathMove.Jump ? Color.green : (to.move == PathMove.Fall ? new Color(1f, 0.5f, 0f) : Color.white);
+			Gizmos.DrawLine(from.feet, to.feet);
+			Gizmos.DrawWireSphere(to.feet, 0.1f);
+		}
+
+		// End of the route: cyan when it reaches the player, red when the player is unreachable from here.
+		if (m_pathValid && m_path.Count > 0)
+		{
+			Gizmos.color = m_pathReached ? Color.cyan : Color.red;
+			Gizmos.DrawWireSphere(m_path[m_path.Count - 1].feet, 0.25f);
 		}
 	}
 }

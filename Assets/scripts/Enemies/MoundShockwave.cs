@@ -39,6 +39,7 @@ public class MoundShockwave : PoolObject
 	private bool m_active;
 	private bool m_hasHitPlayer;
 	private int m_lastColumn;
+	private Collider2D m_floorCollider;
 
 	private void Awake()
 	{
@@ -62,9 +63,10 @@ public class MoundShockwave : PoolObject
 		m_hasHitPlayer = false;
 		m_active = true;
 
-		SnapToFloor();
-		m_lastColumn = TileRippleEffect.GetColumn(transform.position);
-		TileRippleEffect.RaiseAt(transform.position + Vector3.down * 0.1f);
+		RaycastHit2D floor = SnapToFloor();
+		m_floorCollider = floor.collider;
+		m_lastColumn = TileRippleEffect.GetColumn(transform.position, m_floorCollider);
+		TileRippleEffect.RaiseAt(transform.position + Vector3.down * 0.1f, m_floorCollider);
 	}
 
 	private void FixedUpdate()
@@ -96,21 +98,24 @@ public class MoundShockwave : PoolObject
 		position.y = floor.point.y + heightAboveFloor;
 		transform.position = position;
 
-		int column = TileRippleEffect.GetColumn(position);
+		m_floorCollider = floor.collider;
+		int column = TileRippleEffect.GetColumn(position, m_floorCollider);
 		if (column != m_lastColumn)
 		{
 			m_lastColumn = column;
-			TileRippleEffect.RaiseAt(new Vector3(position.x, floor.point.y - 0.1f, 0f));
+			TileRippleEffect.RaiseAt(new Vector3(position.x, floor.point.y - 0.1f, 0f), m_floorCollider);
 		}
 
 		if (m_remainingRange <= 0f) End();
 	}
 
-	private void SnapToFloor()
+	private RaycastHit2D SnapToFloor()
 	{
 		RaycastHit2D floor = Physics2D.Raycast((Vector2)transform.position + Vector2.up * floorRayStartHeight, Vector2.down, floorRayLength, groundMask);
 		if (floor.collider != null)
 			transform.position = new Vector3(transform.position.x, floor.point.y + heightAboveFloor, transform.position.z);
+
+		return floor;
 	}
 
 	private void End()

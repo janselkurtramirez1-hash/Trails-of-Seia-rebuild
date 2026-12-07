@@ -134,7 +134,7 @@ CapsuleCollider2D:
   m_Enabled: 1
   serializedVersion: 3
   m_Density: 1
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 6200000, guid: 54d9f291942873a42a11f945866627f3, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -173,79 +173,36 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c1231e76b696fd74e84c1f20592c49cf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RangerEnemy
-  maxHealth: 30
-  detectRange: 15.9
   onlyActWhenOnScreen: 1
-  screenMargin: 0.05
   player: {fileID: 0}
-  ledgeCheckOffset: {x: 0, y: -1.15}
-  ledgeCheckRadius: 0.15
+  ledgeCheckOffset: {x: 0.05, y: -0.25}
   whatIsGround:
     serializedVersion: 2
     m_Bits: 256
   canJump: 1
-  jumpForce: 9
-  maxJumpObstacleHeight: 2
-  obstacleCheckDistance: 0.2
-  jumpCooldown: 0.5
   jumpGaps: 1
-  maxGapWidth: 3
   jumpTowardHigherPlayer: 1
-  higherPlayerHeight: 1.2
-  higherPlayerMaxXDistance: 3
-  ceilingClearance: 0.8
   usePathfinding: 1
-  repathInterval: 0.35
-  maxDropHeight: 30
-  airborneChaseHeight: 4
   speedVariation: 0.15
-  maxReactionDelay: 0.4
-  approachSpread: 1.5
-  separationRadius: 1.2
-  separationStrength: 1.5
   cooldownVariation: 0.25
   telegraphColor: {r: 1, g: 0.25, b: 0.25, a: 1}
-  telegraphStartRadius: 1.3
-  telegraphEndRadius: 0.2
-  telegraphLineWidth: 0.06
   telegraphOffset: {x: 0, y: 0}
+  telegraphChild: {fileID: 0}
   flashColor: {r: 1, g: 1, b: 1, a: 1}
-  flashDuration: 0.08
   flashMaterial: {fileID: 0}
-  knockbackLockDuration: 0.15
   hitInterruptsAttack: 1
   showHealthBar: 1
   showDamageNumbers: 1
   damageNumberColor: {r: 1, g: 0.85, b: 0.25, a: 1}
-  damageNumberSize: 1
-  deathDelay: 1
-  moveSpeed: 3.2
-  preferredDistance: 4.25
-  minDistance: 4.16
   distanceVariation: 0.2
   arrowPrefab: {fileID: 3653873637950805807, guid: 85ecbce9c47963a4f937738eb591ec6d, type: 3}
-  arrowPoolSize: 5
-  shootRange: 21.1
-  axisTolerance: 1.5
-  windupTime: 0.8
-  shootCooldown: 2
-  arrowSpawnDistance: 0.6
   freeAim: 1
-  verticalSpotRange: 4
   shotBlockers:
     serializedVersion: 2
     m_Bits: 256
-  arrowClearRadius: 0.15
-  spotRefreshInterval: 0.6
-  crossPlayerPenalty: 6
-  strafeRange: 2.5
-  strafeSpeedMultiplier: 0.8
   strafeInterval: {x: 0.6, y: 1.2}
   preferHighGround: 1
   stayOnHighGround: 1
-  highGroundMinHeight: 5
-  highGroundSearchHeight: 8
-  highGroundBonus: 8
 --- !u!95 &1911903892297833859
 Animator:
   serializedVersion: 7
@@ -281,7 +238,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RangerAnimator
   animator: {fileID: 1911903892297833859}
-  layer: 0
   idleState: Idle
   walkState: Walking
   riseState: Rise
@@ -290,9 +246,4 @@ MonoBehaviour:
   strikeState: attack
   hitState: Hit
   deathState: Death
-  crossFadeTime: 0.08
-  strikeTime: 0.3
-  hitTime: 0.2
-  walkSpeedThreshold: 0.15
-  airVerticalThreshold: 0.1
   backpedalState: Backpedal
