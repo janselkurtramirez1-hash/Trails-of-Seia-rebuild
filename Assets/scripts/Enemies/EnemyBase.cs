@@ -129,6 +129,9 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 	private bool m_wasGrounded;
 	private bool m_airTracking;
 	private float m_leftGroundY;
+	private bool m_hasDivisionBounds;
+	private float m_divisionMinX;
+	private float m_divisionMaxX;
 
 	private float m_speedMul = 1f;
 	private float m_personality;      // -1..1, fixed per enemy
@@ -254,6 +257,7 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 	private void FixedUpdate()
 	{
 		CheckLanding();
+		ApplyDivisionBounds();
 
 		if (IsDead || m_isStunned) return;
 
@@ -288,6 +292,32 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 
 		Think();
 		ApplySeparation();
+	}
+
+	public void SetDivisionBounds(float minX, float maxX)
+	{
+		m_hasDivisionBounds = true;
+		m_divisionMinX = minX;
+		m_divisionMaxX = maxX;
+	}
+
+	protected bool WithinDivision(float x)
+	{
+		return !m_hasDivisionBounds || (x >= m_divisionMinX && x <= m_divisionMaxX);
+	}
+
+	private void ApplyDivisionBounds()
+	{
+		if (!m_hasDivisionBounds || IsDead) return;
+
+		Vector2 position = m_rb.position;
+		float x = Mathf.Clamp(position.x, m_divisionMinX, m_divisionMaxX);
+		if (x == position.x) return;
+
+		m_rb.position = new Vector2(x, position.y);
+		Vector2 velocity = m_rb.linearVelocity;
+		if ((position.x < x && velocity.x < 0f) || (position.x > x && velocity.x > 0f)) velocity.x = 0f;
+		m_rb.linearVelocity = velocity;
 	}
 
 	/// <summary>Tracks the Y where the enemy left the ground and raises OnLanded when it touches down again.</summary>

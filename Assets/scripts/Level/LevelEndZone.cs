@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 /// <summary>
 /// The ending area of a map: a glowing pad with a column of light and a trigger. When the player steps in, the run stops, the
@@ -15,6 +16,10 @@ public class LevelEndZone : MonoBehaviour
 	[SerializeField] private bool isFinalArea;
 	[SerializeField] private string nextSceneName;
 	[SerializeField] private string mainMenuSceneName;
+	[Tooltip("Scene shown after the map is cleared, through the black zigzag swipe. It must be in Build Settings. Leave empty to use the in-level results screen.")]
+	[SerializeField] private string resultsSceneName = "Results";
+
+	private bool UsesResultsScene => !string.IsNullOrEmpty(resultsSceneName) && Application.CanStreamedLevelBeLoaded(resultsSceneName);
 
 	[Header("References")]
 	[Tooltip("The ResultsScreen prefab instance in this scene.")]
@@ -70,7 +75,7 @@ public class LevelEndZone : MonoBehaviour
 		if (controller == null) return;
 
 		if (tracker == null) tracker = FindAnyObjectByType<RunStatsTracker>();
-		if (tracker == null || resultsScreen == null)
+		if (tracker == null || (resultsScreen == null && !UsesResultsScene))
 		{
 			Debug.LogWarning("LevelEndZone: needs a RunStatsTracker and a ResultsScreen in the scene.", this);
 			return;
@@ -112,7 +117,7 @@ public class LevelEndZone : MonoBehaviour
 		LeaderboardSubmitResult submitted = LeaderboardStore.Submit(entry);
 
 		Time.timeScale = 0f;
-		resultsScreen.Show(new ResultsData
+		var data = new ResultsData
 		{
 			run = run,
 			score = score,
@@ -120,8 +125,22 @@ public class LevelEndZone : MonoBehaviour
 			dateIso = date,
 			isFinalArea = isFinalArea,
 			nextSceneName = nextSceneName,
-			mainMenuSceneName = mainMenuSceneName
-		});
+			mainMenuSceneName = mainMenuSceneName,
+			mapSceneName = SceneManager.GetActiveScene().name
+		};
+
+		if (UsesResultsScene)
+		{
+			// Same black zigzag swipe as entering a level, then the offline results scene.
+			ResultsHandoff.Data = data;
+			ZigzagSwipe.LoadScene(resultsSceneName, () =>
+			{
+				if (resultsScreen != null) resultsScreen.Show(data);
+			});
+			return;
+		}
+
+		resultsScreen.Show(data);
 	}
 
 	private void OnDrawGizmos()

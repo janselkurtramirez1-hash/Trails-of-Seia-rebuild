@@ -27,7 +27,6 @@ public class BlazardEnemy : FlyingEnemyBase
 	private const float stunTime = 5f; //Stun after a crash
 	private const float fallMaxTime = 3f; //Longest time spent falling
 	private const float swordStunMultiplier = 1.5f; //Sword damage multiplier while stunned
-	private const float stunnedKnockbackKept = 0.3f; //Share of knockback that moves him while stunned
 	private const float crashShakeMagnitude = 0.15f; //Camera shake on the crash
 	private const float crashShakeDuration = 0.3f; //Camera shake length on the crash
 	private const float markerHeight = 0.6f; //Thickness of the lane marker
@@ -79,7 +78,7 @@ public class BlazardEnemy : FlyingEnemyBase
 		return Mathf.RoundToInt(info.amount * multiplier);
 	}
 
-	protected override Vector2 ModifyKnockback(DamageInfo info) => info.knockback * stunnedKnockbackKept;
+	protected override Vector2 ModifyKnockback(DamageInfo info) => Rb.linearVelocity;
 
 	private bool InPhaseTwo => CurrentHealth < MaxHealth * phaseTwoHealthShare;
 	private float SweepSpeedNow => sweepSpeed * (InPhaseTwo ? phaseTwoSpeedMultiplier : 1f);

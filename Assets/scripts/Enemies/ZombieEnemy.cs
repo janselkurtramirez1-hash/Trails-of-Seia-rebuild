@@ -8,7 +8,7 @@ using UnityEngine;
 /// </summary>
 public class ZombieEnemy : EnemyBase
 {
-	private const float moveSpeed = 2f; //Move speed
+	private const float moveSpeed = 2.6f; //Move speed
 
 	private const int attackDamage = 10; //Attack damage
 	private const float attackKnockbackForce = 8f; //Attack knockback force
@@ -32,6 +32,8 @@ public class ZombieEnemy : EnemyBase
 
 	private float m_repositionOffset;
 	private float m_nextRepositionPick;
+
+	protected override float JumpForceValue => 14f;
 
 	protected override void Think()
 	{

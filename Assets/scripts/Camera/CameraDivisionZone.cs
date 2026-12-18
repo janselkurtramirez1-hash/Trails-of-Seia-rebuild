@@ -61,6 +61,9 @@ public class CameraDivisionZone : MonoBehaviour
 	private Collider2D m_collider;
 	private Rigidbody2D m_playerRb;
 	private bool m_playerInside;
+
+	// The division currently claiming the camera/player (fight in progress or camera gliding in).
+	private static CameraDivisionZone s_activeFight;
 	private State m_state = State.Idle;
 	private int m_aliveCount;
 	private Coroutine m_waveRoutine;
@@ -104,10 +107,27 @@ public class CameraDivisionZone : MonoBehaviour
 		SetLockObjects(false);
 	}
 
-	private void OnTriggerEnter2D(Collider2D other)
+private void OnTriggerEnter2D(Collider2D other)
+	{
+		TryEnter(other);
+	}
+
+	// Retry while overlapping, so a zone that was ignored because another division was active
+	// still takes over once that division is cleared and the player is standing in this one.
+	private void OnTriggerStay2D(Collider2D other)
+	{
+		if (m_playerInside) return;
+		TryEnter(other);
+	}
+
+	private void TryEnter(Collider2D other)
 	{
 		if (!other.CompareTag(playerTag)) return;
 		if (m_playerInside) return;
+
+		// Another division's fight is in progress (or its camera is gliding in): ignore this zone,
+		// so touching a neighbouring division at the edge can't steal the camera.
+		if (s_activeFight != null && s_activeFight != this) return;
 
 		m_playerInside = true;
 		m_playerRb = other.attachedRigidbody;
@@ -119,6 +139,7 @@ public class CameraDivisionZone : MonoBehaviour
 		if (cam == null) return;
 
 		bool hasFight = m_state == State.Idle && HasWaves();
+		if (hasFight) s_activeFight = this; // claim the camera from the moment it starts gliding in
 		cam.TransitionToDivision(this, cameraTransitionTime, hasFight ? OnCameraArrived : (Action)null);
 	}
 
@@ -126,6 +147,16 @@ public class CameraDivisionZone : MonoBehaviour
 	{
 		if (!other.CompareTag(playerTag)) return;
 		m_playerInside = false;
+	}
+
+	private void ReleaseActive()
+	{
+		if (s_activeFight == this) s_activeFight = null;
+	}
+
+	private void OnDisable()
+	{
+		ReleaseActive();
 	}
 
 	private bool HasWaves()
@@ -138,7 +169,11 @@ public class CameraDivisionZone : MonoBehaviour
 	private void OnCameraArrived()
 	{
 		// Player might have wandered back out while the camera was gliding.
-		if (!m_playerInside || m_state != State.Idle) return;
+		if (!m_playerInside || m_state != State.Idle)
+		{
+			ReleaseActive();
+			return;
+		}
 
 		m_waveRoutine = StartCoroutine(WaveRoutine());
 	}
@@ -177,6 +212,7 @@ public class CameraDivisionZone : MonoBehaviour
 		}
 
 		m_state = State.Cleared;
+		ReleaseActive();
 		m_waveRoutine = null;
 		SetLockObjects(false);
 		onCleared?.Invoke();
@@ -189,6 +225,8 @@ public class CameraDivisionZone : MonoBehaviour
 
 		// Wave enemies have "no range": they always know where the player is.
 		enemy.SetAlwaysAggro(true);
+		Bounds zoneBounds = ShapeBounds;
+		enemy.SetDivisionBounds(zoneBounds.min.x + lockPadding, zoneBounds.max.x - lockPadding);
 		enemy.Removed += OnEnemyRemoved;
 
 		m_spawned.Add(enemy);
@@ -237,6 +275,7 @@ public class CameraDivisionZone : MonoBehaviour
 		m_spawned.Clear();
 		m_aliveCount = 0;
 		m_state = State.Idle;
+		ReleaseActive();
 		SetLockObjects(false);
 	}
 

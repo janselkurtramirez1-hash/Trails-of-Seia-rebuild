@@ -2,22 +2,11 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// Common ranged enemy. Picks a firing spot it can actually walk/jump to, from where it has a clear line to the
-/// player along the X axis, charges up (shrinking ring), then shoots a straight arrow.
-///  - It never starts a shot unless the arrow's whole path is clear (no walls/ground in the way, and the arrow
-///    doesn't spawn inside a wall), so arrows are no longer wasted on terrain.
-///  - Not lined up / no clear shot: it scores candidate spots around the player (distance, travel cost,
-///    which side it's on) and follows a planned route to the best reachable one.
-///  - If the player happens to be directly above/below with a clear line, it shoots vertically too.
-/// After each shot it strafes back and forth around where it fired from instead of standing still.
-/// The arrow direction is locked in when the charge-up starts, so the player can dodge it.
-/// </summary>
 public class RangerEnemy : EnemyBase
 {
-	private const float moveSpeed = 2.5f; //Move speed
-	private const float preferredDistance = 7f; //Preferred distance
-	private const float minDistance = 4f; //Min distance
+	private const float moveSpeed = 3.2f;
+	private const float preferredDistance = 7f;
+	private const float minDistance = 4f;
 
 	[Header("Movement")]
 	[Tooltip("Each ranger's preferred/min distance is randomly scaled by up to this much (0.2 = +-20%), so some play closer and some further.")]
@@ -27,40 +16,34 @@ public class RangerEnemy : EnemyBase
 	[Header("Shooting")]
 	[Tooltip("Prefab with an EnemyArrow component. Pooled automatically.")]
 	[SerializeField] private GameObject arrowPrefab;
-	private const int arrowPoolSize = 5; //Arrow pool size
-	private const float shootRange = 12f; //Shoot range
-	private const float axisTolerance = 1.5f; //Axis tolerance
-	private const float windupTime = 0.8f; //Windup time
-	private const float shootCooldown = 2f; //Shoot cooldown
-	private const float arrowSpawnDistance = 0.6f; //Arrow spawn distance
+	private const int arrowPoolSize = 5;
+	private const float shootRange = 12f;
+	private const float axisTolerance = 1.5f;
+	private const float windupTime = 0.8f;
+	private const float shootCooldown = 2f;
+	private const float arrowSpawnDistance = 0.6f;
 
 	[Header("Aiming")]
 	[Tooltip("ON: shoots straight at the player from any angle, as long as the way is clear. OFF: old behaviour, only straight along the X or Y axis.")]
 	[SerializeField] private bool freeAim = true;
-	private const float verticalSpotRange = 4f; //Vertical spot range
+	private const float verticalSpotRange = 4f;
 
 	[Header("Clear shot check")]
 	[Tooltip("Layers that stop an arrow. Should match the arrow prefab's Obstacle Layer. Leave empty to use the enemy's Ground mask.")]
 	[SerializeField] private LayerMask shotBlockers;
-	private const float arrowClearRadius = 0.15f; //Arrow clear radius
+	private const float arrowClearRadius = 0.15f;
 
-	private const float spotRefreshInterval = 0.6f; //Spot refresh interval
-	private const float crossPlayerPenalty = 6f; //Cross player penalty
-
-	private const float strafeRange = 2.5f; //Strafe range
-	private const float strafeSpeedMultiplier = 0.8f; //Strafe speed multiplier
-	[Header("Repositioning (while the shot is on cooldown)")]
-	[Tooltip("It reverses direction every random time between X and Y seconds (or at the end of its range).")]
-	[SerializeField] private Vector2 strafeInterval = new Vector2(0.6f, 1.2f);
+	private const float spotRefreshInterval = 0.6f;
+	private const float crossPlayerPenalty = 6f;
 
 	[Header("High ground")]
 	[Tooltip("Looks for elevated tiles (platforms, ledges, roofs) above the player to shoot from, and prefers them over the ground.")]
 	[SerializeField] private bool preferHighGround = true;
 	[Tooltip("Once it is standing on an elevated tile it stays up there: it only moves along that tile (never hops or drops down), even if the player is below or there is no clear shot.")]
 	[SerializeField] private bool stayOnHighGround = true;
-	private const float highGroundMinHeight = 1.5f; //High ground min height
-	private const float highGroundSearchHeight = 8f; //High ground search height
-	private const float highGroundBonus = 8f; //High ground bonus
+	private const float highGroundMinHeight = 1.5f;
+	private const float highGroundSearchHeight = 8f;
+	private const float highGroundBonus = 8f;
 
 	private struct Spot
 	{
@@ -74,12 +57,6 @@ public class RangerEnemy : EnemyBase
 	private bool m_hasSpot;
 	private float m_nextSpotPick;
 
-	private float m_strafeAnchorX;
-	private float m_strafeDir = 1f;
-	private float m_nextStrafeSwitch;
-	private bool m_hasAnchor;
-
-	// Shooting up/down needs it to stay put under the player, so don't hop toward them.
 	protected override bool ShouldHopToHigherPlayer => false;
 
 	private float PrefDist => preferredDistance * (1f + distanceVariation * Personality);
@@ -87,7 +64,6 @@ public class RangerEnemy : EnemyBase
 
 	private LayerMask BlockerMask => shotBlockers.value != 0 ? shotBlockers : GroundMask;
 
-	/// <summary>Standing on an elevated tile (clearly above where the player stands): it stays there.</summary>
 	private bool IsPerched => preferHighGround && stayOnHighGround && OnGround && FeetPos.y >= PlayerGroundFeet.y + highGroundMinHeight;
 
 	private void Start()
@@ -97,6 +73,8 @@ public class RangerEnemy : EnemyBase
 		if (!PoolManager.instance.HasPool(arrowPrefab))
 			PoolManager.instance.CreatePool(arrowPrefab, arrowPoolSize);
 	}
+
+	protected override float JumpForceValue => 14f;
 
 	protected override void Think()
 	{
@@ -109,28 +87,25 @@ public class RangerEnemy : EnemyBase
 		if (adx > 0.1f)
 			FaceDirection(toPlayer.x);
 
-		// 1) Shoot if there is a clear, lined-up shot and it's ready.
-		if (AttackReady && arrowPrefab != null && TryGetShot(myCenter, playerCenter, out Vector2 shotDir))
+		if (TryGetShot(myCenter, playerCenter, out Vector2 shotDir))
 		{
-			StopHorizontal();
-			StartAttack(ShootRoutine(shotDir));
+			if (AttackReady && arrowPrefab != null)
+			{
+				StopHorizontal();
+				StartAttack(ShootRoutine(shotDir));
+				return;
+			}
+
+			if (adx < MinDist)
+				MoveHorizontal(-dirX, moveSpeed, !IsPerched);
+			else
+				StopHorizontal();
 			return;
 		}
 
-		// 2) Shot on cooldown: keep moving instead of standing still.
-		if (!AttackReady)
-		{
-			Strafe(adx, dirX);
-			return;
-		}
-
-		// 3) Ready but no clear shot from here: go to a better spot.
 		MoveToFiringSpot(adx, dirX);
 	}
 
-	// ------------------------------------------------------------------ shot checks
-
-	/// <summary>Lined up on X or Y within range AND nothing solid in the arrow's way.</summary>
 	private bool TryGetShot(Vector2 from, Vector2 target, out Vector2 dir)
 	{
 		dir = Vector2.zero;
@@ -175,16 +150,10 @@ public class RangerEnemy : EnemyBase
 		return false;
 	}
 
-	/// <summary>
-	/// True if an arrow fired from 'from' along 'dir' would reach 'distance' without hitting terrain,
-	/// and wouldn't spawn inside a wall in the first place.
-	/// </summary>
 	private bool ShotIsClear(Vector2 from, Vector2 dir, float distance)
 	{
 		return ShotCheck.IsClear(from, dir, distance, BlockerMask, arrowSpawnDistance, arrowClearRadius);
 	}
-
-	// ------------------------------------------------------------------ positioning
 
 	private void MoveToFiringSpot(float adx, float dirX)
 	{
@@ -196,14 +165,13 @@ public class RangerEnemy : EnemyBase
 			Vector2 feet = FeetPos;
 			if (Mathf.Abs(feet.x - m_spot.x) < 0.2f && Mathf.Abs(feet.y - m_spot.y) < 0.6f)
 			{
-				StopHorizontal(); // standing on the spot: next Think() will shoot once lined up and clear
+				StopHorizontal();
 				return;
 			}
 
 			if (FollowPathTo(m_spot, moveSpeed)) return;
 		}
 
-		// No spot found / pathfinding off: simple distance keeping.
 		if (adx < MinDist)
 			MoveHorizontal(-dirX, moveSpeed, !IsPerched);
 		else if (adx > PrefDist)
@@ -212,19 +180,12 @@ public class RangerEnemy : EnemyBase
 			StopHorizontal();
 	}
 
-	/// <summary>
-	/// Scores standable spots on both sides of the player at a few distances: must have a clear shot,
-	/// prefers about PrefDist, short travel, and staying on its current side. Elevated tiles get a big
-	/// bonus, and a ranger that is already up on one only considers spots at the same height or higher,
-	/// so it never walks back down. Then it plans a route to the best few and takes the first it can reach.
-	/// </summary>
 	private void PickFiringSpot()
 	{
 		m_nextSpotPick = Time.time + spotRefreshInterval * Random.Range(0.8f, 1.25f);
 
 		Vector2 playerCenter = PlayerCenter;
 		Vector2 playerGround = PlayerGroundFeet;
-		// Where the player's chest would be if he were standing: keeps the choice stable while he jumps.
 		Vector2 aimPoint = playerGround + (playerCenter - PlayerFeet);
 
 		Vector2 myFeet = FeetPos;
@@ -241,12 +202,10 @@ public class RangerEnemy : EnemyBase
 
 		m_spots.Clear();
 
-		// Spots near the player's own level (a perched ranger only looks at its own height and above).
 		float nearMin = perched ? myFeet.y - 0.4f : targetFeetY - tol;
 		float nearMax = targetFeetY + tol;
 		if (perched) nearMax = Mathf.Max(nearMax, myFeet.y + tol);
 
-		// Elevated spots.
 		float highMin = targetFeetY + highGroundMinHeight;
 		if (perched) highMin = Mathf.Max(highMin, myFeet.y - 0.4f);
 		float highMax = targetFeetY + highGroundSearchHeight;
@@ -286,6 +245,7 @@ public class RangerEnemy : EnemyBase
 	{
 		if (yMax < yMin) return;
 		if (!PlatformerPathfinder.FindStandableInColumn(profile, x, yMin, yMax, preferY, out Vector2 feet)) return;
+		if (!WithinDivision(feet.x)) return;
 
 		Vector2 chest = feet + new Vector2(0f, chestOffset);
 		if (freeAim)
@@ -305,56 +265,15 @@ public class RangerEnemy : EnemyBase
 		float score = travel + Mathf.Abs(d - PrefDist) * 1.5f;
 		if (side != mySide) score += crossPlayerPenalty;
 		if (preferHighGround && feet.y >= targetFeetY + highGroundMinHeight) score -= highGroundBonus;
-		if (m_hasSpot && (feet - m_spot).sqrMagnitude < 1f) score -= 2f; // don't dither between near-equal spots
+		if (m_hasSpot && (feet - m_spot).sqrMagnitude < 1f) score -= 2f;
 
 		m_spots.Add(new Spot { feet = feet, score = score });
-	}
-
-	// ------------------------------------------------------------------ cooldown strafing
-
-	private void Strafe(float adx, float dirX)
-	{
-		// Too close: back off first.
-		if (adx < MinDist)
-		{
-			MoveHorizontal(-dirX, moveSpeed, !IsPerched);
-			return;
-		}
-
-		// Drifted too far from the player: close in.
-		if (adx > PrefDist + strafeRange)
-		{
-			MoveHorizontal(dirX, moveSpeed, !IsPerched);
-			return;
-		}
-
-		float x = transform.position.x;
-		if (!m_hasAnchor)
-		{
-			m_strafeAnchorX = x;
-			m_hasAnchor = true;
-		}
-
-		bool atLimit = (x - m_strafeAnchorX) * m_strafeDir >= strafeRange;
-		if (Time.time >= m_nextStrafeSwitch || atLimit)
-		{
-			m_strafeDir = -m_strafeDir;
-			m_nextStrafeSwitch = Time.time + Random.Range(strafeInterval.x, strafeInterval.y);
-		}
-
-		// allowJump:false -> turns around at walls/ledges instead of hopping them while strafing.
-		if (!MoveHorizontal(m_strafeDir, moveSpeed * strafeSpeedMultiplier, false))
-		{
-			m_strafeDir = -m_strafeDir;
-			m_nextStrafeSwitch = Time.time + 0.3f;
-		}
 	}
 
 	private IEnumerator ShootRoutine(Vector2 direction)
 	{
 		yield return Windup(windupTime);
 
-		// Last safety check: if the shot got blocked while charging, don't waste the arrow into a wall.
 		Vector2 from = BodyCenter;
 		Vector2 spawnPos = from + direction * arrowSpawnDistance;
 		float distToPlayer = Mathf.Clamp(Vector2.Dot(PlayerCenter - from, direction), arrowSpawnDistance + 0.5f, shootRange);
@@ -371,12 +290,6 @@ public class RangerEnemy : EnemyBase
 			PoolManager.instance.ReuseObject(arrowPrefab, spawnPos, Quaternion.Euler(0f, 0f, angle));
 
 		SetAttackCooldown(shootCooldown);
-
-		// Strafe around the spot it just fired from.
-		m_strafeAnchorX = transform.position.x;
-		m_hasAnchor = true;
-		m_strafeDir = Random.value < 0.5f ? -1f : 1f;
-		m_nextStrafeSwitch = Time.time + Random.Range(strafeInterval.x, strafeInterval.y);
 	}
 
 	protected override void OnDrawGizmosSelected()

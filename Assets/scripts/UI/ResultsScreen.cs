@@ -14,6 +14,7 @@ public class ResultsData
 	public string dateIso;
 	public bool isFinalArea;
 	public string nextSceneName;
+	public string mapSceneName;
 	public string mainMenuSceneName;
 }
 

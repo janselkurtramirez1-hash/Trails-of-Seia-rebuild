@@ -1,5 +1,6 @@
 using UnityEngine;
 
+[DefaultExecutionOrder(200)] // after SeiaRigAim, so the beam sits on the wand tip of the current frame
 public class BeamSkill : MonoBehaviour, ISkillCooldown
 {
 	private enum State
@@ -74,7 +75,31 @@ public class BeamSkill : MonoBehaviour, ISkillCooldown
 	private float[] m_baseWidths;
 	private Material[] m_materials;
 
-	private Vector2 Origin => (Vector2)player.position + m_direction * originDistance;
+	private Transform m_tip;
+
+	/// <summary>Beam starts at the tip of the wand; falls back to a point in front of the player if the rig is missing.</summary>
+	private Vector2 Origin
+	{
+		get
+		{
+			Transform tip = StaffTip;
+			return tip != null ? (Vector2)tip.position : (Vector2)player.position + m_direction * originDistance;
+		}
+	}
+
+	private Transform StaffTip
+	{
+		get
+		{
+			if (m_tip == null)
+			{
+				var rig = player != null ? player.GetComponentInChildren<SeiaRigAim>(true) : null;
+				if (rig == null) rig = FindAnyObjectByType<SeiaRigAim>();
+				if (rig != null) m_tip = rig.StaffTip;
+			}
+			return m_tip;
+		}
+	}
 
 	private void Awake()
 	{
@@ -157,7 +182,7 @@ public class BeamSkill : MonoBehaviour, ISkillCooldown
 			m_direction = aimDirection.normalized;
 	}
 
-	private void Update()
+	private void LateUpdate()
 	{
 		if (m_state == State.Idle) return;
 

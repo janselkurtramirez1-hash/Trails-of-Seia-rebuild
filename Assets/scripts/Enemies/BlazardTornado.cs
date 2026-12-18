@@ -31,6 +31,15 @@ public class BlazardTornado : MonoBehaviour, IDamageable
 	/// <summary>Raised once when integrity reaches zero.</summary>
 	public event Action Broken;
 
+	private const float barWidth = 1.6f;
+	private const float barHeight = 0.14f;
+	private const float barBorder = 0.04f;
+	private const float barLift = 1.95f;
+
+	private static Sprite s_barSprite;
+	private GameObject m_bar;
+	private Transform m_barFill;
+
 	private float m_integrity;
 	private float m_lastHitTime = -999f;
 	private bool m_broken;
@@ -46,6 +55,63 @@ public class BlazardTornado : MonoBehaviour, IDamageable
 	}
 
 	/// <summary>Refills integrity and re-arms the Broken event. Called when Blazard takes off again.</summary>
+	private void OnEnable()
+	{
+		if (m_bar == null) BuildBar();
+		m_bar.SetActive(true);
+		UpdateBar();
+	}
+
+	private void OnDisable()
+	{
+		if (m_bar != null) m_bar.SetActive(false);
+	}
+
+	private void OnDestroy()
+	{
+		if (m_bar != null) Destroy(m_bar);
+	}
+
+	private void LateUpdate()
+	{
+		UpdateBar();
+	}
+
+	private void BuildBar()
+	{
+		if (s_barSprite == null)
+			s_barSprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0f, 0f, 4f, 4f), new Vector2(0f, 0.5f), 4f);
+
+		m_bar = new GameObject("TornadoShieldBar");
+		CreatePart(new Vector2(barWidth + barBorder * 2f, barHeight + barBorder * 2f), new Color(0f, 0f, 0f, 0.85f), 200);
+		m_barFill = CreatePart(new Vector2(barWidth, barHeight), new Color(0.3f, 0.8f, 1f, 1f), 201);
+	}
+
+	private Transform CreatePart(Vector2 size, Color color, int order)
+	{
+		var part = new GameObject("Part");
+		part.transform.SetParent(m_bar.transform, false);
+		part.transform.localPosition = new Vector3(-size.x * 0.5f, 0f, 0f);
+		part.transform.localScale = new Vector3(size.x, size.y, 1f);
+
+		var renderer = part.AddComponent<SpriteRenderer>();
+		renderer.sprite = s_barSprite;
+		renderer.color = color;
+		renderer.sortingOrder = order;
+		return part.transform;
+	}
+
+	private void UpdateBar()
+	{
+		if (m_bar == null) return;
+
+		float share = maxIntegrity > 0f ? Mathf.Clamp01(m_integrity / maxIntegrity) : 0f;
+		if (!m_broken && m_integrity <= 0f && m_lastHitTime < 0f) share = 1f;
+
+		m_bar.transform.position = transform.position + Vector3.up * barLift;
+		m_barFill.localScale = new Vector3(barWidth * share, barHeight, 1f);
+	}
+
 	public void ResetIntegrity()
 	{
 		m_integrity = maxIntegrity;

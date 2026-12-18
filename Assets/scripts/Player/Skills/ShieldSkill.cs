@@ -1,5 +1,6 @@
 using UnityEngine;
 
+[DefaultExecutionOrder(200)] // after SeiaRigAim, so the shield sits on the wand tip of the current frame
 public class ShieldSkill : MonoBehaviour, ISkillCooldown
 {
 	[SerializeField] private Transform player;
@@ -57,6 +58,29 @@ public class ShieldSkill : MonoBehaviour, ISkillCooldown
 		}
 	}
 
+	private Transform m_tip;
+
+	/// <summary>Tip of the wand on the rig; the shield is held there. Null if there is no rig.</summary>
+	private Transform StaffTip
+	{
+		get
+		{
+			if (m_tip == null)
+			{
+				var rig = player != null ? player.GetComponentInChildren<SeiaRigAim>(true) : null;
+				if (rig == null) rig = FindAnyObjectByType<SeiaRigAim>();
+				if (rig != null) m_tip = rig.StaffTip;
+			}
+			return m_tip;
+		}
+	}
+
+	//Keeps the shield glued to the wand tip after the rig has posed for this frame.
+	private void LateUpdate()
+	{
+		if (IsActive) PositionVisual();
+	}
+
 	private void PositionVisual()
 	{
 		if (shieldVisual == null || player == null) return;
@@ -64,7 +88,8 @@ public class ShieldSkill : MonoBehaviour, ISkillCooldown
 		Vector2 dir = new Vector2(
 			Mathf.Cos(FacingAngleDegrees * Mathf.Deg2Rad),
 			Mathf.Sin(FacingAngleDegrees * Mathf.Deg2Rad));
-		shieldVisual.position = (Vector2)player.position + dir * shieldDistance;
+		Transform tip = StaffTip;
+		shieldVisual.position = tip != null ? (Vector2)tip.position : (Vector2)player.position + dir * shieldDistance;
 		shieldVisual.rotation = Quaternion.Euler(0f, 0f, FacingAngleDegrees);
 	}
 

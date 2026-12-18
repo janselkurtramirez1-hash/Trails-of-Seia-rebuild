@@ -46,7 +46,6 @@ public class TileRippleEffect : MonoBehaviour
 		foreach (var pair in m_running)
 		{
 			if (pair.Value != null) StopCoroutine(pair.Value);
-			if (visualMap != null) visualMap.SetTransformMatrix(pair.Key, Matrix4x4.identity);
 		}
 		m_running.Clear();
 	}
@@ -92,7 +91,6 @@ public class TileRippleEffect : MonoBehaviour
 
 			if (m_running.ContainsKey(cell)) return; // never animate one tile twice at once
 
-			visualMap.SetTileFlags(cell, TileFlags.None); // tiles lock their transform by default
 			m_running[cell] = StartCoroutine(RippleRoutine(cell));
 			return;
 		}
@@ -100,22 +98,33 @@ public class TileRippleEffect : MonoBehaviour
 
 	private IEnumerator RippleRoutine(Vector3Int cell)
 	{
-		yield return Animate(cell, 0f, 1f, riseTime);
-		yield return new WaitForSeconds(holdTime);
-		yield return Animate(cell, 1f, 0f, fallTime);
+		var renderer = visualMap.GetComponent<TilemapRenderer>();
+		var copy = new GameObject("TileRipple").AddComponent<SpriteRenderer>();
+		copy.sprite = visualMap.GetSprite(cell);
+		copy.sortingLayerID = renderer.sortingLayerID;
+		copy.sortingOrder = renderer.sortingOrder + 1;
+		copy.sharedMaterial = renderer.sharedMaterial;
+		copy.transform.localScale = visualMap.transform.lossyScale;
 
-		visualMap.SetTransformMatrix(cell, Matrix4x4.identity);
+		Vector3 rest = visualMap.GetCellCenterWorld(cell);
+		copy.transform.position = rest;
+
+		yield return Animate(copy.transform, rest, 0f, 1f, riseTime);
+		yield return new WaitForSeconds(holdTime);
+		yield return Animate(copy.transform, rest, 1f, 0f, fallTime);
+
+		Destroy(copy.gameObject);
 		m_running.Remove(cell);
 	}
 
-	private IEnumerator Animate(Vector3Int cell, float from, float to, float duration)
+	private IEnumerator Animate(Transform target, Vector3 rest, float from, float to, float duration)
 	{
 		float t = 0f;
 		while (t < 1f)
 		{
 			t += Time.deltaTime / Mathf.Max(0.01f, duration);
 			float eased = Mathf.SmoothStep(from, to, Mathf.Clamp01(t));
-			visualMap.SetTransformMatrix(cell, Matrix4x4.Translate(new Vector3(0f, liftHeight * eased, 0f)));
+			target.position = rest + new Vector3(0f, liftHeight * eased, 0f);
 			yield return null;
 		}
 	}

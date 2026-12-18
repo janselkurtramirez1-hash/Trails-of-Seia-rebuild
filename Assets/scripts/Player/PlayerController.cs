@@ -110,7 +110,7 @@ public class PlayerController : MonoBehaviour
 	{
 
 		PoolManager.instance.CreatePool(dashEffect, 2);
-		PoolManager.instance.CreatePool(jumpEffect, 2);
+		// Jump puff removed.
 
 		if (transform.CompareTag("Player"))
 			isCurrentlyPlayable = true;
@@ -299,7 +299,7 @@ public class PlayerController : MonoBehaviour
 			m_rb.linearVelocity = new Vector2(m_rb.linearVelocity.x, jumpForce);
 			m_jumpCutArmed = true;
 
-			PoolManager.instance.ReuseObject(jumpEffect, groundCheck.position, Quaternion.identity);
+			// Jump puff removed.
 		}
 		//A wall jump works off any wall contact — not just an active grab — and outranks the extra jump, so the
 		//second and third jumps of a chain fire the moment the player reaches the next wall instead of a double jump.
@@ -323,14 +323,14 @@ public class PlayerController : MonoBehaviour
 			m_extraJumps--;
 			m_jumpCutArmed = true;
 
-			PoolManager.instance.ReuseObject(jumpEffect, groundCheck.position, Quaternion.identity);
+			// Jump puff removed.
 		}
 		else if(jumpPressed && m_groundedRemember > 0f)
 		{
 			m_rb.linearVelocity = new Vector2(m_rb.linearVelocity.x, jumpForce);
 			m_jumpCutArmed = true;
 
-			PoolManager.instance.ReuseObject(jumpEffect, groundCheck.position, Quaternion.identity);
+			// Jump puff removed.
 		}
 
 	}

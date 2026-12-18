@@ -68,6 +68,7 @@ public class CameraFollow : MonoBehaviour
 		// (Main Camera is a child of "Main function"), so raw local positions are not
 		// comparable, and division viewpoints are authored in world space.
 		Vector3 desiredPosition = target.position + offset;
+		desiredPosition.z = transform.position.z;
 		Vector3 smoothedPosition = Vector3.Lerp(transform.position, desiredPosition, smoothSpeed);
 
 		if (m_hasBounds)

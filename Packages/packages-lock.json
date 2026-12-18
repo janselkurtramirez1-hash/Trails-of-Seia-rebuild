@@ -24,7 +24,7 @@
         "com.unity.nuget.newtonsoft-json": "3.0.2",
         "com.unity.test-framework": "1.1.31"
       },
-      "hash": "19b66ecef4ac3a9be22a7a62ea21accb975c39e7"
+      "hash": "e73e87feeb53013995d9c63f0227fc70765daaf8"
     },
     "com.ramenvr.aura-unity": {
       "version": "https://github.com/ramenvr/AuraForUnityPlugin.git",

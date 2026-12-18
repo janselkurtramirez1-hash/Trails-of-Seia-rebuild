@@ -36,6 +36,10 @@ public class SpellCastController : MonoBehaviour
 	private Coroutine m_castTimeoutRoutine;
 	private int m_castStartFrame;
 
+	private const float MinGestureExtentPixels = 24f; //Smaller scribbles are ignored instead of guessed at
+	private const float MinScreenPointDistance = 1.5f; //Pointer samples closer than this are skipped
+	private readonly List<Vector2> m_screenPath = new List<Vector2>(); //Pointer path in screen pixels, so camera movement while drawing cannot bend the shape
+
 	private void Awake()
 	{
 		m_originalFixedDeltaTime = Time.fixedDeltaTime;
@@ -116,6 +120,8 @@ public class SpellCastController : MonoBehaviour
 
 		aim.ResetStabilizer();
 		trailDrawer.BeginTrail(aim);
+		m_screenPath.Clear();
+		RecordScreenPoint();
 	}
 
 	private void Update()
@@ -133,6 +139,7 @@ public class SpellCastController : MonoBehaviour
 		if (InputSystem.DrawHeld())
 		{
 			trailDrawer.AddPoint(aim.AimWorldPosition);
+			RecordScreenPoint();
 		}
 
 		if (InputSystem.DrawReleased())
@@ -141,7 +148,7 @@ public class SpellCastController : MonoBehaviour
 		}
 	}
 
-	private void EndCast()
+private void EndCast()
 	{
 		StopAllCastRoutines();
 
@@ -161,9 +168,19 @@ public class SpellCastController : MonoBehaviour
 		bool scored = false;
 		if (recognizer != null && path.Count >= 2)
 		{
-			recognized = recognizer.Recognize(path, out gestureScore);
+			//The shape is judged from the pointer path in screen pixels; the world-space trail only drives the visible line.
+			if (m_screenPath.Count >= 2)
+			{
+				if (ScreenExtent(m_screenPath) >= MinGestureExtentPixels)
+					recognized = recognizer.Recognize(m_screenPath, out gestureScore);
+			}
+			else
+			{
+				recognized = recognizer.Recognize(path, out gestureScore);
+			}
 			scored = true;
 		}
+		m_screenPath.Clear();
 
 		CastRecognizedSpell(recognized);
 		if (scored) OnGestureScored?.Invoke(recognized, Mathf.Clamp01(gestureScore));
@@ -181,6 +198,7 @@ public class SpellCastController : MonoBehaviour
 		StopAllCastRoutines();
 
 		trailDrawer.EndTrail();
+		m_screenPath.Clear();
 
 		m_casting = false;
 		m_wandReady = false;
@@ -214,5 +232,24 @@ public class SpellCastController : MonoBehaviour
 
 				break;
 		}
+	}
+
+
+private void RecordScreenPoint()
+	{
+		Vector2 screen = InputSystem.PointerScreenPosition();
+		if (m_screenPath.Count > 0 && (screen - m_screenPath[m_screenPath.Count - 1]).sqrMagnitude < MinScreenPointDistance * MinScreenPointDistance) return;
+		m_screenPath.Add(screen);
+	}
+
+	private static float ScreenExtent(List<Vector2> points)
+	{
+		Vector2 min = points[0], max = points[0];
+		foreach (var p in points)
+		{
+			min = Vector2.Min(min, p);
+			max = Vector2.Max(max, p);
+		}
+		return Mathf.Max(max.x - min.x, max.y - min.y);
 	}
 }

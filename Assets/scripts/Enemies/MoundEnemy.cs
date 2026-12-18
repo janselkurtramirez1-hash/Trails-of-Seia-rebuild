@@ -46,7 +46,19 @@ public class MoundEnemy : EnemyBase
 	[Tooltip("Particle system that plays on landing.")]
 	[SerializeField] private ParticleSystem dustFx;
 
+	private const float leapHeightThreshold = 1.2f;
+	private const float leapWindup = 0.45f;
+	private const float leapDuration = 0.85f;
+	private const float leapArc = 2.5f;
+	private const float leapCooldown = 2.5f;
+	private const float leapMaxDistance = 14f;
+	private const float leapMaxHeight = 9f;
+
 	private float m_spawnTime;
+	private float m_nextLeapTime;
+	private bool m_leaping;
+
+	protected override bool FreezeDuringAttack => !m_leaping;
 
 	protected override int MaxHP => maxHealthValue;
 	protected override float JumpForceValue => heavyJumpForce;
@@ -97,6 +109,8 @@ public class MoundEnemy : EnemyBase
 			return;
 		}
 
+		if (TryStartLeap()) return;
+
 		if (FollowPathTo(ChaseGoal, moveSpeed)) return;
 
 		if (Mathf.Abs(toPlayer.x) <= 0.1f)
@@ -106,6 +120,79 @@ public class MoundEnemy : EnemyBase
 		}
 
 		MoveHorizontal(toPlayer.x, moveSpeed);
+	}
+
+	private bool TryStartLeap()
+	{
+		if (Time.time < m_nextLeapTime || !OnGround) return false;
+
+		Vector2 goal = PlayerGroundFeet;
+		if (Mathf.Abs(goal.y - FeetPos.y) < leapHeightThreshold) return false;
+		if (!TryFindLanding(goal, out Vector2 landing)) return false;
+
+		StartAttack(LeapRoutine(landing));
+		return true;
+	}
+
+	private bool TryFindLanding(Vector2 goal, out Vector2 landing)
+	{
+		var body = GetComponent<Collider2D>();
+		Vector2 size = body.bounds.size;
+		float side = transform.position.x >= goal.x ? 1f : -1f;
+		float[] offsets = { 2f * side, 1.5f * side, 3f * side, side, 0f, -2f * side, -3f * side, 4f * side, -4f * side };
+
+		foreach (float offset in offsets)
+		{
+			RaycastHit2D floor = Physics2D.Raycast(new Vector2(goal.x + offset, goal.y + 1f), Vector2.down, 2f, GroundMask);
+			if (floor.collider == null || floor.normal.y < 0.7f) continue;
+
+			Vector2 point = floor.point;
+			if (Mathf.Abs(point.x - FeetPos.x) > leapMaxDistance || Mathf.Abs(point.y - FeetPos.y) > leapMaxHeight) continue;
+
+			Vector2 center = point + Vector2.up * (size.y * 0.5f + 0.08f);
+			if (Physics2D.OverlapBox(center, size * 0.9f, 0f, GroundMask) != null) continue;
+
+			landing = point;
+			return true;
+		}
+
+		landing = default(Vector2);
+		return false;
+	}
+
+	private IEnumerator LeapRoutine(Vector2 landing)
+	{
+		StopHorizontal();
+		yield return Windup(leapWindup);
+
+		Vector2 start = Rb.position;
+		Vector2 end = landing + (start - FeetPos) + Vector2.up * 0.02f;
+		bool upward = end.y > start.y + 0.5f;
+		float arc = leapArc + Mathf.Abs(end.y - start.y) * 0.5f;
+
+		m_leaping = true;
+		Rb.bodyType = RigidbodyType2D.Kinematic;
+		Rb.linearVelocity = Vector2.zero;
+		FaceDirection(end.x - start.x);
+
+		for (float t = 0f; t < 1f;)
+		{
+			t = Mathf.Min(1f, t + Time.fixedDeltaTime / leapDuration);
+			Rb.MovePosition(Vector2.Lerp(start, end, t) + Vector2.up * (4f * arc * t * (1f - t)));
+			yield return new WaitForFixedUpdate();
+		}
+
+		Rb.bodyType = RigidbodyType2D.Dynamic;
+		Rb.linearVelocity = Vector2.zero;
+		m_leaping = false;
+		m_nextLeapTime = Time.time + leapCooldown;
+
+		if (upward)
+		{
+			if (dustFx != null) dustFx.Play();
+			SpawnShockwaves(minFallForShockwave);
+			if (CameraFollow.Current != null) CameraFollow.Current.Shake(shakeMagnitude, shakeDuration);
+		}
 	}
 
 	protected override void OnLanded(float fallHeight)

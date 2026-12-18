@@ -1,43 +1,38 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// Burrowing sniper. It hides underground (collider off, only a bulge is visible and slides along the floor), surfaces far from
-/// the player, lobs one arcing goo glob, stays exposed for a short damage window and burrows again.
-/// It is weak to ranged damage and flees from melee: if the player walks up while it is surfaced it burrows and leaves a puddle.
-/// The whole cycle runs as one attack routine; it has super-armor so hits never interrupt the cycle.
-/// </summary>
 public class GlopEnemy : EnemyBase
 {
-	private const int maxHealthValue = 24; //Max health
-	private const float burrowSlideSpeed = 7f; //Speed of the bulge underground
-	private const float minSpotDistance = 3f; //Never surface closer than this
-	private const float spotDistanceNear = 6f; //Closest preferred surfacing distance
-	private const float spotDistanceFar = 9f; //Farthest preferred surfacing distance
-	private const float ambushChance = 0.2f; //Chance to surface right under the player
-	private const float ambushWarning = 0.9f; //Warning time for an ambush
-	private const float surfaceWarning = 0.5f; //Warning time for a normal surfacing
-	private const float shootWindup = 0.7f; //Charge-up before the goo is thrown
-	private const float gooFlightTime = 0.9f; //Seconds the goo is in the air
-	private const float exposedTime = 2f; //Seconds surfaced after the shot
-	private const float panicRange = 2.5f; //Player distance that makes it burrow
-	private const float panicMinSurfaceTime = 1.2f; //Minimum seconds up before it may panic
-	private const float panicDelay = 0.4f; //Delay between noticing the player and burrowing
-	private const float startHiddenTime = 0.5f; //Hidden time after spawning
-	private const float popRadius = 1f; //Emerge pop radius
-	private const int popDamage = 10; //Emerge pop damage
-	private const float popKnockbackX = 3f; //Emerge pop sideways knockback
-	private const float popKnockbackY = 8f; //Emerge pop upward knockback
-	private const float knockbackKept = 0.3f; //Share of knockback that moves it
-	private const float splashPuddleScale = 0.5f; //Size of the puddle left when hit in melee
-	private const float shotSpawnDistance = 0.5f; //Distance from the muzzle where goo appears (line-of-fire check)
-	private const float shotClearRadius = 0.2f; //Goo thickness (line-of-fire check)
-	private const int spotAttempts = 14; //Random tries to find a surfacing spot
-	private const float groundSearchUp = 3f; //Height above the player where the ground search starts
-	private const float groundSearchLength = 8f; //Length of the ground search
-	private const float maxSpotHeightDifference = 3f; //Largest height difference between player floor and spot
-	private const int projectilePoolSize = 4; //Pooled goo globs
-	private const int puddlePoolSize = 6; //Pooled puddles
+	private const int maxHealthValue = 24;
+	private const float burrowSlideSpeed = 7f;
+	private const float minSpotDistance = 3f;
+	private const float spotDistanceNear = 6f;
+	private const float spotDistanceFar = 9f;
+	private const float ambushChance = 0.2f;
+	private const float ambushWarning = 0.9f;
+	private const float surfaceWarning = 0.5f;
+	private const float shootWindup = 0.7f;
+	private const float gooFlightTime = 0.9f;
+	private const float exposedTime = 2f;
+	private const float panicRange = 2.5f;
+	private const float panicMinSurfaceTime = 1.2f;
+	private const float panicDelay = 0.4f;
+	private const float startHiddenTime = 0.5f;
+	private const float popRadius = 1f;
+	private const int popDamage = 10;
+	private const float popKnockbackX = 3f;
+	private const float popKnockbackY = 8f;
+	private const float knockbackKept = 0.3f;
+	private const float splashPuddleScale = 0.5f;
+	private const float shotSpawnDistance = 0.5f;
+	private const float shotClearRadius = 0.2f;
+	private const int spotAttempts = 14;
+	private const float groundSearchUp = 6f;
+	private const float groundSearchLength = 14f;
+	private const float maxSpotHeightDifference = 5f;
+	private const int projectilePoolSize = 4;
+	private const int puddlePoolSize = 6;
 
 	[Header("Prefab children")]
 	[Tooltip("The visible blob. Hidden while underground.")]
@@ -57,22 +52,34 @@ public class GlopEnemy : EnemyBase
 	[Tooltip("Layers that block the line of fire when picking a spot. Leave empty to use the enemy's Ground mask.")]
 	[SerializeField] private LayerMask shotBlockers;
 
+	private const float climbSpeed = 5f;
+	private const float climbHalfWidth = 0.45f;
+	private const float wallSpotChance = 0.65f;
+	private const float wallSpotMinHeight = 1.5f;
+	private const float maxSlideTime = 6f;
+	private const float attachChance = 0.55f;
+	private const float ceilingSearchHeight = 8f;
+	private const float tunnelSpeedMultiplier = 1.3f;
+	private const float bulgeContactRadius = 0.9f;
+	private static readonly float[] wallProbeHeights = { 0.5f, 1.5f, 2.5f, 3.5f };
+
 	private Collider2D m_bodyCollider;
 	private float m_feetOffset;
 	private float m_muzzleLift;
 	private bool m_surfaced;
+	private bool m_attached;
 	private bool m_firstCycle = true;
 	private float m_lastSpotX = float.NaN;
 	private Vector2 m_currentSpot;
+	private Vector2 m_currentNormal = Vector2.up;
 	private bool m_hasSpot;
 	private GlopProjectile m_projectileTemplate;
 
 	protected override int MaxHP => maxHealthValue;
 
-	/// <summary>Super-armor: hits never interrupt the burrow cycle.</summary>
 	protected override bool HitStaggers(DamageInfo info) => false;
 
-	protected override Vector2 ModifyKnockback(DamageInfo info) => info.knockback * knockbackKept;
+	protected override Vector2 ModifyKnockback(DamageInfo info) => m_attached ? Vector2.zero : info.knockback * knockbackKept;
 
 	protected override int ModifyDamage(DamageInfo info)
 	{
@@ -81,12 +88,11 @@ public class GlopEnemy : EnemyBase
 		{
 			case DamageSource.Missile: multiplier = 2f; break;
 			case DamageSource.Beam: multiplier = 1.5f; break;
-			default: multiplier = 0.5f; break; // Sword and Melee
+			default: multiplier = 0.5f; break;
 		}
 
-		// Hit in melee while surfaced: it splashes goo at its feet, so attacking up close costs speed.
 		if (m_surfaced && (info.source == DamageSource.Melee || info.source == DamageSource.Sword))
-			SpawnPuddle(FeetPos, splashPuddleScale);
+			SpawnPuddle(PuddlePoint(), splashPuddleScale);
 
 		return Mathf.Max(1, Mathf.RoundToInt(info.amount * multiplier));
 	}
@@ -118,7 +124,10 @@ public class GlopEnemy : EnemyBase
 		StartAttack(CycleRoutine());
 	}
 
-	// ------------------------------------------------------------------ the burrow cycle
+	private static bool IsFloor(Vector2 normal)
+	{
+		return normal.y > 0.7f;
+	}
 
 	private IEnumerator CycleRoutine()
 	{
@@ -130,74 +139,90 @@ public class GlopEnemy : EnemyBase
 			yield return new WaitForSeconds(startHiddenTime);
 		}
 
-		bool ambush = PickSpot(out Vector2 spot);
+		bool ambush = PickSpot(out Vector2 spot, out Vector2 normal);
+		bool tunnel = !IsFloor(normal) || !IsFloor(m_currentNormal);
 		m_currentSpot = spot;
 		m_hasSpot = true;
 
-		// 1) Slide underground to the chosen spot.
-		while (Mathf.Abs(transform.position.x - spot.x) > 0.05f)
+		float slideEnd = Time.time + maxSlideTime;
+		while (Time.time < slideEnd && (Mathf.Abs(transform.position.x - spot.x) > 0.05f || Mathf.Abs(transform.position.y - spot.y) > 0.1f))
 		{
-			SlideTowards(spot.x);
+			if (tunnel) TunnelTowards(spot);
+			else SlideTowards(spot.x);
 			yield return new WaitForFixedUpdate();
 		}
 
-		// 2) Warning ring at the spot.
+		Rb.position = spot;
+		transform.position = new Vector3(spot.x, spot.y, transform.position.z);
+		m_currentNormal = normal;
+		if (bulge != null)
+		{
+			bulge.SetActive(true);
+			bulge.transform.rotation = Quaternion.Euler(0f, 0f, IsFloor(normal) ? 0f : Vector2.SignedAngle(Vector2.up, normal));
+		}
 		yield return Windup(ambush ? ambushWarning : surfaceWarning);
 
-		// 3) Emerge with a pop.
-		Emerge();
+		Emerge(normal);
 		float surfacedAt = Time.time;
 
-		// 4) Shoot.
 		yield return Windup(shootWindup);
 		FireGoo();
 		float firedAt = Time.time;
 
-		// 5) Exposed window, or panic burrow if the player gets too close.
 		while (Time.time - firedAt < exposedTime)
 		{
 			bool tooClose = Vector2.Distance(BodyCenter, PlayerCenter) <= panicRange;
 			if (tooClose && Time.time - surfacedAt >= panicMinSurfaceTime)
 			{
 				yield return new WaitForSeconds(panicDelay);
-				SpawnPuddle(FeetPos, 1f); // goo trap at the hole
+				SpawnPuddle(PuddlePoint(), 1f);
 				break;
 			}
 			yield return null;
 		}
 
-		// 6) Burrow.
 		if (surfaceBurst != null) surfaceBurst.Play();
 		EnterHiddenState();
 		SetAttackCooldown(0f);
 	}
 
-	/// <summary>Underground: no collider, no visual, only the bulge. The body is kinematic so it never falls through the floor.</summary>
 	private void EnterHiddenState()
 	{
 		m_surfaced = false;
+		m_attached = false;
 		if (visual != null) visual.SetActive(false);
-		if (bulge != null) bulge.SetActive(true);
+		if (bulge != null)
+		{
+			bulge.SetActive(true);
+			bulge.transform.rotation = Quaternion.identity;
+		}
 		if (m_bodyCollider != null) m_bodyCollider.enabled = false;
 
+		transform.rotation = Quaternion.identity;
+		Rb.rotation = 0f;
+		Rb.angularVelocity = 0f;
 		Rb.linearVelocity = Vector2.zero;
 		Rb.bodyType = RigidbodyType2D.Kinematic;
 	}
 
-	private void Emerge()
+	private void Emerge(Vector2 normal)
 	{
 		m_surfaced = true;
+		m_attached = !IsFloor(normal);
 		if (visual != null) visual.SetActive(true);
 		if (bulge != null) bulge.SetActive(false);
 		if (m_bodyCollider != null) m_bodyCollider.enabled = true;
 
-		Rb.bodyType = RigidbodyType2D.Dynamic;
+		float angle = m_attached ? Vector2.SignedAngle(Vector2.up, normal) : 0f;
+		transform.rotation = Quaternion.Euler(0f, 0f, angle);
+		Rb.rotation = angle;
+		Rb.angularVelocity = 0f;
+		Rb.bodyType = m_attached ? RigidbodyType2D.Kinematic : RigidbodyType2D.Dynamic;
 		Rb.linearVelocity = Vector2.zero;
 
-		if (Player != null) FaceDirection(Player.position.x - transform.position.x);
+		FacePlayer();
 		if (surfaceBurst != null) surfaceBurst.Play();
 
-		// Pop: hurts anyone standing on the spot.
 		foreach (var hit in Physics2D.OverlapCircleAll(transform.position, popRadius))
 		{
 			if (!hit.CompareTag("Player")) continue;
@@ -213,14 +238,53 @@ public class GlopEnemy : EnemyBase
 		RaiseAttackStruck();
 	}
 
-	/// <summary>Moves the bulge along the floor toward x, snapping Y to the ground with a downward raycast.</summary>
+	private void FacePlayer()
+	{
+		if (Player == null) return;
+
+		Vector2 toPlayer = (Vector2)Player.position - Rb.position;
+		FaceDirection(Vector2.Dot(toPlayer, transform.right));
+	}
+
+	private Vector2 PuddlePoint()
+	{
+		if (!m_attached) return FeetPos;
+
+		RaycastHit2D hit = Physics2D.Raycast(Rb.position, Vector2.down, 12f, GroundMask);
+		return hit.collider != null ? hit.point : Rb.position;
+	}
+
+	private void TunnelTowards(Vector2 target)
+	{
+		Rb.position = Vector2.MoveTowards(Rb.position, target, burrowSlideSpeed * tunnelSpeedMultiplier * Time.fixedDeltaTime);
+		if (bulge != null) bulge.SetActive(Physics2D.OverlapCircle(Rb.position, bulgeContactRadius, GroundMask) != null);
+	}
+
 	private void SlideTowards(float targetX)
 	{
-		Vector2 position = transform.position;
-		position.x = Mathf.MoveTowards(position.x, targetX, burrowSlideSpeed * Time.fixedDeltaTime);
+		Vector2 position = Rb.position;
+		float feetY = position.y - m_feetOffset;
+		float remaining = targetX - position.x;
+		float direction = remaining >= 0f ? 1f : -1f;
+		float climbStep = climbSpeed * Time.fixedDeltaTime;
 
-		RaycastHit2D floor = Physics2D.Raycast(new Vector2(position.x, position.y + 1f), Vector2.down, 4f, GroundMask);
-		if (floor.collider != null) position.y = floor.point.y + m_feetOffset;
+		bool wallAhead = Mathf.Abs(remaining) > 0.05f
+			&& Physics2D.OverlapPoint(new Vector2(position.x + direction * climbHalfWidth, feetY + 0.15f), GroundMask) != null;
+
+		if (wallAhead)
+		{
+			position.y += climbStep;
+		}
+		else
+		{
+			RaycastHit2D below = Physics2D.BoxCast(new Vector2(position.x, feetY + 0.1f), new Vector2(climbHalfWidth * 2.2f, 0.1f), 0f, Vector2.down, 20f, GroundMask);
+			float gap = below.collider != null ? below.distance - 0.05f : 0f;
+
+			if (gap > 0.05f)
+				position.y -= Mathf.Min(gap, climbStep);
+			else
+				position.x = Mathf.MoveTowards(position.x, targetX, burrowSlideSpeed * Time.fixedDeltaTime);
+		}
 
 		Rb.position = position;
 	}
@@ -230,13 +294,12 @@ public class GlopEnemy : EnemyBase
 		if (projectilePrefab == null || PoolManager.instance == null || muzzle == null || Player == null) return;
 
 		RaiseAttackStruck();
-		FaceDirection(Player.position.x - transform.position.x);
+		FacePlayer();
 
 		Vector2 origin = muzzle.position;
 		Vector2 target = PlayerGroundFeet;
 		float gravityY = Physics2D.gravity.y * (m_projectileTemplate != null ? m_projectileTemplate.GravityScale : 1f);
 
-		// Fixed flight time: solve the launch velocity so the glob lands exactly on the target.
 		Vector2 velocity = new Vector2(
 			(target.x - origin.x) / gooFlightTime,
 			(target.y - origin.y - 0.5f * gravityY * gooFlightTime * gooFlightTime) / gooFlightTime);
@@ -259,17 +322,11 @@ public class GlopEnemy : EnemyBase
 		if (goo != null) goo.SetSize(scale);
 	}
 
-	// ------------------------------------------------------------------ spot picking
-
 	private LayerMask BlockerMask => shotBlockers.value != 0 ? shotBlockers : GroundMask;
 
-	/// <summary>
-	/// Chooses where to surface: 6 to 9 units from the player on either side with a clear line of fire from muzzle height,
-	/// never closer than 3 and never the same spot twice in a row. 20 percent of the time it picks the spot under the player.
-	/// Returns true for that ambush.
-	/// </summary>
-	private bool PickSpot(out Vector2 spot)
+	private bool PickSpot(out Vector2 spot, out Vector2 normal)
 	{
+		normal = Vector2.up;
 		Vector2 playerFeet = PlayerGroundFeet;
 		Vector2 playerChest = PlayerCenter;
 
@@ -277,6 +334,19 @@ public class GlopEnemy : EnemyBase
 		{
 			m_lastSpotX = spot.x;
 			return true;
+		}
+
+		if (Random.value < attachChance && TryAttachSpot(playerFeet, playerChest, out spot, out normal))
+		{
+			m_lastSpotX = spot.x;
+			return false;
+		}
+		normal = Vector2.up;
+
+		if (Random.value < wallSpotChance && TryWallSpot(playerFeet, playerChest, out spot))
+		{
+			m_lastSpotX = spot.x;
+			return false;
 		}
 
 		for (int i = 0; i < spotAttempts; i++)
@@ -289,25 +359,103 @@ public class GlopEnemy : EnemyBase
 			if (Mathf.Abs(spot.x - playerFeet.x) < minSpotDistance) continue;
 			if (!float.IsNaN(m_lastSpotX) && Mathf.Abs(spot.x - m_lastSpotX) < 1f) continue;
 
-			Vector2 muzzlePoint = spot + Vector2.up * m_muzzleLift;
-			Vector2 toPlayer = playerChest - muzzlePoint;
-			float distanceToPlayer = toPlayer.magnitude;
-			if (distanceToPlayer < 0.3f) continue;
-			if (!ShotCheck.IsClear(muzzlePoint, toPlayer / distanceToPlayer, distanceToPlayer, BlockerMask, shotSpawnDistance, shotClearRadius)) continue;
+			if (!HasClearShot(spot, Vector2.up, playerChest)) continue;
 
 			m_lastSpotX = spot.x;
 			return false;
 		}
 
-		// Nothing suitable: stay on the current floor spot.
 		spot = transform.position;
+		normal = m_currentNormal;
 		return false;
 	}
 
-	/// <summary>Finds standable ground under column x near referenceY. The returned point is where the pivot should sit.</summary>
+	private bool HasClearShot(Vector2 spot, Vector2 normal, Vector2 playerChest)
+	{
+		Vector2 muzzlePoint = spot + normal * m_muzzleLift;
+		Vector2 toPlayer = playerChest - muzzlePoint;
+		float distance = toPlayer.magnitude;
+		return distance >= 0.3f && ShotCheck.IsClear(muzzlePoint, toPlayer / distance, distance, BlockerMask, shotSpawnDistance, shotClearRadius);
+	}
+
+	private void ConsiderAttach(Vector2 pivot, Vector2 normal, Vector2 playerChest, List<Vector2> spots, List<Vector2> normals)
+	{
+		if (!float.IsNaN(m_lastSpotX) && Mathf.Abs(pivot.x - m_lastSpotX) < 1f) return;
+		if (!WithinDivision(pivot.x)) return;
+		if (Physics2D.OverlapCircle(pivot, m_feetOffset * 0.8f, GroundMask) != null) return;
+		if (!HasClearShot(pivot, normal, playerChest)) return;
+
+		spots.Add(pivot);
+		normals.Add(normal);
+	}
+
+	private bool TryAttachSpot(Vector2 playerFeet, Vector2 playerChest, out Vector2 spot, out Vector2 normal)
+	{
+		var spots = new List<Vector2>();
+		var normals = new List<Vector2>();
+		float reach = spotDistanceFar + 3f;
+
+		for (float distance = minSpotDistance; distance <= reach; distance += 0.5f)
+		{
+			for (int side = -1; side <= 1; side += 2)
+			{
+				Vector2 origin = new Vector2(playerFeet.x + side * distance, playerFeet.y + 0.6f);
+				if (Physics2D.OverlapPoint(origin, GroundMask) != null) continue;
+
+				RaycastHit2D up = Physics2D.Raycast(origin, Vector2.up, ceilingSearchHeight, GroundMask);
+				if (up.collider != null && up.normal.y < -0.7f && up.distance > m_feetOffset * 2f + 0.4f)
+					ConsiderAttach(up.point + up.normal * m_feetOffset, up.normal, playerChest, spots, normals);
+			}
+		}
+
+		for (int i = 0; i < wallProbeHeights.Length; i++)
+		{
+			for (int side = -1; side <= 1; side += 2)
+			{
+				Vector2 origin = new Vector2(playerFeet.x, playerFeet.y + wallProbeHeights[i]);
+				if (Physics2D.OverlapPoint(origin, GroundMask) != null) continue;
+
+				RaycastHit2D across = Physics2D.Raycast(origin, new Vector2(side, 0f), reach, GroundMask);
+				if (across.collider != null && Mathf.Abs(across.normal.x) > 0.7f && across.distance >= minSpotDistance)
+					ConsiderAttach(across.point + across.normal * m_feetOffset, across.normal, playerChest, spots, normals);
+			}
+		}
+
+		if (spots.Count == 0)
+		{
+			spot = default(Vector2);
+			normal = Vector2.up;
+			return false;
+		}
+
+		int pick = Random.Range(0, spots.Count);
+		spot = spots[pick];
+		normal = normals[pick];
+		return true;
+	}
+
+	private bool TryWallSpot(Vector2 playerFeet, Vector2 playerChest, out Vector2 spot)
+	{
+		var candidates = new List<Vector2>();
+		for (float distance = minSpotDistance; distance <= spotDistanceFar + 3f; distance += 0.5f)
+		{
+			for (int side = -1; side <= 1; side += 2)
+			{
+				if (!TryGroundAt(playerFeet.x + side * distance, playerFeet.y, out Vector2 candidate)) continue;
+				if (candidate.y - m_feetOffset < playerFeet.y + wallSpotMinHeight) continue;
+				if (!float.IsNaN(m_lastSpotX) && Mathf.Abs(candidate.x - m_lastSpotX) < 1f) continue;
+				if (HasClearShot(candidate, Vector2.up, playerChest)) candidates.Add(candidate);
+			}
+		}
+
+		spot = candidates.Count > 0 ? candidates[Random.Range(0, candidates.Count)] : default(Vector2);
+		return candidates.Count > 0;
+	}
+
 	private bool TryGroundAt(float x, float referenceY, out Vector2 spot)
 	{
 		spot = default;
+		if (!WithinDivision(x)) return false;
 		RaycastHit2D floor = Physics2D.Raycast(new Vector2(x, referenceY + groundSearchUp), Vector2.down, groundSearchLength, GroundMask);
 		if (floor.collider == null) return false;
 		if (floor.normal.y < 0.7f) return false;

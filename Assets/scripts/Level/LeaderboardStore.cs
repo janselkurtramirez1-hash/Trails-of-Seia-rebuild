@@ -96,6 +96,14 @@ public static class LeaderboardStore
 	}
 
 	/// <summary>Best runs of a map, best first.</summary>
+	public static List<string> GetMapIds()
+	{
+		var ids = new List<string>();
+		foreach (var item in Load().entries)
+			if (!ids.Contains(item.mapId)) ids.Add(item.mapId);
+		return ids;
+	}
+
 	public static List<LeaderboardEntry> GetTop(string mapId, int count)
 	{
 		var result = new List<LeaderboardEntry>();
