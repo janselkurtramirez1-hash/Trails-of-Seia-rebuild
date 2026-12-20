@@ -12,7 +12,7 @@ public class MoundEnemy : EnemyBase
 	private const float moveSpeed = 1.2f; //Walking speed
 	private const float heavyJumpForce = 10f; //Jump force
 	private const float heavyJumpCooldown = 3.5f; //Seconds between jumps
-	private const float knockbackKept = 0.2f; //Share of knockback that moves him
+	private const float knockbackKept = 0f; //Heavy: no knockback moves him
 	private const float rangedMultiplier = 2f; //Missile and Beam damage multiplier
 
 	private const float slamStartRange = 1.8f; //Distance to the player that starts a slam

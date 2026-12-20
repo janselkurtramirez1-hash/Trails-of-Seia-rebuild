@@ -83,7 +83,7 @@ public class TaintedEnemy : EnemyBase
 	{
 		// He never moves during a bash.
 		if (m_phase == Phase.Dash) return Rb.linearVelocity;
-		return info.knockback * backKnockbackKept;
+		return Vector2.zero; // Heavy: never knocked back
 	}
 
 	protected override bool HitStaggers(DamageInfo info)
@@ -97,8 +97,7 @@ public class TaintedEnemy : EnemyBase
 
 		// A small shove from the front, but never from the Beam (its repeated ticks must not slide him) and never mid-attack.
 		if (info.source == DamageSource.Beam || m_phase != Phase.Idle) return;
-		float push = Mathf.Clamp(info.knockback.x, -frontPushLimit, frontPushLimit);
-		Rb.linearVelocity = new Vector2(push, Rb.linearVelocity.y);
+		// Heavy: no shove from the front either.
 	}
 
 	protected override void Awake()

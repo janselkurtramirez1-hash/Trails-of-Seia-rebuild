@@ -415,7 +415,11 @@ private void StyleArrow(Button button, float anchorX, float offsetX, float H)
 
 		GameObject rig = Instantiate(skin.prefab, parking);
 		foreach (var behaviour in rig.GetComponentsInChildren<MonoBehaviour>(true))
+		{
+			// SeiaRigPoses only swaps sprites (blink), so it stays; it needs nothing from the game.
+			if (behaviour is SeiaRigPoses) continue;
 			DestroyImmediate(behaviour);
+		}
 		rig.transform.SetParent(holder.transform, false);
 		rig.transform.localPosition = Vector3.zero;
 		rig.transform.localRotation = Quaternion.identity;

@@ -73,6 +73,7 @@ public class RunStatsTracker : MonoBehaviour
 	private void Update()
 	{
 		if (m_stopped) return;
+		if (StageIntroCinematic.IsPlaying) return;
 		if (pauseMenu != null && pauseMenu.IsPaused) return;
 		if (ScreenWipe.Current != null && ScreenWipe.Current.IsBusy) return;
 

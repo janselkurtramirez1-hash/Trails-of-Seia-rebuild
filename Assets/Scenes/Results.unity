@@ -9564,12 +9564,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MapCarousel
   maps:
-  - id: TestArena
-    displayName: TEST ARENA
-    description: Prototype level
-    sceneName: EnemyTestArena
-    thumbnail: {fileID: 0}
-    locked: 0
   - id: Map02
     displayName: MAP 02
     description: Coming soon

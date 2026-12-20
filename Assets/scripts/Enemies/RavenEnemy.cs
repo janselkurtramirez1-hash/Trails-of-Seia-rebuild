@@ -69,6 +69,8 @@ public class RavenEnemy : FlyingEnemyBase
 		return Mathf.RoundToInt(info.amount * multiplier);
 	}
 
+	protected override bool IgnoresTerrain => true;
+
 	/// <summary>Hits stagger it except during the dive itself.</summary>
 	protected override bool HitStaggers(DamageInfo info) => m_phase != Phase.Dive;
 
@@ -81,6 +83,9 @@ public class RavenEnemy : FlyingEnemyBase
 	protected override void Awake()
 	{
 		base.Awake();
+
+		// No collision with walls or tiles, so it can always reach the player. Hits from the player still land.
+		foreach (var body in GetComponents<Collider2D>()) body.excludeLayers |= GroundMask;
 
 		// Staggered flocks: each Raven waits a different time before its first dive.
 		SetAttackCooldown(Random.Range(startCooldownMin, startCooldownMax));
@@ -124,7 +129,7 @@ public class RavenEnemy : FlyingEnemyBase
 	private float OrbitHeight(Vector2 playerCenter)
 	{
 		float height = Mathf.Lerp(orbitHeightMin, orbitHeightMax, (Personality + 1f) * 0.5f);
-		if (GroundMask.value == 0) return height;
+		if (IgnoresTerrain || GroundMask.value == 0) return height;
 
 		RaycastHit2D ceiling = Physics2D.Raycast(playerCenter, Vector2.up, height + ceilingMargin, GroundMask);
 		if (ceiling.collider != null) height = Mathf.Max(0.5f, ceiling.distance - ceilingMargin);
@@ -201,7 +206,7 @@ public class RavenEnemy : FlyingEnemyBase
 				break;
 			}
 
-			if (GroundMask.value != 0 && Physics2D.OverlapCircle(center, diveBodyRadius, GroundMask) != null)
+			if (!IgnoresTerrain && GroundMask.value != 0 && Physics2D.OverlapCircle(center, diveBodyRadius, GroundMask) != null)
 			{
 				hitTerrain = true;
 				break;

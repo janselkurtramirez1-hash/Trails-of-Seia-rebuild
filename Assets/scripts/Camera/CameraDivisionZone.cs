@@ -46,7 +46,7 @@ public class CameraDivisionZone : MonoBehaviour
 	[Tooltip("Enemies appear at these points (random one each time). If empty they appear at a random X along the zone's centre height.")]
 	[SerializeField] private Transform[] spawnPoints;
 
-	private const float lockPadding = 0.5f; //Lock padding
+	private const float lockPadding = 1.2f; //Lock padding
 	[Header("Player lock")]
 	[Tooltip("Also stop the player going above/below the zone. Off by default so jumping is never clipped.")]
 	[SerializeField] private bool clampVertical;
@@ -68,6 +68,9 @@ public class CameraDivisionZone : MonoBehaviour
 	private int m_aliveCount;
 	private Coroutine m_waveRoutine;
 	private readonly List<EnemyBase> m_spawned = new List<EnemyBase>();
+
+	/// <summary>True while a division fight (or its camera glide) owns the camera. Transition zones must not take the camera back then.</summary>
+	public static bool FightInProgress => s_activeFight != null;
 
 	public bool IsLocked => m_state == State.Locked;
 	public bool IsCleared => m_state == State.Cleared;

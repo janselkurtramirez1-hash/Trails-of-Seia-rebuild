@@ -1,0 +1,424 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+public class SkillTreeUI : MonoBehaviour
+{
+	private const int canvasSortingOrder = 600; //Canvas sorting order
+	private const KeyCode toggleKey = KeyCode.K; //Toggle key
+	private const float nodeWidth = 200f; //Node width
+	private const float nodeHeight = 170f; //Node height
+	private const float nodeSpacing = 230f; //Node spacing
+	private const float toastHold = 2.5f; //Toast hold time
+	private const float toastFade = 0.5f; //Toast fade time
+
+	private static readonly Color windowColor = new Color(0.07f, 0.06f, 0.12f, 0.96f);
+	private static readonly Color lockedColor = new Color(0.2f, 0.2f, 0.25f, 1f);
+	private static readonly Color unlockedColor = new Color(0.8f, 0.58f, 0.14f, 1f);
+	private static readonly Color unaffordableColor = new Color(0.45f, 0.36f, 0.16f, 1f);
+	private static readonly Color activeColor = new Color(0.18f, 0.6f, 0.32f, 1f);
+	private static readonly Color lineColor = new Color(1f, 1f, 1f, 0.25f);
+	private static readonly Color toastColor = new Color(1f, 0.85f, 0.35f, 1f);
+
+	private static readonly SkillId[] spellRow = { SkillId.Heal, SkillId.Sword, SkillId.Shield, SkillId.Beam };
+	private static readonly SkillId[] movementRow = { SkillId.BasicAttack, SkillId.Jump, SkillId.DoubleJump, SkillId.Dash };
+
+	private sealed class Node
+	{
+		public SkillId id;
+		public RectTransform rect;
+		public Image background;
+		public Text hint;
+		public Text state;
+	}
+
+	private static SkillTreeUI s_ui;
+	private static string s_lastAutoOpenScene;
+
+	private readonly List<Node> m_nodes = new List<Node>();
+
+	private Font m_font;
+	private GameObject m_panel;
+	private RectTransform m_closeRect;
+	private Text m_pointsText;
+	private Text m_killsText;
+	private Text m_footerText;
+	private Text m_toast;
+	private Coroutine m_toastRoutine;
+
+	private bool m_open;
+	private float m_previousTimeScale = 1f;
+	private PlayerController m_player;
+	private bool m_previousCanMove;
+	private bool m_previousPlayable;
+
+	public static void Toast(string message)
+	{
+		if (s_ui != null) s_ui.ShowToast(message);
+	}
+
+	private void Awake()
+	{
+		s_ui = this;
+		m_font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+		BuildUI();
+	}
+
+	private void OnEnable()
+	{
+		SkillTreeManager.OnChanged += Refresh;
+		SkillTreeManager.OnSkillAcquired += HandleSkillAcquired;
+		SkillTreeManager.OnPointsGained += HandlePointsGained;
+		SceneManager.sceneLoaded += HandleSceneLoaded;
+	}
+
+	private void OnDisable()
+	{
+		SkillTreeManager.OnChanged -= Refresh;
+		SkillTreeManager.OnSkillAcquired -= HandleSkillAcquired;
+		SkillTreeManager.OnPointsGained -= HandlePointsGained;
+		SceneManager.sceneLoaded -= HandleSceneLoaded;
+	}
+
+	private void Start()
+	{
+		StartCoroutine(AutoOpenRoutine(SceneManager.GetActiveScene().name));
+	}
+
+	private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+	{
+		if (mode != LoadSceneMode.Single) return;
+
+		if (m_open) Close();
+		StartCoroutine(AutoOpenRoutine(scene.name));
+	}
+
+	private IEnumerator AutoOpenRoutine(string sceneName)
+	{
+		yield return null;
+		yield return null;
+
+		if (sceneName == s_lastAutoOpenScene) yield break;
+		if (FindAnyObjectByType<PlayerController>() == null) yield break;
+
+		s_lastAutoOpenScene = sceneName;
+		Open();
+	}
+
+	private void Update()
+	{
+		if (m_open)
+		{
+			if (Input.GetKeyDown(toggleKey) || Input.GetKeyDown(KeyCode.Escape))
+			{
+				Close();
+				return;
+			}
+
+			if (Input.GetMouseButtonDown(0)) HandleClick(Input.mousePosition);
+			return;
+		}
+
+		if (Input.GetKeyDown(toggleKey) && CanOpen()) Open();
+	}
+
+	private bool CanOpen()
+	{
+		if (Time.timeScale < 0.01f) return false;
+
+		var player = FindAnyObjectByType<PlayerController>();
+		return player != null && !player.isCasting;
+	}
+
+	private void Open()
+	{
+		if (m_open) return;
+
+		m_player = FindAnyObjectByType<PlayerController>();
+		m_previousTimeScale = Time.timeScale > 0.01f ? Time.timeScale : 1f;
+		Time.timeScale = 0f;
+
+		if (m_player != null)
+		{
+			m_previousCanMove = m_player.canMove;
+			m_previousPlayable = m_player.isCurrentlyPlayable;
+			m_player.canMove = false;
+			m_player.isCurrentlyPlayable = false;
+		}
+
+		m_open = true;
+		if (m_toastRoutine != null)
+		{
+			StopCoroutine(m_toastRoutine);
+			m_toastRoutine = null;
+		}
+		m_footerText.text = string.Empty;
+		m_toast.color = new Color(toastColor.r, toastColor.g, toastColor.b, 0f);
+		Refresh();
+		m_panel.SetActive(true);
+	}
+
+	private void Close()
+	{
+		if (!m_open) return;
+
+		m_open = false;
+		m_panel.SetActive(false);
+		Time.timeScale = m_previousTimeScale;
+
+		if (m_player != null)
+		{
+			m_player.canMove = m_previousCanMove;
+			m_player.isCurrentlyPlayable = m_previousPlayable;
+		}
+	}
+
+	private void HandleClick(Vector2 screenPoint)
+	{
+		if (RectTransformUtility.RectangleContainsScreenPoint(m_closeRect, screenPoint, null))
+		{
+			Close();
+			return;
+		}
+
+		foreach (var node in m_nodes)
+		{
+			if (!RectTransformUtility.RectangleContainsScreenPoint(node.rect, screenPoint, null)) continue;
+
+			if (SkillTreeManager.IsActive(node.id))
+				m_footerText.text = ClickActive(node.id);
+			else if (!SkillTreeManager.IsAcquired(node.id))
+				m_footerText.text = SkillInfo.DisplayName(node.id) + " is locked. " + SkillInfo.AcquireHint(node.id);
+			else if (!SkillTreeManager.TrySpend(node.id))
+				m_footerText.text = "Not enough skill points";
+			else
+				m_footerText.text = SkillInfo.DisplayName(node.id) + " activated";
+			return;
+		}
+	}
+
+	private void Refresh()
+	{
+		if (!m_open) return;
+
+		int points = SkillTreeManager.Points;
+		m_pointsText.text = "Skill Points: " + points;
+		m_killsText.text = "Next point: " + SkillTreeManager.KillProgress + "/" + SkillTreeManager.KillsPerPoint + " kills";
+
+		foreach (var node in m_nodes)
+		{
+			if (SkillTreeManager.IsActive(node.id))
+			{
+				RefreshActiveNode(node, points);
+			}
+			else if (SkillTreeManager.IsAcquired(node.id))
+			{
+				bool affordable = points >= SkillTreeManager.SkillCost;
+				node.background.color = affordable ? unlockedColor : unaffordableColor;
+				node.hint.text = SkillInfo.Description(node.id);
+				node.state.text = affordable ? "UNLOCKED\nClick to spend " + SkillTreeManager.SkillCost + " pt" : "UNLOCKED\nNeed " + SkillTreeManager.SkillCost + " pt";
+			}
+			else
+			{
+				node.background.color = lockedColor;
+				node.hint.text = SkillInfo.AcquireHint(node.id);
+				node.state.text = "LOCKED";
+			}
+		}
+	}
+
+	private static string ClickActive(SkillId id)
+	{
+		string name = SkillInfo.DisplayName(id);
+		if (SkillUpgradeInfo.MaxLevel(id) == 0) return name + " is already active";
+		if (SkillTreeManager.IsMaxLevel(id)) return name + " is fully upgraded";
+
+		int next = SkillTreeManager.Level(id) + 1;
+		if (!SkillTreeManager.TryUpgrade(id)) return "Not enough skill points";
+		return name + ": " + SkillUpgradeInfo.Name(id, next);
+	}
+
+	private static void RefreshActiveNode(Node node, int points)
+	{
+		int max = SkillUpgradeInfo.MaxLevel(node.id);
+		if (max == 0)
+		{
+			node.background.color = activeColor;
+			node.hint.text = SkillInfo.Description(node.id);
+			node.state.text = "ACTIVE";
+			return;
+		}
+
+		int level = SkillTreeManager.Level(node.id);
+		if (level >= max)
+		{
+			node.background.color = activeColor;
+			node.hint.text = "All upgrades bought";
+			node.state.text = "LV " + level + "/" + max + "\nMAXED";
+			return;
+		}
+
+		int cost = SkillTreeManager.NextUpgradeCost(node.id);
+		bool affordable = points >= cost;
+		node.background.color = affordable ? unlockedColor : activeColor;
+		node.hint.text = "Next: " + SkillUpgradeInfo.Name(node.id, level + 1);
+		node.state.text = "LV " + level + "/" + max + "\n" + (affordable ? "Upgrade: " + cost + " pt" : "Need " + cost + " pt");
+	}
+
+	private void HandleSkillAcquired(SkillId id)
+	{
+		ShowToast("Skill unlocked: " + SkillInfo.DisplayName(id) + (SkillTreeManager.IsActive(id) ? string.Empty : "  -  press " + toggleKey + " to open the Skill Tree"));
+	}
+
+	private void HandlePointsGained(int amount)
+	{
+		ShowToast("+" + amount + " Skill Point" + (amount > 1 ? "s" : string.Empty));
+	}
+
+	private void ShowToast(string message)
+	{
+		if (m_open) return;
+
+		if (m_toastRoutine != null) StopCoroutine(m_toastRoutine);
+		m_toastRoutine = StartCoroutine(ToastRoutine(message));
+	}
+
+	private IEnumerator ToastRoutine(string message)
+	{
+		m_toast.text = message;
+		m_toast.color = toastColor;
+
+		float t = 0f;
+		while (t < toastHold)
+		{
+			t += Time.unscaledDeltaTime;
+			yield return null;
+		}
+
+		t = 0f;
+		while (t < toastFade)
+		{
+			t += Time.unscaledDeltaTime;
+			m_toast.color = new Color(toastColor.r, toastColor.g, toastColor.b, 1f - Mathf.Clamp01(t / toastFade));
+			yield return null;
+		}
+
+		m_toast.color = new Color(toastColor.r, toastColor.g, toastColor.b, 0f);
+		m_toastRoutine = null;
+	}
+
+	private void BuildUI()
+	{
+		var canvasObject = new GameObject("SkillTreeCanvas", typeof(RectTransform));
+		canvasObject.transform.SetParent(transform, false);
+
+		var canvas = canvasObject.AddComponent<Canvas>();
+		canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+		canvas.sortingOrder = canvasSortingOrder;
+
+		var scaler = canvasObject.AddComponent<CanvasScaler>();
+		scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+		scaler.referenceResolution = new Vector2(1920f, 1080f);
+		scaler.matchWidthOrHeight = 0.5f;
+
+		var dim = MakeImage("Panel", canvasObject.transform, Vector2.zero, Vector2.zero, new Color(0f, 0f, 0f, 0.65f));
+		dim.rectTransform.anchorMin = Vector2.zero;
+		dim.rectTransform.anchorMax = Vector2.one;
+		dim.rectTransform.offsetMin = Vector2.zero;
+		dim.rectTransform.offsetMax = Vector2.zero;
+		m_panel = dim.gameObject;
+
+		var window = MakeImage("Window", m_panel.transform, new Vector2(1100f, 720f), Vector2.zero, windowColor).transform;
+
+		MakeText("Title", window, new Vector2(1000f, 60f), new Vector2(0f, 315f), "SKILL TREE", 44, Color.white, TextAnchor.MiddleCenter);
+		m_pointsText = MakeText("Points", window, new Vector2(500f, 40f), new Vector2(-270f, 255f), string.Empty, 26, toastColor, TextAnchor.MiddleLeft);
+		m_killsText = MakeText("Kills", window, new Vector2(500f, 40f), new Vector2(270f, 255f), string.Empty, 20, new Color(1f, 1f, 1f, 0.7f), TextAnchor.MiddleRight);
+
+		MakeText("SpellsHeader", window, new Vector2(300f, 30f), new Vector2(0f, 215f), "SPELLS", 20, new Color(1f, 1f, 1f, 0.5f), TextAnchor.MiddleCenter);
+		MakeText("MovementHeader", window, new Vector2(300f, 30f), new Vector2(0f, -10f), "BASIC & MOVEMENT", 20, new Color(1f, 1f, 1f, 0.5f), TextAnchor.MiddleCenter);
+
+		BuildRow(window, spellRow, 110f, -345f);
+		BuildRow(window, movementRow, -110f, -345f);
+
+		m_footerText = MakeText("Footer", window, new Vector2(760f, 36f), new Vector2(-150f, -325f), string.Empty, 20, Color.white, TextAnchor.MiddleLeft);
+
+		var close = MakeImage("Close", window, new Vector2(170f, 46f), new Vector2(460f, -325f), lockedColor);
+		m_closeRect = close.rectTransform;
+		MakeText("CloseLabel", close.transform, new Vector2(170f, 46f), Vector2.zero, "Close [" + toggleKey + "]", 20, Color.white, TextAnchor.MiddleCenter);
+
+		m_panel.SetActive(false);
+
+		m_toast = MakeText("Toast", canvasObject.transform, new Vector2(1400f, 50f), new Vector2(0f, 440f), string.Empty, 28, new Color(toastColor.r, toastColor.g, toastColor.b, 0f), TextAnchor.MiddleCenter);
+		m_toast.gameObject.AddComponent<Shadow>();
+	}
+
+	private void BuildRow(Transform parent, SkillId[] ids, float y, float startX)
+	{
+		for (int i = 0; i < ids.Length; i++)
+		{
+			float x = startX + i * nodeSpacing;
+
+			if (i > 0)
+				MakeImage("Link", parent, new Vector2(nodeSpacing - nodeWidth, 6f), new Vector2(x - nodeSpacing / 2f, y), lineColor);
+
+			var background = MakeImage("Node_" + ids[i], parent, new Vector2(nodeWidth, nodeHeight), new Vector2(x, y), lockedColor);
+
+			MakeText("Name", background.transform, new Vector2(nodeWidth - 10f, 40f), new Vector2(0f, 55f), SkillInfo.DisplayName(ids[i]), 26, Color.white, TextAnchor.MiddleCenter);
+			var hint = MakeText("Hint", background.transform, new Vector2(nodeWidth - 20f, 60f), new Vector2(0f, 8f), string.Empty, 16, new Color(1f, 1f, 1f, 0.8f), TextAnchor.MiddleCenter);
+			var state = MakeText("State", background.transform, new Vector2(nodeWidth - 10f, 50f), new Vector2(0f, -55f), string.Empty, 18, Color.white, TextAnchor.MiddleCenter);
+
+			m_nodes.Add(new Node
+			{
+				id = ids[i],
+				rect = background.rectTransform,
+				background = background,
+				hint = hint,
+				state = state
+			});
+		}
+	}
+
+	private static Image MakeImage(string name, Transform parent, Vector2 size, Vector2 position, Color color)
+	{
+		var go = new GameObject(name, typeof(RectTransform));
+		go.transform.SetParent(parent, false);
+
+		var rect = go.GetComponent<RectTransform>();
+		rect.anchorMin = new Vector2(0.5f, 0.5f);
+		rect.anchorMax = new Vector2(0.5f, 0.5f);
+		rect.pivot = new Vector2(0.5f, 0.5f);
+		rect.sizeDelta = size;
+		rect.anchoredPosition = position;
+
+		var image = go.AddComponent<Image>();
+		image.color = color;
+		image.raycastTarget = false;
+		return image;
+	}
+
+	private Text MakeText(string name, Transform parent, Vector2 size, Vector2 position, string content, int fontSize, Color color, TextAnchor alignment)
+	{
+		var go = new GameObject(name, typeof(RectTransform));
+		go.transform.SetParent(parent, false);
+
+		var rect = go.GetComponent<RectTransform>();
+		rect.anchorMin = new Vector2(0.5f, 0.5f);
+		rect.anchorMax = new Vector2(0.5f, 0.5f);
+		rect.pivot = new Vector2(0.5f, 0.5f);
+		rect.sizeDelta = size;
+		rect.anchoredPosition = position;
+
+		var text = go.AddComponent<Text>();
+		text.font = m_font;
+		text.text = content;
+		text.fontSize = fontSize;
+		text.color = color;
+		text.alignment = alignment;
+		text.horizontalOverflow = HorizontalWrapMode.Wrap;
+		text.verticalOverflow = VerticalWrapMode.Overflow;
+		text.raycastTarget = false;
+		return text;
+	}
+}

@@ -3,6 +3,8 @@ using UnityEngine;
 public class PlayerController : MonoBehaviour
 {
 	private const float speed = 7f; //Speed
+	private const float highJumpMultiplier = 1.08f; //Jump force multiplier from the higher-jump upgrade (apex height grows with its square, so about +17%)
+	private const float extraJumpMultiplier = 1.2f; //Double jump force relative to a normal jump
 	private const float jumpForce = 11.5f; //Jump force (raised together with riseMultiplier, so the apex height is unchanged and only the hang is gone)
 	private const float riseMultiplier = 2.2f; //Extra gravity while rising
 	private const float fallMultiplier = 2.5f; //Fall multiplier
@@ -65,7 +67,6 @@ public class PlayerController : MonoBehaviour
 	private readonly float m_groundedRememberTime = 0.25f; //Grounded remember time
 	private float m_groundedRemember = 0f;
 	private int m_extraJumps;
-	private float m_extraJumpForce;
 	private float m_dashTime;
 	private bool m_hasDashedInAir = false;
 	private bool m_onWall = false;
@@ -94,6 +95,8 @@ public class PlayerController : MonoBehaviour
 		m_slowUntil = Mathf.Max(m_slowUntil, Time.time + duration);
 	}
 
+	private float JumpForce => SkillTreeManager.Level(SkillId.Jump) >= 1 ? jumpForce * highJumpMultiplier : jumpForce;
+
 	private float CurrentSpeed => Time.time < m_slowUntil ? speed * m_slowMultiplier : speed;
 
 	/// <summary>True while the dash I-frames are active. PlayerHealth ignores all damage during this.</summary>
@@ -118,7 +121,6 @@ public class PlayerController : MonoBehaviour
 		m_extraJumps = extraJumpCount;
 		m_dashTime = startDashTime;
 		m_dashCooldown = dashCooldown;
-		m_extraJumpForce = jumpForce * 1.2f;
 
 		m_rb = GetComponent<Rigidbody2D>();
 		m_dustParticle = GetComponentInChildren<ParticleSystem>();
@@ -262,7 +264,7 @@ public class PlayerController : MonoBehaviour
 
 		HandleSkillInput();
 
-		if (!isDashing && !m_hasDashedInAir && m_dashCooldown <= 0f && !isStunned)
+		if (!isDashing && !m_hasDashedInAir && m_dashCooldown <= 0f && !isStunned && SkillTreeManager.IsActive(SkillId.Dash))
 		{
 
 			if (InputSystem.Dash())
@@ -296,7 +298,7 @@ public class PlayerController : MonoBehaviour
 
 		if(jumpPressed && isGrounded)
 		{
-			m_rb.linearVelocity = new Vector2(m_rb.linearVelocity.x, jumpForce);
+			m_rb.linearVelocity = new Vector2(m_rb.linearVelocity.x, JumpForce);
 			m_jumpCutArmed = true;
 
 			// Jump puff removed.
@@ -317,9 +319,9 @@ public class PlayerController : MonoBehaviour
 			else
 				m_rb.linearVelocity = new Vector2(-m_onWallSide * wallJumpForce.x, wallJumpForce.y);
 		}
-		else if(jumpPressed && !isGrounded && m_extraJumps > 0)
+		else if(jumpPressed && !isGrounded && m_extraJumps > 0 && SkillTreeManager.IsActive(SkillId.DoubleJump))
 		{
-			m_rb.linearVelocity = new Vector2(m_rb.linearVelocity.x, m_extraJumpForce);
+			m_rb.linearVelocity = new Vector2(m_rb.linearVelocity.x, JumpForce * extraJumpMultiplier);
 			m_extraJumps--;
 			m_jumpCutArmed = true;
 
@@ -327,7 +329,7 @@ public class PlayerController : MonoBehaviour
 		}
 		else if(jumpPressed && m_groundedRemember > 0f)
 		{
-			m_rb.linearVelocity = new Vector2(m_rb.linearVelocity.x, jumpForce);
+			m_rb.linearVelocity = new Vector2(m_rb.linearVelocity.x, JumpForce);
 			m_jumpCutArmed = true;
 
 			// Jump puff removed.
@@ -364,7 +366,8 @@ public class PlayerController : MonoBehaviour
 
 		if (spellCast != null && !isStunned && InputSystem.CastSpell())
 		{
-			spellCast.BeginCast();
+			if (SkillTreeManager.SpellcastingUnlocked) spellCast.BeginCast();
+			else SkillTreeUI.Toast("Spellcasting is locked: find your first spell");
 		}
 	}
 

@@ -66,6 +66,10 @@ public class RangerEnemy : EnemyBase
 
 	private bool IsPerched => preferHighGround && stayOnHighGround && OnGround && FeetPos.y >= PlayerGroundFeet.y + highGroundMinHeight;
 
+	private const float knockbackMultiplier = 1.6f; //Light: flies back far when hit
+
+	protected override Vector2 ModifyKnockback(DamageInfo info) => info.knockback * knockbackMultiplier;
+
 	private void Start()
 	{
 		if (arrowPrefab == null || PoolManager.instance == null) return;

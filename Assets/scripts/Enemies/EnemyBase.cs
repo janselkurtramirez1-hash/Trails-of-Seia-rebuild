@@ -238,6 +238,8 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 		{
 			m_playerCol = player.GetComponent<Collider2D>();
 			if (m_playerCol == null) m_playerCol = player.GetComponentInChildren<Collider2D>();
+IgnorePlayerCollision();
+
 		}
 
 		if (telegraphChild != null)
@@ -916,6 +918,7 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 	private void Die()
 	{
 		IsDead = true;
+		SkillTreeManager.RegisterKill();
 		CancelAttack();
 		OnDeath();
 		Died?.Invoke();
@@ -966,4 +969,20 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
 			Gizmos.DrawWireSphere(b.feet, 0.1f);
 		}
 	}
+
+
+private void IgnorePlayerCollision()
+{
+    var enemyCols = GetComponentsInChildren<Collider2D>(true);
+    var playerCols = player.GetComponentsInChildren<Collider2D>(true);
+    foreach (var e in enemyCols)
+    {
+        if (e == null || e.isTrigger) continue;
+        foreach (var p in playerCols)
+        {
+            if (p == null || p.isTrigger) continue;
+            Physics2D.IgnoreCollision(e, p, true);
+        }
+    }
+}
 }

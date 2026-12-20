@@ -212,24 +212,23 @@ private void EndCast()
 		OnGestureComplete?.Invoke(null, new List<Vector2>());
 	}
 
-	private void CastRecognizedSpell(string name)
+private void CastRecognizedSpell(string name)
 	{
 		switch (name)
 		{
 			case "sword":
-				sword?.Activate(aim.AimAngleDegrees);
+				if (CanUse(SkillId.Sword)) sword?.Activate(aim.AimAngleDegrees);
 				break;
 			case "beam":
-				beam?.Activate(aim.AimDirection);
+				if (CanUse(SkillId.Beam)) beam?.Activate(aim.AimDirection);
 				break;
 			case "shield":
-				shield?.Activate(aim.AimAngleDegrees);
+				if (CanUse(SkillId.Shield)) shield?.Activate(aim.AimAngleDegrees);
 				break;
 			case "heal":
-				heal?.Activate();
+				if (CanUse(SkillId.Heal)) heal?.Activate();
 				break;
 			default:
-
 				break;
 		}
 	}
@@ -251,5 +250,15 @@ private void RecordScreenPoint()
 			max = Vector2.Max(max, p);
 		}
 		return Mathf.Max(max.x - min.x, max.y - min.y);
+	}
+
+
+private static bool CanUse(SkillId id)
+	{
+		if (SkillTreeManager.IsActive(id)) return true;
+
+		string reason = SkillTreeManager.IsAcquired(id) ? " is unlocked but not active" : " is not unlocked yet";
+		SkillTreeUI.Toast(SkillInfo.DisplayName(id) + reason);
+		return false;
 	}
 }

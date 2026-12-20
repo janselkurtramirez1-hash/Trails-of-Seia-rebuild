@@ -53,8 +53,13 @@ public class SeiaRigAim : MonoBehaviour
 	[SerializeField] private float blendOutSpeed = 7f;
 	[Tooltip("How quickly the aim follows the cursor (higher = snappier).")]
 	[SerializeField] private float aimSmoothing = 25f;
+	[Tooltip("The staff/arm pose stops rising at this angle so the right arm never has to stretch past its reach. The aim itself (AimAngle) is not clamped.")]
+	[SerializeField] private float maxUpAngle = 80f;
 
 	public bool IsAiming => m_weight > 0.001f;
+
+	/// <summary>Current aim angle in degrees (0 = level, negative = aiming down), in the rig's facing space.</summary>
+	public float AimAngle => m_angle;
 
 	/// <summary>The top of the wand. Skills read this to know where to spawn from.</summary>
 	public Transform StaffTip
@@ -201,7 +206,7 @@ public class SeiaRigAim : MonoBehaviour
 		if (m_right == null || m_left == null || staff == null || leftGrip == null || spine == null) return;
 
 		float staffLocal = SignedZ(staff);
-		float staffAbs = m_angle - staffRestAngle;            // wanted absolute angle of the staff bone
+		float staffAbs = Mathf.Min(m_angle, maxUpAngle) - staffRestAngle;            // wanted absolute angle of the staff bone
 		float wristAbs = staffAbs - staffLocal;                // so the wrist bone carries it
 
 		// The staff turns about the midpoint between the two hands, which stays with the chest,
@@ -213,7 +218,8 @@ public class SeiaRigAim : MonoBehaviour
 		SolveArm(m_right, rightGripTarget, wristAbs, w);
 
 		// The right wrist now sits where it should; the left grip rides on the staff from there.
-		SolveArm(m_left, RigPoint(leftGrip), staffAbs, w);
+		// Always at full weight and matched to the staff's current angle (not the final one), so the left hand stays on the grip while the pose blends in and out.
+		SolveArm(m_left, RigPoint(leftGrip), AbsZ(staff), 1f);
 	}
 
 	private void SolveArm(Arm arm, Vector2 target, float wristAbs, float w)

@@ -88,6 +88,7 @@ public class LevelEndZone : MonoBehaviour
 	private void FinishRun(PlayerController controller)
 	{
 		tracker.StopTimer();
+		SkillTreeManager.AwardLevelComplete();
 
 		// Lock the player and cancel any cast before time stops.
 		controller.canMove = false;

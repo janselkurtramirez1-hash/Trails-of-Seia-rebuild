@@ -950,6 +950,63 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 167938652}
   m_CullTransparentMesh: 1
+--- !u!1 &170848967
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 170848968}
+  - component: {fileID: 170848969}
+  m_Layer: 0
+  m_Name: SpeedLines
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &170848968
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 170848967}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1266007092}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &170848969
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 170848967}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fe5acf30c243f84fb5e689e1e425793, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpeedLines
+  count: 26
+  speedRange: {x: 1400, y: 3200}
+  lengthRange: {x: 220, y: 700}
+  thicknessRange: {x: 2, y: 6}
+  alphaRange: {x: 0.1, y: 0.35}
+  colors:
+  - {r: 1, g: 0.27, b: 0.85, a: 1}
+  - {r: 0.65, g: 0.35, b: 1, a: 1}
+  - {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &214467152
 GameObject:
   m_ObjectHideFlags: 0
@@ -3032,6 +3089,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 1532817220}
   - {fileID: 1203089574}
   - {fileID: 816065444}
   - {fileID: 167938653}
@@ -3228,6 +3286,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 1445592894}
   - {fileID: 2144078308}
   - {fileID: 1253287946}
   - {fileID: 1474304849}
@@ -5531,6 +5590,7 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 170848968}
   - {fileID: 1720408077}
   - {fileID: 1211286262}
   - {fileID: 1284130809}
@@ -6234,6 +6294,63 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1439232270}
   m_CullTransparentMesh: 1
+--- !u!1 &1445592893
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1445592894}
+  - component: {fileID: 1445592895}
+  m_Layer: 0
+  m_Name: SpeedLines
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1445592894
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1445592893}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 681686994}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1445592895
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1445592893}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fe5acf30c243f84fb5e689e1e425793, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpeedLines
+  count: 26
+  speedRange: {x: 1400, y: 3200}
+  lengthRange: {x: 220, y: 700}
+  thicknessRange: {x: 2, y: 6}
+  alphaRange: {x: 0.1, y: 0.35}
+  colors:
+  - {r: 1, g: 0.27, b: 0.85, a: 1}
+  - {r: 0.65, g: 0.35, b: 1, a: 1}
+  - {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &1474304848
 GameObject:
   m_ObjectHideFlags: 0
@@ -6637,6 +6754,63 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1523068910}
   m_CullTransparentMesh: 1
+--- !u!1 &1532817219
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1532817220}
+  - component: {fileID: 1532817221}
+  m_Layer: 0
+  m_Name: SpeedLines
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1532817220
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1532817219}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 570527941}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1532817221
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1532817219}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fe5acf30c243f84fb5e689e1e425793, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpeedLines
+  count: 26
+  speedRange: {x: 1400, y: 3200}
+  lengthRange: {x: 220, y: 700}
+  thicknessRange: {x: 2, y: 6}
+  alphaRange: {x: 0.1, y: 0.35}
+  colors:
+  - {r: 1, g: 0.27, b: 0.85, a: 1}
+  - {r: 0.65, g: 0.35, b: 1, a: 1}
+  - {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &1562808849
 GameObject:
   m_ObjectHideFlags: 0
@@ -9540,24 +9714,36 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MapCarousel
   maps:
-  - id: TestArena
-    displayName: TEST ARENA
-    description: Prototype level
-    sceneName: EnemyTestArena
+  - id: Stage1
+    displayName: STAGE 1
+    description: Template stage
+    sceneName: Stage_1
     thumbnail: {fileID: 0}
     locked: 0
-  - id: Map02
-    displayName: MAP 02
-    description: Coming soon
-    sceneName: 
+  - id: Stage2
+    displayName: STAGE 2
+    description: Template stage
+    sceneName: Stage_2
     thumbnail: {fileID: 0}
-    locked: 1
-  - id: Map03
-    displayName: MAP 03
-    description: Coming soon
-    sceneName: 
+    locked: 0
+  - id: Stage3
+    displayName: STAGE 3
+    description: Template stage
+    sceneName: Stage_3
     thumbnail: {fileID: 0}
-    locked: 1
+    locked: 0
+  - id: Stage4
+    displayName: STAGE 4
+    description: Template stage
+    sceneName: Stage_4
+    thumbnail: {fileID: 0}
+    locked: 0
+  - id: Stage5
+    displayName: STAGE 5
+    description: Template stage
+    sceneName: Stage_5
+    thumbnail: {fileID: 0}
+    locked: 0
   prevButton: {fileID: 1253287948}
   nextButton: {fileID: 1474304851}
   selectButton: {fileID: 143475335}

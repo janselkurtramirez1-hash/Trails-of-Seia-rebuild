@@ -16,7 +16,11 @@ public class BeamSkill : MonoBehaviour, ISkillCooldown
 	[SerializeField] private CameraFollow cam;
 
 	private const float length = 30f; //Length
-	private const float width = 0.5f; //Width
+	private const float baseWidth = 0.5f; //Width
+	private const float wideBeamScale = 1.8f; //Beam width multiplier from upgrade 2
+	private const float enemyStopOvershoot = 0.3f; //How far the beam reaches into the enemy that stops it
+	private const float enemyProbeLength = 0.05f; //Length of the thin probe box that finds the enemies along the beam
+	private const int maxProbeHits = 16; //Probe buffer size
 	private const float originDistance = 0.6f; //Origin distance
 	[Header("Beam")]
 	[SerializeField] private LayerMask enemyLayer;
@@ -71,6 +75,18 @@ public class BeamSkill : MonoBehaviour, ISkillCooldown
 	private float m_currentLength;
 	private Vector2 m_direction = Vector2.right;
 
+	private ContactFilter2D m_enemyFilter;
+	private readonly RaycastHit2D[] m_probeHits = new RaycastHit2D[maxProbeHits];
+	private readonly float[] m_probeDistances = new float[maxProbeHits];
+	private readonly IDamageable[] m_probeTargets = new IDamageable[maxProbeHits];
+
+	private int BeamLevel => SkillTreeManager.Level(SkillId.Beam);
+	private float WidthScale => BeamLevel >= 2 ? wideBeamScale : 1f;
+	private float Width => baseWidth * WidthScale;
+
+	//Enemies the beam passes through before the next one stops it: none at first, one with upgrade 1, all with upgrade 3.
+	private int PierceCount => BeamLevel >= 3 ? int.MaxValue : (BeamLevel >= 1 ? 1 : 0);
+
 	private LineRenderer[] m_lines;
 	private float[] m_baseWidths;
 	private Material[] m_materials;
@@ -105,6 +121,8 @@ public class BeamSkill : MonoBehaviour, ISkillCooldown
 	{
 		if (pivot != null)
 			pivot.SetParent(null, true);
+
+		m_enemyFilter = new ContactFilter2D { useLayerMask = true, layerMask = enemyLayer, useTriggers = true };
 
 		int count = (coreLine != null ? 1 : 0) + (glowLine != null ? 1 : 0);
 		m_lines = new LineRenderer[count];
@@ -266,6 +284,15 @@ public class BeamSkill : MonoBehaviour, ISkillCooldown
 		bool hitSomething = hit.collider != null;
 
 		m_currentLength = hitSomething ? hit.distance : length;
+
+		Vector2 hitNormal = hitSomething ? hit.normal : -m_direction;
+		float enemyDistance = DistanceToStoppingEnemy(origin, m_currentLength);
+		if (enemyDistance >= 0f && enemyDistance + enemyStopOvershoot < m_currentLength)
+		{
+			m_currentLength = enemyDistance + enemyStopOvershoot;
+			hitSomething = true;
+			hitNormal = -m_direction;
+		}
 		Vector3 start = origin;
 		Vector3 end = origin + m_direction * m_currentLength;
 
@@ -280,7 +307,7 @@ public class BeamSkill : MonoBehaviour, ISkillCooldown
 		{
 			m_lines[i].SetPosition(0, start);
 			m_lines[i].SetPosition(1, end);
-			m_lines[i].widthMultiplier = m_baseWidths[i] * widthFactor;
+			m_lines[i].widthMultiplier = m_baseWidths[i] * widthFactor * WidthScale;
 			m_materials[i].mainTextureOffset = new Vector2(offset * (i == 0 ? 1f : 0.5f), 0f);
 		}
 
@@ -288,7 +315,7 @@ public class BeamSkill : MonoBehaviour, ISkillCooldown
 
 		if (hitSomething)
 		{
-			float normalAngle = Mathf.Atan2(hit.normal.y, hit.normal.x) * Mathf.Rad2Deg;
+			float normalAngle = Mathf.Atan2(hitNormal.y, hitNormal.x) * Mathf.Rad2Deg;
 			hitFx.transform.position = end;
 			hitFx.transform.rotation = Quaternion.Euler(0f, 0f, normalAngle);
 
@@ -301,12 +328,46 @@ public class BeamSkill : MonoBehaviour, ISkillCooldown
 		}
 	}
 
+	//Distance to the enemy that ends the beam, or -1 when nothing stops it before maxLength. The beam passes through PierceCount enemies and stops at the next.
+	private float DistanceToStoppingEnemy(Vector2 origin, float maxLength)
+	{
+		int pierce = PierceCount;
+		if (pierce == int.MaxValue) return -1f;
+
+		float angle = Mathf.Atan2(m_direction.y, m_direction.x) * Mathf.Rad2Deg;
+		int count = Physics2D.BoxCast(origin, new Vector2(enemyProbeLength, Width), angle, m_direction, m_enemyFilter, m_probeHits, maxLength);
+
+		int targets = 0;
+		for (int i = 0; i < count && targets < maxProbeHits; i++)
+		{
+			var damageable = m_probeHits[i].collider.GetComponent<IDamageable>();
+			if (damageable == null) continue;
+
+			float distance = m_probeHits[i].distance;
+			int existing = System.Array.IndexOf(m_probeTargets, damageable, 0, targets);
+			if (existing >= 0)
+			{
+				if (distance < m_probeDistances[existing]) m_probeDistances[existing] = distance;
+				continue;
+			}
+
+			m_probeTargets[targets] = damageable;
+			m_probeDistances[targets] = distance;
+			targets++;
+		}
+
+		if (targets <= pierce) return -1f;
+
+		System.Array.Sort(m_probeDistances, 0, targets);
+		return m_probeDistances[pierce];
+	}
+
 	private void DamageEnemiesInBeam()
 	{
 		float angle = Mathf.Atan2(m_direction.y, m_direction.x) * Mathf.Rad2Deg;
 		Vector2 center = Origin + m_direction * (m_currentLength * 0.5f);
 
-		Collider2D[] hits = Physics2D.OverlapBoxAll(center, new Vector2(m_currentLength, width), angle, enemyLayer);
+		Collider2D[] hits = Physics2D.OverlapBoxAll(center, new Vector2(m_currentLength, Width), angle, enemyLayer);
 		foreach (var hit in hits)
 		{
 			var damageable = hit.GetComponent<IDamageable>();

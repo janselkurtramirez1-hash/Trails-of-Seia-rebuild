@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class HealSkill : MonoBehaviour, ISkillCooldown
@@ -8,12 +9,20 @@ public class HealSkill : MonoBehaviour, ISkillCooldown
 	[Tooltip("Optional — spawned at the player when the spell resolves. Leave empty to skip the visual.")]
 	[SerializeField] private GameObject healEffect;
 
-	private const int healAmount = 35; //Heal amount
-	private const float cooldownDuration = 6f; //Cooldown between casts
+	private const int baseHealAmount = 20; //Heal amount
+	private const int upgradedHealAmount = 30; //Heal amount from upgrade 1
+	private const float baseCooldown = 15f; //Cooldown between casts
+	private const float shortCooldown = 10f; //Cooldown between casts from upgrade 2
+	private const int regenTicks = 5; //Regen ticks after a cast (upgrade 3)
+	private const float regenTickInterval = 1f; //Seconds between regen ticks
+	private const int regenPerTick = 2; //Health restored per regen tick
+
+	private int HealAmount => SkillTreeManager.Level(SkillId.Heal) >= 1 ? upgradedHealAmount : baseHealAmount;
+	private float CooldownLength => SkillTreeManager.Level(SkillId.Heal) >= 2 ? shortCooldown : baseCooldown;
 
 	public bool IsReady => Time.time >= m_readyTime;
 	public float CooldownRemaining => Mathf.Max(0f, m_readyTime - Time.time);
-	public float CooldownDuration => cooldownDuration;
+	public float CooldownDuration => CooldownLength;
 
 	private float m_readyTime;
 
@@ -39,11 +48,33 @@ public class HealSkill : MonoBehaviour, ISkillCooldown
 		if (health == null) return false;
 		if (health.IsDead || health.CurrentHealth >= health.MaxHealth) return false;
 
-		health.Heal(healAmount);
-		m_readyTime = Time.time + cooldownDuration;
+		health.Heal(HealAmount);
+		m_readyTime = Time.time + CooldownLength;
 
 		SpawnEffect();
+		if (SkillTreeManager.Level(SkillId.Heal) >= 3) StartRegen();
 		return true;
+	}
+
+	private Coroutine m_regenRoutine;
+
+	//Upgrade 3: a few more points of health trickle in after the cast. A new cast restarts it.
+	private void StartRegen()
+	{
+		if (m_regenRoutine != null) StopCoroutine(m_regenRoutine);
+		m_regenRoutine = StartCoroutine(RegenRoutine());
+	}
+
+	private IEnumerator RegenRoutine()
+	{
+		var wait = new WaitForSeconds(regenTickInterval);
+		for (int i = 0; i < regenTicks; i++)
+		{
+			yield return wait;
+			if (health == null || health.IsDead) break;
+			health.Heal(regenPerTick);
+		}
+		m_regenRoutine = null;
 	}
 
 	private void SpawnEffect()

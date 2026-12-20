@@ -14,7 +14,9 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 	private const int maxHealth = 100; //Max health
 
 	private const float invincibilityDuration = 0.67f; //Invincibility duration
-	private const float knockbackLockDuration = 0.15f; //Knockback lock duration
+	private const float knockbackLockDuration = 0.2f; //Knockback lock duration
+	private const float minKnockbackSpeed = 7f; //Min knockback speed
+	private const float minKnockbackLift = 4f; //Min knockback lift
 	private const float invincibilityFlickerInterval = 0.08f; //Invincibility flicker interval
 	[Header("Hit response")]
 	[Tooltip("Sprite alpha while the dash I-frames are active (1 = no visual change).")]
@@ -36,10 +38,11 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 	private Coroutine m_knockbackLockRoutine;
 	private float m_lockDuration = knockbackLockDuration;
 
-	private void Awake()
+private void Awake()
 	{
 		m_rb = GetComponent<Rigidbody2D>();
 		CurrentHealth = maxHealth;
+		if (GetComponent<HurtEffect>() == null) gameObject.AddComponent<HurtEffect>();
 	}
 
 	private void Update()
@@ -74,11 +77,21 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 				return;
 		}
 
-		CurrentHealth = Mathf.Max(0, CurrentHealth - info.amount);
+		int amount = info.amount;
+		if (shield != null) amount = shield.AbsorbDamage(amount);
+		if (amount <= 0 && info.amount > 0)
+		{
+			//The barrier took the whole hit: no damage or knockback, only the brief invincibility so one swing cannot drain it twice.
+			if (m_invincibilityRoutine != null) StopCoroutine(m_invincibilityRoutine);
+			m_invincibilityRoutine = StartCoroutine(InvincibilityRoutine());
+			return;
+		}
+
+		CurrentHealth = Mathf.Max(0, CurrentHealth - amount);
 		OnHealthChanged?.Invoke(CurrentHealth, maxHealth);
 
-		m_rb.linearVelocity = info.knockback;
-		OnHit?.Invoke(info.amount);
+		m_rb.linearVelocity = ResolveKnockback(info.knockback);
+		OnHit?.Invoke(amount);
 
 		if (controller != null)
 		{
@@ -147,5 +160,14 @@ public class PlayerHealth : MonoBehaviour, IDamageable
 		if (sprite != null) sprite.enabled = true;
 		IsInvincible = false;
 		m_invincibilityRoutine = null;
+	}
+
+
+private Vector2 ResolveKnockback(Vector2 requested)
+	{
+		if (requested.magnitude >= minKnockbackSpeed) return requested;
+
+		float direction = Mathf.Abs(requested.x) > 0.01f ? Mathf.Sign(requested.x) : -Mathf.Sign(transform.lossyScale.x);
+		return new Vector2(direction * minKnockbackSpeed, Mathf.Max(requested.y, minKnockbackLift));
 	}
 }

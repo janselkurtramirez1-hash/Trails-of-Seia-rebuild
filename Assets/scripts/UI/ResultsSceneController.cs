@@ -313,7 +313,7 @@ public class ResultsSceneController : MonoBehaviour
 		}
 	}
 
-	private void BuildButtons(float edge, float safe)
+private void BuildButtons(float edge, float safe)
 	{
 		var groupGo = NewGroup("Buttons", out m_buttonsGroup);
 
@@ -323,17 +323,22 @@ public class ResultsSceneController : MonoBehaviour
 		var actions = new List<KeyValuePair<string, Action>>();
 		if (hasRetry) actions.Add(new KeyValuePair<string, Action>("RETRY", OnRetry));
 		actions.Add(new KeyValuePair<string, Action>("MAIN MENU", OnMainMenu));
-		if (hasNext) actions.Add(new KeyValuePair<string, Action>("NEXT MAP", OnNextMap));
+		if (hasNext) actions.Add(new KeyValuePair<string, Action>("NEXT STAGE", OnNextMap));
 
-		for (int i = 0; i < actions.Count; i++)
+		// The last action is the forward one (NEXT STAGE, or MAIN MENU on the final stage). It is drawn big and
+		// pulsing on the far right so nobody hits MAIN MENU by accident.
+		float x = -edge;
+		for (int i = actions.Count - 1; i >= 0; i--)
 		{
-			int fromRight = actions.Count - 1 - i;
-			Button button = MakeButton(groupGo, actions[i].Key, actions[i].Value, new Vector2(-edge - fromRight * (buttonWidth + buttonGap), safe));
-			if (i == actions.Count - 1) m_firstButton = button; // The last one is the forward action.
+			bool highlight = i == actions.Count - 1;
+			float width = highlight ? buttonWidth * 1.45f : buttonWidth;
+			Button button = MakeButton(groupGo, actions[i].Key, actions[i].Value, new Vector2(x, safe), highlight);
+			if (highlight) m_firstButton = button;
+			x -= width + buttonGap;
 		}
 	}
 
-	private Button MakeButton(Transform parent, string label, Action onClick, Vector2 pos)
+private Button MakeButton(Transform parent, string label, Action onClick, Vector2 pos, bool highlight)
 	{
 		var go = new GameObject(label + "Button", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(Button));
 		go.transform.SetParent(parent, false);
@@ -341,10 +346,18 @@ public class ResultsSceneController : MonoBehaviour
 		rect.anchorMin = rect.anchorMax = new Vector2(1f, 0f);
 		rect.pivot = new Vector2(1f, 0f);
 		rect.anchoredPosition = pos;
-		rect.sizeDelta = new Vector2(buttonWidth, buttonHeight);
+		rect.sizeDelta = highlight ? new Vector2(buttonWidth * 1.45f, buttonHeight * 1.35f) : new Vector2(buttonWidth, buttonHeight);
 
 		var image = go.GetComponent<Image>();
-		image.color = buttonFill;
+		image.color = highlight ? accent : new Color(buttonFill.r, buttonFill.g, buttonFill.b, 0.6f);
+
+		if (highlight)
+		{
+			var glow = go.AddComponent<Outline>();
+			glow.effectColor = new Color(1f, 0.89f, 1f, 0.9f);
+			glow.effectDistance = new Vector2(4f, -4f);
+			go.AddComponent<ButtonPulse>();
+		}
 
 		var button = go.GetComponent<Button>();
 		button.targetGraphic = image;
@@ -356,7 +369,7 @@ public class ResultsSceneController : MonoBehaviour
 		button.colors = colors;
 		button.onClick.AddListener(() => onClick());
 
-		var text = Label(go.transform, "Label", label, 28, soft, TextAnchor.MiddleCenter, FontStyle.BoldAndItalic, Vector2.zero, Vector2.zero);
+		var text = Label(go.transform, "Label", label, highlight ? 36 : 28, highlight ? Color.white : soft, TextAnchor.MiddleCenter, FontStyle.BoldAndItalic, Vector2.zero, Vector2.zero);
 		var tr = text.rectTransform;
 		tr.anchorMin = Vector2.zero;
 		tr.anchorMax = Vector2.one;

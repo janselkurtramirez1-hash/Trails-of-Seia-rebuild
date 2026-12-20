@@ -29,7 +29,6 @@ public class MapCarousel : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
 {
 	public List<MapEntry> maps = new List<MapEntry>
 	{
-		new MapEntry { id = "TestArena", displayName = "TEST ARENA", description = "Prototype level", sceneName = "Enemy test" },
 		new MapEntry { id = "Map02", displayName = "MAP 02", description = "Coming soon", locked = true },
 		new MapEntry { id = "Map03", displayName = "MAP 03", description = "Coming soon", locked = true },
 	};

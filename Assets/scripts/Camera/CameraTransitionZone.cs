@@ -43,11 +43,36 @@ public class CameraTransitionZone : MonoBehaviour
 		col.isTrigger = true;
 	}
 
+	private bool m_entered;
+
 	private void OnTriggerEnter2D(Collider2D other)
 	{
+		TryEnter(other);
+	}
+
+	// Retry while overlapping: if a division fight was still going when the player first touched this zone's edge,
+	// the camera takes over here as soon as the fight is over.
+	private void OnTriggerStay2D(Collider2D other)
+	{
+		if (!m_entered) TryEnter(other);
+	}
+
+	private void OnTriggerExit2D(Collider2D other)
+	{
+		if (other.CompareTag(playerTag)) m_entered = false;
+	}
+
+	private void TryEnter(Collider2D other)
+	{
 		if (!other.CompareTag(playerTag)) return;
+		// A wave division is still being fought: keep the camera on it (touching this zone's edge must not release it).
+		if (CameraDivisionZone.FightInProgress) return;
+
 		if (cam == null) cam = Camera.main != null ? Camera.main.GetComponent<CameraFollow>() : null;
-		cam?.EnterTransition(this);
+		if (cam == null) return;
+
+		m_entered = true;
+		cam.EnterTransition(this);
 	}
 
 	private void OnDrawGizmos()

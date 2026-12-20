@@ -8,7 +8,7 @@ public class BasicAttackSkill : MonoBehaviour
 	[SerializeField] private GameObject energyBallPrefab;
 	[Tooltip("Scene VFX parented to the wand tip. Played once per shot.")]
 	[SerializeField] private SpellVfxGroup muzzleVfx;
-	private const float fireRate = 6f; //Fire rate
+	private static readonly float[] fireRates = { 6f, 7f, 8f, 9f }; //Shots per second at fire rate upgrade 0 to 3
 	private const float spawnDistance = 0.5f; //Spawn distance
 	private const int poolSize = 20; //Pool size
 
@@ -30,6 +30,7 @@ public class BasicAttackSkill : MonoBehaviour
 		if (m_cooldown > 0f) return;
 		if (energyBallPrefab == null || PoolManager.instance == null) return;
 
+		float fireRate = fireRates[Mathf.Clamp(SkillTreeManager.Level(SkillId.BasicAttack), 0, fireRates.Length - 1)];
 		m_cooldown = 1f / Mathf.Max(fireRate, 0.01f);
 
 		if (muzzleVfx != null)

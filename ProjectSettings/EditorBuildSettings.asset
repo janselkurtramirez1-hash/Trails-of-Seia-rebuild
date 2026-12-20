@@ -9,10 +9,25 @@ EditorBuildSettings:
     path: Assets/Scenes/MainMenu.unity
     guid: 2057c2655287fff48ac70d00e8aeea90
   - enabled: 1
-    path: Assets/Scenes/EnemyTestArena.unity
-    guid: 07aa32d1d1bd9b94e986cb6ebcb31f9e
-  - enabled: 1
     path: Assets/Scenes/Enemy test.unity
     guid: 3d87f4d24052d8d48af1553cc0b92a35
+  - enabled: 1
+    path: Assets/Scenes/Results.unity
+    guid: baa2eff1edbd5d34ca2de73df5cc91e0
+  - enabled: 1
+    path: Assets/Scenes/Stages/Stage_1.unity
+    guid: 422df3c1482791d43be4b2fef464f7cd
+  - enabled: 1
+    path: Assets/Scenes/Stages/Stage_2.unity
+    guid: 501106984bd11b74080dd49d5661d7fa
+  - enabled: 1
+    path: Assets/Scenes/Stages/Stage_3.unity
+    guid: 0ad187ae82bff204b8cfdcbdc17ad8da
+  - enabled: 1
+    path: Assets/Scenes/Stages/Stage_4.unity
+    guid: 73c66547eb869444f9f3908645e9f2ed
+  - enabled: 1
+    path: Assets/Scenes/Stages/Stage_5.unity
+    guid: 611785c13dc49ce40b3edaef7a0bbbcb
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}

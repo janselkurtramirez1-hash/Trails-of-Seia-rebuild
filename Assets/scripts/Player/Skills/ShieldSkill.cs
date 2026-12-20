@@ -5,15 +5,25 @@ public class ShieldSkill : MonoBehaviour, ISkillCooldown
 {
 	[SerializeField] private Transform player;
 	[SerializeField] private Transform shieldVisual;
-	private const float blockArcDegrees = 90f; //Block arc degrees
+	private const float baseBlockArcDegrees = 90f; //Block arc degrees
+	private const float wideBlockArcDegrees = 160f; //Block arc degrees from upgrade 3
 	private const float shieldDistance = 0.8f; //Shield distance
-	private const float activeDuration = 3f; //Active duration
+	private const float baseActiveDuration = 3f; //Active duration
+	private const float longActiveDuration = 5f; //Active duration from upgrade 2
+	private const int barrierHealth = 20; //Damage the barrier absorbs per cast (upgrade 1)
 
 	public bool IsActive { get; private set; }
 	public float FacingAngleDegrees { get; private set; }
 
+	private float ActiveDuration => SkillTreeManager.Level(SkillId.Shield) >= 2 ? longActiveDuration : baseActiveDuration;
+	private float BlockArcDegrees => SkillTreeManager.Level(SkillId.Shield) >= 3 ? wideBlockArcDegrees : baseBlockArcDegrees;
+	private int m_barrier;
+
+	/// <summary>Health left on the barrier of the current cast (upgrade 1). 0 without the upgrade.</summary>
+	public int BarrierHealth => m_barrier;
+
 	public float CooldownRemaining => IsActive ? Mathf.Max(0f, m_activeTimer) : 0f;
-	public float CooldownDuration => activeDuration;
+	public float CooldownDuration => ActiveDuration;
 
 	private float m_activeTimer;
 
@@ -27,7 +37,8 @@ public class ShieldSkill : MonoBehaviour, ISkillCooldown
 	public void Activate(float startAngleDegrees)
 	{
 		IsActive = true;
-		m_activeTimer = activeDuration;
+		m_activeTimer = ActiveDuration;
+		m_barrier = SkillTreeManager.Level(SkillId.Shield) >= 1 ? barrierHealth : 0;
 		FacingAngleDegrees = startAngleDegrees;
 
 		if (shieldVisual != null) shieldVisual.gameObject.SetActive(true);
@@ -37,6 +48,7 @@ public class ShieldSkill : MonoBehaviour, ISkillCooldown
 	public void Deactivate()
 	{
 		IsActive = false;
+		m_barrier = 0;
 		if (shieldVisual != null) shieldVisual.gameObject.SetActive(false);
 	}
 
@@ -93,6 +105,16 @@ public class ShieldSkill : MonoBehaviour, ISkillCooldown
 		shieldVisual.rotation = Quaternion.Euler(0f, 0f, FacingAngleDegrees);
 	}
 
+	/// <summary>Soaks up damage with the barrier (upgrade 1) while the shield is up. Returns the damage that gets through.</summary>
+	public int AbsorbDamage(int amount)
+	{
+		if (!IsActive || m_barrier <= 0) return amount;
+
+		int absorbed = Mathf.Min(amount, m_barrier);
+		m_barrier -= absorbed;
+		return amount - absorbed;
+	}
+
 	public bool TryBlock(Vector2 incomingDirectionFromAttacker)
 	{
 		if (!IsActive) return false;
@@ -101,6 +123,6 @@ public class ShieldSkill : MonoBehaviour, ISkillCooldown
 		float incomingAngle = Mathf.Atan2(towardAttacker.y, towardAttacker.x) * Mathf.Rad2Deg;
 		float diff = Mathf.Abs(Mathf.DeltaAngle(FacingAngleDegrees, incomingAngle));
 
-		return diff <= blockArcDegrees / 2f;
+		return diff <= BlockArcDegrees / 2f;
 	}
 }

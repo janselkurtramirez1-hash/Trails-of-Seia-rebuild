@@ -9,6 +9,10 @@ using UnityEngine;
 public class ZombieEnemy : EnemyBase
 {
 	private const float moveSpeed = 2.6f; //Move speed
+	private const float knockbackMultiplier = 0.7f; //Medium weight: knocked back, but less than the Ranger
+
+	protected override Vector2 ModifyKnockback(DamageInfo info) => info.knockback * knockbackMultiplier;
+
 
 	private const int attackDamage = 10; //Attack damage
 	private const float attackKnockbackForce = 8f; //Attack knockback force

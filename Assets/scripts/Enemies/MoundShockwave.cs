@@ -37,6 +37,10 @@ public class MoundShockwave : PoolObject
 	private float m_remainingRange;
 	private int m_damage;
 	private bool m_active;
+	private float m_speed = waveSpeed;
+	private Vector2 m_baseSize;
+	private Vector2 m_baseOffset;
+	private Vector3 m_baseVisualScale = Vector3.one;
 	private bool m_hasHitPlayer;
 	private int m_lastColumn;
 
@@ -44,6 +48,9 @@ public class MoundShockwave : PoolObject
 	{
 		m_box = GetComponent<BoxCollider2D>();
 		m_box.isTrigger = true;
+		m_baseSize = m_box.size;
+		m_baseOffset = m_box.offset;
+		if (visual != null) m_baseVisualScale = visual.transform.localScale;
 	}
 
 	public override void OnObjectReuse()
@@ -56,9 +63,17 @@ public class MoundShockwave : PoolObject
 	/// <summary>Starts the wave. direction is -1 (left) or +1 (right); fallHeight scales range and damage.</summary>
 	public void Launch(float direction, float fallHeight)
 	{
+		Launch(direction, fallHeight, 1f, 1f, 1f);
+	}
+
+	public void Launch(float direction, float fallHeight, float rangeScale, float heightScale, float speedScale)
+	{
 		m_direction = direction >= 0f ? 1f : -1f;
 		m_remainingRange = Mathf.Lerp(minRange, maxRange, Mathf.InverseLerp(minFallForRange, maxFallForRange, fallHeight));
 		m_damage = Mathf.Min(maxDamage, baseDamage + Mathf.RoundToInt(damagePerFallUnit * fallHeight));
+		m_remainingRange *= rangeScale;
+		m_speed = waveSpeed * speedScale;
+		ApplyHeight(heightScale);
 		m_hasHitPlayer = false;
 		m_active = true;
 
@@ -71,7 +86,7 @@ public class MoundShockwave : PoolObject
 	{
 		if (!m_active) return;
 
-		float step = waveSpeed * Time.fixedDeltaTime;
+		float step = m_speed * Time.fixedDeltaTime;
 		Vector2 position = transform.position;
 
 		// Wall in front: the wave ends.
@@ -104,6 +119,21 @@ public class MoundShockwave : PoolObject
 		}
 
 		if (m_remainingRange <= 0f) End();
+	}
+
+	private void ApplyHeight(float scale)
+	{
+		Vector2 size = m_baseSize;
+		size.y = m_baseSize.y * scale;
+		m_box.size = size;
+		m_box.offset = m_baseOffset + Vector2.up * ((size.y - m_baseSize.y) * 0.5f);
+
+		if (visual != null)
+		{
+			Vector3 s = m_baseVisualScale;
+			s.y *= scale;
+			visual.transform.localScale = s;
+		}
 	}
 
 	private void SnapToFloor()

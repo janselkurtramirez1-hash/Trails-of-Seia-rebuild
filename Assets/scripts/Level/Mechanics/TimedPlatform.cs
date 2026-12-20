@@ -1,0 +1,66 @@
+using UnityEngine;
+
+/// <summary>
+/// Appears and disappears on a fixed rhythm. It blinks for a moment before it vanishes, so the player can read it.
+/// Use "phaseSeconds" to shift neighbouring platforms against each other.
+/// </summary>
+public class TimedPlatform : MonoBehaviour
+{
+	[SerializeField] private float solidTime = 1.5f;
+	[SerializeField] private float goneTime = 1.5f;
+	[SerializeField] private float warnTime = 0.5f;
+	[SerializeField] private float phaseSeconds;
+
+	private const float blinkRate = 40f; //Blink speed while the warning is showing
+	private const float blinkDimAlpha = 0.35f;
+
+	private Collider2D[] m_colliders;
+	private SpriteRenderer[] m_sprites;
+	private Color[] m_baseColors;
+	private bool m_solid = true;
+
+	private void Awake()
+	{
+		m_colliders = GetComponentsInChildren<Collider2D>();
+		m_sprites = GetComponentsInChildren<SpriteRenderer>();
+		m_baseColors = new Color[m_sprites.Length];
+		for (int i = 0; i < m_sprites.Length; i++) m_baseColors[i] = m_sprites[i].color;
+	}
+
+	private void OnDisable()
+	{
+		if (m_colliders == null) return;
+
+		Apply(true, false);
+	}
+
+	private void Update()
+	{
+		float cycle = Mathf.Max(0.01f, solidTime + goneTime);
+		float t = Mathf.Repeat(Time.time + phaseSeconds, cycle);
+
+		bool solid = t < solidTime;
+		bool warning = solid && t > solidTime - warnTime;
+		Apply(solid, warning);
+	}
+
+	private void Apply(bool solid, bool warning)
+	{
+		if (solid != m_solid)
+		{
+			m_solid = solid;
+			foreach (Collider2D col in m_colliders) col.enabled = solid;
+			foreach (SpriteRenderer sprite in m_sprites) sprite.enabled = solid;
+		}
+
+		if (!solid) return;
+
+		bool dim = warning && Mathf.Sin(Time.time * blinkRate) > 0f;
+		for (int i = 0; i < m_sprites.Length; i++)
+		{
+			Color c = m_baseColors[i];
+			if (dim) c.a *= blinkDimAlpha;
+			m_sprites[i].color = c;
+		}
+	}
+}

@@ -84,7 +84,7 @@ public abstract class FlyingEnemyBase : EnemyBase
 			center.y + Mathf.Sin(m_bobTimer) * bobAmplitude);
 
 		// Stay under ceilings: never aim above the first solid tile over the orbit point.
-		if (GroundMask.value != 0)
+		if (!IgnoresTerrain && GroundMask.value != 0)
 		{
 			RaycastHit2D ceiling = Physics2D.Raycast(new Vector2(point.x, center.y), Vector2.up, Mathf.Max(0f, point.y - center.y) + orbitCeilingMargin, GroundMask);
 			if (ceiling.collider != null)
@@ -95,11 +95,14 @@ public abstract class FlyingEnemyBase : EnemyBase
 		return point;
 	}
 
+	/// <summary>True for flyers that pass through walls, so they skip all wall and ceiling avoidance.</summary>
+	protected virtual bool IgnoresTerrain => false;
+
 	/// <summary>Casts a short ray along the wanted heading and bends it away from walls and ceilings.</summary>
 	protected Vector2 ObstacleAvoid(Vector2 desiredDirection)
 	{
 		m_lastAvoidDirection = desiredDirection;
-		if (GroundMask.value == 0 || desiredDirection.sqrMagnitude < 0.0001f) return desiredDirection;
+		if (IgnoresTerrain || GroundMask.value == 0 || desiredDirection.sqrMagnitude < 0.0001f) return desiredDirection;
 
 		RaycastHit2D hit = Physics2D.CircleCast(transform.position, avoidRayRadius, desiredDirection, avoidRayLength, GroundMask);
 		if (hit.collider == null) return desiredDirection;

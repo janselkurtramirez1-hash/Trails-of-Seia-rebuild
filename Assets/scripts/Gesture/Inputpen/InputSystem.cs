@@ -1,7 +1,14 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public class InputSystem : MonoBehaviour
 {
+
+	/// <summary>True while a window (skill popup) is open: every gameplay input reads as not pressed.</summary>
+	public static bool Blocked;
+
+	/// <summary>When true, HorizontalRaw() returns ScriptedHorizontal even while Blocked. Used by cutscenes to walk the player.</summary>
+	public static bool ScriptedMove;
+	public static float ScriptedHorizontal;
 
 	static readonly string HorizontalInput = "Horizontal";
 	static readonly string JumpInput = "Jump";
@@ -14,52 +21,53 @@ public class InputSystem : MonoBehaviour
 
 	public static float HorizontalRaw()
 	{
-		return Input.GetAxisRaw(HorizontalInput);
+		if (ScriptedMove) return ScriptedHorizontal;
+		return Blocked ? 0f : Input.GetAxisRaw(HorizontalInput);
 	}
 
 	public static bool Jump()
 	{
-		return Input.GetButtonDown(JumpInput);
+		return !Blocked && Input.GetButtonDown(JumpInput);
 	}
 
 	public static bool JumpHeld()
 	{
-		return Input.GetButton(JumpInput);
+		return !Blocked && Input.GetButton(JumpInput);
 	}
 
 	public static bool Dash()
 	{
-		return Input.GetButtonDown(DashInput);
+		return !Blocked && Input.GetButtonDown(DashInput);
 	}
 
 	public static bool SwordDown()
 	{
-		return Input.GetButtonDown(SwordInput);
+		return !Blocked && Input.GetButtonDown(SwordInput);
 	}
 
 	public static bool BeamHeld()
 	{
-		return Input.GetButton(BeamInput);
+		return !Blocked && Input.GetButton(BeamInput);
 	}
 
 	public static bool ShieldHeld()
 	{
-		return Input.GetButton(ShieldInput);
+		return !Blocked && Input.GetButton(ShieldInput);
 	}
 
 	public static bool BasicAttackHeld()
 	{
-		return Input.GetButton(SwordInput);
+		return !Blocked && Input.GetButton(SwordInput);
 	}
 
 	public static bool CastSpell()
 	{
-		return Input.GetKeyDown(CastKey);
+		return !Blocked && Input.GetKeyDown(CastKey);
 	}
 
 	public static bool DrawHeld()
 	{
-		return Input.GetButton(SwordInput);
+		return !Blocked && Input.GetButton(SwordInput);
 	}
 
 	public static bool DrawReleased()
@@ -74,7 +82,7 @@ public class InputSystem : MonoBehaviour
 	
 	public static bool SwordHeld()
 	{
-		return Input.GetButton(SwordInput);
+		return !Blocked && Input.GetButton(SwordInput);
 	}
 
 }
