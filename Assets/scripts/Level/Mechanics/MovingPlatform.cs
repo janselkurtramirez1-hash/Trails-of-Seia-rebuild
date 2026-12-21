@@ -15,8 +15,13 @@ public class MovingPlatform : MonoBehaviour
 	[Tooltip("Start this far along the path (0 to 1) so neighbouring platforms don't move in step.")]
 	[SerializeField, Range(0f, 1f)] private float startProgress;
 	[SerializeField] private string playerTag = "Player";
+	[Tooltip("When true, this platform waits until ActivateMovement() is called (e.g. after the player summons it with a drawing altar).")]
+	[SerializeField] private bool startsDormant;
 
 	private const float standingTolerance = 0.35f; //How far below the top edge a rider's feet may be and still count as standing on it
+
+	public bool IsActive => m_active;
+	public Vector2 Travel => travel;
 
 	private Rigidbody2D m_rb;
 	private Collider2D m_col;
@@ -24,6 +29,7 @@ public class MovingPlatform : MonoBehaviour
 	private float m_progress;
 	private int m_direction = 1;
 	private float m_pauseUntil;
+	private bool m_active = true;
 	private readonly HashSet<Rigidbody2D> m_riders = new HashSet<Rigidbody2D>();
 
 	private void Awake()
@@ -35,7 +41,31 @@ public class MovingPlatform : MonoBehaviour
 
 		m_origin = transform.position;
 		m_progress = startProgress;
-		transform.position = m_origin + travel * Mathf.SmoothStep(0f, 1f, m_progress);
+		m_active = !startsDormant;
+		if (m_active)
+			transform.position = m_origin + travel * Mathf.SmoothStep(0f, 1f, m_progress);
+	}
+
+	/// <summary>Puts the platform in dormant mode (stays still) or resumes movement.</summary>
+	public void SetDormant(bool dormant)
+	{
+		m_active = !dormant;
+		if (dormant) m_riders.Clear();
+	}
+
+	/// <summary>Sets the anchor position the platform moves back and forth from.</summary>
+	public void SetOriginPosition(Vector2 origin)
+	{
+		m_origin = origin;
+	}
+
+	/// <summary>Starts moving from the current origin with a brief initial pause so the player can read the arrival.</summary>
+	public void ActivateMovement(float initialPause = 0.45f)
+	{
+		m_progress = 0f;
+		m_direction = 1;
+		m_pauseUntil = Time.time + Mathf.Max(0f, initialPause);
+		m_active = true;
 	}
 
 	private void OnDisable()
@@ -45,6 +75,8 @@ public class MovingPlatform : MonoBehaviour
 
 	private void FixedUpdate()
 	{
+		if (!m_active) return;
+
 		float length = travel.magnitude;
 		if (length < 0.001f || Time.time < m_pauseUntil) return;
 

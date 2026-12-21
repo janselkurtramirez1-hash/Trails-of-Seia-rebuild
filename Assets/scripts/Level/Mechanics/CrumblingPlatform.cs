@@ -26,6 +26,12 @@ public class CrumblingPlatform : MonoBehaviour
 		m_home = transform.position;
 	}
 
+	/// <summary>Updates the respawn/shake anchor position (used by PlatformSummonPlatform so it never anchors at the sunk pit position).</summary>
+	public void SetHomePosition(Vector3 home)
+	{
+		m_home = home;
+	}
+
 	private void OnDisable()
 	{
 		if (m_colliders == null) return;

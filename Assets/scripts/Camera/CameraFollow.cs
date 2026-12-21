@@ -118,6 +118,26 @@ public class CameraFollow : MonoBehaviour
 		m_shakeTimer = duration;
 	}
 
+	/// <summary>
+	/// Keeps a continuous rumble alive without overwriting a stronger active impact shake
+	/// (used while firing the beam so the initial blast punch decays smoothly into sustained tremor).
+	/// </summary>
+	public void MaintainShake(float magnitude, float duration = 0.14f)
+	{
+		if (duration <= 0f || magnitude <= 0f) return;
+
+		float currentActive = m_shakeTimer > 0f && m_shakeDuration > 0f
+			? m_shakeMagnitude * (m_shakeTimer / m_shakeDuration) * (m_shakeTimer / m_shakeDuration)
+			: 0f;
+
+		if (magnitude >= currentActive)
+		{
+			m_shakeMagnitude = magnitude;
+			m_shakeDuration = duration;
+			m_shakeTimer = duration;
+		}
+	}
+
 	public void ZoomPulse(float factor, float inTime, float outTime)
 	{
 		if (m_camera == null) return;

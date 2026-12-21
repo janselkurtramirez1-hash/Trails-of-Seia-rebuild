@@ -449,6 +449,63 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &8410748
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8410749}
+  - component: {fileID: 8410750}
+  m_Layer: 0
+  m_Name: SummonAltar_MP_214
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8410749
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8410748}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 208.2, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1955071142}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8410750
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8410748}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86b6af901b8b9a14182e9dbba264823b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonAltar
+  targets:
+  - {fileID: 1014216361}
+  staggerDelay: 0
+  guideShape: 1
+  overlayTitle: DRAW TO SUMMON PLATFORM
+  interactRadius: 2.8
+  interactKey: 101
+  playerTag: Player
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  idleRuneColor: {r: 0.95, g: 0.72, b: 1, a: 1}
+  activatedRuneColor: {r: 1, g: 0.9, b: 0.52, a: 1}
+  showGhostAnchors: 1
 --- !u!1 &26805716
 GameObject:
   m_ObjectHideFlags: 0
@@ -1833,6 +1890,7 @@ GameObject:
   - component: {fileID: 65980606}
   - component: {fileID: 65980608}
   - component: {fileID: 65980607}
+  - component: {fileID: 65980609}
   m_Layer: 8
   m_Name: Crumbling platform
   m_TagString: Untagged
@@ -1918,6 +1976,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 5.5799994, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &65980609
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 65980605}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.6
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.13
+  shakeDuration: 0.11
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.75, b: 0.44, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &67368887
 GameObject:
   m_ObjectHideFlags: 0
@@ -2187,6 +2277,7 @@ GameObject:
   - component: {fileID: 71529113}
   - component: {fileID: 71529115}
   - component: {fileID: 71529114}
+  - component: {fileID: 71529116}
   m_Layer: 8
   m_Name: Crumbling platform
   m_TagString: Untagged
@@ -2272,6 +2363,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.1247997, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &71529116
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 71529112}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.6
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.13
+  shakeDuration: 0.11
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.75, b: 0.44, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &71992071
 GameObject:
   m_ObjectHideFlags: 0
@@ -5128,6 +5251,7 @@ GameObject:
   - component: {fileID: 146313510}
   - component: {fileID: 146313512}
   - component: {fileID: 146313511}
+  - component: {fileID: 146313513}
   m_Layer: 8
   m_Name: Crumbling platform
   m_TagString: Untagged
@@ -5213,6 +5337,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 5.5799994, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &146313513
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 146313509}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.6
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.13
+  shakeDuration: 0.11
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.75, b: 0.44, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &148218340
 GameObject:
   m_ObjectHideFlags: 0
@@ -6143,6 +6299,7 @@ GameObject:
   - component: {fileID: 174744599}
   - component: {fileID: 174744601}
   - component: {fileID: 174744600}
+  - component: {fileID: 174744602}
   m_Layer: 8
   m_Name: Crumbling platform
   m_TagString: Untagged
@@ -6228,6 +6385,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.1247997, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &174744602
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 174744598}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.6
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.13
+  shakeDuration: 0.11
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.75, b: 0.44, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &175385096
 GameObject:
   m_ObjectHideFlags: 0
@@ -6330,6 +6519,7 @@ GameObject:
   m_Component:
   - component: {fileID: 176536324}
   - component: {fileID: 176536325}
+  - component: {fileID: 176536326}
   m_Layer: 8
   m_Name: Step
   m_TagString: Untagged
@@ -6399,6 +6589,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.1247997, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &176536326
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 176536323}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.6
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.13
+  shakeDuration: 0.11
+  hoverAfterArrival: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.84, b: 0.56, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &179274703
 GameObject:
   m_ObjectHideFlags: 0
@@ -8649,6 +8871,7 @@ GameObject:
   - component: {fileID: 258658949}
   - component: {fileID: 258658951}
   - component: {fileID: 258658950}
+  - component: {fileID: 258658952}
   m_Layer: 8
   m_Name: Timed platform
   m_TagString: Untagged
@@ -8734,6 +8957,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.1247997, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &258658952
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 258658948}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.6
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.13
+  shakeDuration: 0.11
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 0.55, g: 0.92, b: 1, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &260167206
 GameObject:
   m_ObjectHideFlags: 0
@@ -10419,6 +10674,63 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!1 &293889005
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 293889006}
+  - component: {fileID: 293889007}
+  m_Layer: 0
+  m_Name: SummonAltar_MP_830
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &293889006
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 293889005}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 824.2, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1955071142}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &293889007
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 293889005}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86b6af901b8b9a14182e9dbba264823b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonAltar
+  targets:
+  - {fileID: 746613476}
+  staggerDelay: 0
+  guideShape: 1
+  overlayTitle: DRAW TO SUMMON PLATFORM
+  interactRadius: 2.8
+  interactKey: 101
+  playerTag: Player
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  idleRuneColor: {r: 0.95, g: 0.72, b: 1, a: 1}
+  activatedRuneColor: {r: 1, g: 0.9, b: 0.52, a: 1}
+  showGhostAnchors: 1
 --- !u!1 &299527176
 GameObject:
   m_ObjectHideFlags: 0
@@ -10613,6 +10925,7 @@ GameObject:
   m_Component:
   - component: {fileID: 312866520}
   - component: {fileID: 312866521}
+  - component: {fileID: 312866522}
   m_Layer: 8
   m_Name: Step
   m_TagString: Untagged
@@ -10682,6 +10995,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.1247997, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &312866522
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 312866519}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.12
+  initialSpeed: 4
+  acceleration: 110
+  maxSpeed: 54
+  overshootAmount: 0.65
+  settleDuration: 0.36
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.15
+  shakeDuration: 0.13
+  hoverAfterArrival: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.72, b: 0.94, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &317023623
 GameObject:
   m_ObjectHideFlags: 0
@@ -11568,6 +11913,7 @@ GameObject:
   - component: {fileID: 336728997}
   - component: {fileID: 336728996}
   - component: {fileID: 336728995}
+  - component: {fileID: 336728998}
   m_Layer: 8
   m_Name: Moving platform
   m_TagString: Untagged
@@ -11608,6 +11954,7 @@ MonoBehaviour:
   pauseAtEnds: 1
   startProgress: 0
   playerTag: Player
+  startsDormant: 1
 --- !u!50 &336728996
 Rigidbody2D:
   serializedVersion: 5
@@ -11681,6 +12028,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 5.5799994, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &336728998
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 336728993}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.14
+  initialSpeed: 4
+  acceleration: 110
+  maxSpeed: 54
+  overshootAmount: 0.72
+  settleDuration: 0.36
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.22
+  shakeDuration: 0.18
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 0.65, g: 0.92, b: 1, a: 1}
+  movingPlatformStartPause: 0.4
 --- !u!1 &337499973
 GameObject:
   m_ObjectHideFlags: 0
@@ -13250,6 +13629,7 @@ GameObject:
   - component: {fileID: 387206426}
   - component: {fileID: 387206428}
   - component: {fileID: 387206427}
+  - component: {fileID: 387206429}
   m_Layer: 8
   m_Name: Crumbling platform
   m_TagString: Untagged
@@ -13335,6 +13715,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.1247997, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &387206429
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 387206425}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.6
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.13
+  shakeDuration: 0.11
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.75, b: 0.44, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &387765564
 GameObject:
   m_ObjectHideFlags: 0
@@ -13518,6 +13930,7 @@ GameObject:
   m_Component:
   - component: {fileID: 397470823}
   - component: {fileID: 397470824}
+  - component: {fileID: 397470825}
   m_Layer: 8
   m_Name: Step
   m_TagString: Untagged
@@ -13587,6 +14000,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.1247997, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &397470825
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 397470822}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.12
+  initialSpeed: 4
+  acceleration: 110
+  maxSpeed: 54
+  overshootAmount: 0.65
+  settleDuration: 0.36
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.15
+  shakeDuration: 0.13
+  hoverAfterArrival: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.72, b: 0.94, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &398189024
 GameObject:
   m_ObjectHideFlags: 0
@@ -13770,6 +14215,7 @@ GameObject:
   - component: {fileID: 401630705}
   - component: {fileID: 401630707}
   - component: {fileID: 401630706}
+  - component: {fileID: 401630708}
   m_Layer: 8
   m_Name: Bounce awning
   m_TagString: Untagged
@@ -13853,6 +14299,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3, y: 0.6}
   m_EdgeRadius: 0
+--- !u!114 &401630708
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 401630704}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.85
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.22
+  shakeDuration: 0.16
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.42, b: 0.58, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &402588409
 GameObject:
   m_ObjectHideFlags: 0
@@ -14359,6 +14837,7 @@ GameObject:
   - component: {fileID: 412774530}
   - component: {fileID: 412774532}
   - component: {fileID: 412774531}
+  - component: {fileID: 412774533}
   m_Layer: 8
   m_Name: Timed platform
   m_TagString: Untagged
@@ -14444,6 +14923,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.1247997, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &412774533
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 412774529}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.6
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.13
+  shakeDuration: 0.11
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 0.55, g: 0.92, b: 1, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &416829778
 GameObject:
   m_ObjectHideFlags: 0
@@ -14905,6 +15416,7 @@ GameObject:
   - component: {fileID: 428521338}
   - component: {fileID: 428521340}
   - component: {fileID: 428521339}
+  - component: {fileID: 428521341}
   m_Layer: 8
   m_Name: Crumbling platform
   m_TagString: Untagged
@@ -14990,6 +15502,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 5.5799994, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &428521341
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 428521337}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.6
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.13
+  shakeDuration: 0.11
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.75, b: 0.44, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &430444644
 GameObject:
   m_ObjectHideFlags: 0
@@ -15532,6 +16076,7 @@ GameObject:
   m_Component:
   - component: {fileID: 441496049}
   - component: {fileID: 441496050}
+  - component: {fileID: 441496051}
   m_Layer: 8
   m_Name: Step
   m_TagString: Untagged
@@ -15601,6 +16146,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.1247997, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &441496051
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 441496048}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.12
+  initialSpeed: 4
+  acceleration: 110
+  maxSpeed: 54
+  overshootAmount: 0.65
+  settleDuration: 0.36
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.15
+  shakeDuration: 0.13
+  hoverAfterArrival: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.72, b: 0.94, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &445624326
 GameObject:
   m_ObjectHideFlags: 0
@@ -16202,6 +16779,7 @@ GameObject:
   - component: {fileID: 462086286}
   - component: {fileID: 462086288}
   - component: {fileID: 462086287}
+  - component: {fileID: 462086289}
   m_Layer: 8
   m_Name: Timed platform
   m_TagString: Untagged
@@ -16287,6 +16865,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.1247997, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &462086289
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 462086285}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.6
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.13
+  shakeDuration: 0.11
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 0.55, g: 0.92, b: 1, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &463379095
 GameObject:
   m_ObjectHideFlags: 0
@@ -16972,6 +17582,7 @@ GameObject:
   - component: {fileID: 480907102}
   - component: {fileID: 480907104}
   - component: {fileID: 480907103}
+  - component: {fileID: 480907105}
   m_Layer: 8
   m_Name: Crumbling platform
   m_TagString: Untagged
@@ -17057,6 +17668,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 5.5799994, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &480907105
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 480907101}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.6
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.13
+  shakeDuration: 0.11
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.75, b: 0.44, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &487148102
 GameObject:
   m_ObjectHideFlags: 0
@@ -17932,6 +18575,7 @@ GameObject:
   m_Component:
   - component: {fileID: 513589346}
   - component: {fileID: 513589347}
+  - component: {fileID: 513589348}
   m_Layer: 8
   m_Name: Step
   m_TagString: Untagged
@@ -18001,6 +18645,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.1247997, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &513589348
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 513589345}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.6
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.13
+  shakeDuration: 0.11
+  hoverAfterArrival: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.84, b: 0.56, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &514015721
 GameObject:
   m_ObjectHideFlags: 0
@@ -18645,6 +19321,22 @@ PrefabInstance:
       propertyPath: 'm_ApplyToSortingLayers.Array.data[8]'
       value: -176302491
       objectReference: {fileID: 0}
+    - target: {fileID: 4803697934691340314, guid: 876e9b99ec7121b49b81532b4e258eec, type: 3}
+      propertyPath: fxMaterial
+      value: 
+      objectReference: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+    - target: {fileID: 4803697934691340314, guid: 876e9b99ec7121b49b81532b4e258eec, type: 3}
+      propertyPath: glowSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+    - target: {fileID: 5519168282658369269, guid: 876e9b99ec7121b49b81532b4e258eec, type: 3}
+      propertyPath: glowSprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+    - target: {fileID: 5519168282658369269, guid: 876e9b99ec7121b49b81532b4e258eec, type: 3}
+      propertyPath: trailMaterial
+      value: 
+      objectReference: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
     - target: {fileID: 6779070337826793951, guid: 876e9b99ec7121b49b81532b4e258eec, type: 3}
       propertyPath: m_LocalPosition.x
       value: 9.207115
@@ -19083,6 +19775,65 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AnchoredParallax
   parallaxX: 0.8
   driftSpeed: 0.25
+--- !u!1 &541851135
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 541851136}
+  - component: {fileID: 541851137}
+  m_Layer: 0
+  m_Name: SummonAltar_Crumble_1200
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &541851136
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 541851135}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1194.1, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1955071142}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &541851137
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 541851135}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86b6af901b8b9a14182e9dbba264823b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonAltar
+  targets:
+  - {fileID: 146313513}
+  - {fileID: 742093655}
+  - {fileID: 65980609}
+  staggerDelay: 0.11
+  guideShape: 1
+  overlayTitle: DRAW TO SUMMON CRUMBLING BRIDGE
+  interactRadius: 2.8
+  interactKey: 101
+  playerTag: Player
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  idleRuneColor: {r: 1, g: 0.75, b: 0.44, a: 1}
+  activatedRuneColor: {r: 1, g: 0.9, b: 0.52, a: 1}
+  showGhostAnchors: 1
 --- !u!1 &545041773
 GameObject:
   m_ObjectHideFlags: 0
@@ -19093,6 +19844,7 @@ GameObject:
   m_Component:
   - component: {fileID: 545041774}
   - component: {fileID: 545041775}
+  - component: {fileID: 545041776}
   m_Layer: 8
   m_Name: Step
   m_TagString: Untagged
@@ -19162,6 +19914,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.1247997, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &545041776
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 545041773}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.12
+  initialSpeed: 4
+  acceleration: 110
+  maxSpeed: 54
+  overshootAmount: 0.65
+  settleDuration: 0.36
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.15
+  shakeDuration: 0.13
+  hoverAfterArrival: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.72, b: 0.94, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &552176077
 GameObject:
   m_ObjectHideFlags: 0
@@ -19949,6 +20733,7 @@ GameObject:
   - component: {fileID: 570378561}
   - component: {fileID: 570378563}
   - component: {fileID: 570378562}
+  - component: {fileID: 570378564}
   m_Layer: 8
   m_Name: Timed platform
   m_TagString: Untagged
@@ -20034,6 +20819,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.1247997, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &570378564
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 570378560}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.6
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.13
+  shakeDuration: 0.11
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 0.55, g: 0.92, b: 1, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &573518391
 GameObject:
   m_ObjectHideFlags: 0
@@ -20920,6 +21737,7 @@ GameObject:
   - component: {fileID: 593173985}
   - component: {fileID: 593173987}
   - component: {fileID: 593173986}
+  - component: {fileID: 593173988}
   m_Layer: 8
   m_Name: Crumbling platform
   m_TagString: Untagged
@@ -21005,6 +21823,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 5.5799994, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &593173988
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 593173984}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.6
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.13
+  shakeDuration: 0.11
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.75, b: 0.44, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &598377203
 GameObject:
   m_ObjectHideFlags: 0
@@ -27062,6 +27912,7 @@ GameObject:
   - component: {fileID: 691938718}
   - component: {fileID: 691938720}
   - component: {fileID: 691938719}
+  - component: {fileID: 691938721}
   m_Layer: 8
   m_Name: Crumbling platform
   m_TagString: Untagged
@@ -27147,6 +27998,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.1247997, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &691938721
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 691938717}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.6
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.13
+  shakeDuration: 0.11
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.75, b: 0.44, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &693598690
 GameObject:
   m_ObjectHideFlags: 0
@@ -27180,6 +28063,76 @@ Transform:
   - {fileID: 2077937519}
   m_Father: {fileID: 998677073}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &696550924
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 696550925}
+  - component: {fileID: 696550926}
+  m_Layer: 0
+  m_Name: SummonAltar_Crumble_1055
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &696550925
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 696550924}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1050.1, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1955071142}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &696550926
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 696550924}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86b6af901b8b9a14182e9dbba264823b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonAltar
+  targets:
+  - {fileID: 691938721}
+  - {fileID: 1821803449}
+  - {fileID: 1363553856}
+  - {fileID: 71529116}
+  - {fileID: 174744602}
+  - {fileID: 1461741356}
+  - {fileID: 1766506780}
+  - {fileID: 1270368302}
+  - {fileID: 1077388244}
+  - {fileID: 984729220}
+  - {fileID: 1289298693}
+  - {fileID: 1521345524}
+  - {fileID: 387206429}
+  - {fileID: 1105231010}
+  staggerDelay: 0.06
+  guideShape: 1
+  overlayTitle: DRAW TO SUMMON CRUMBLING BRIDGE
+  interactRadius: 2.8
+  interactKey: 101
+  playerTag: Player
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  idleRuneColor: {r: 1, g: 0.75, b: 0.44, a: 1}
+  activatedRuneColor: {r: 1, g: 0.9, b: 0.52, a: 1}
+  showGhostAnchors: 1
 --- !u!1 &698764564
 GameObject:
   m_ObjectHideFlags: 0
@@ -27810,6 +28763,7 @@ GameObject:
   - component: {fileID: 712940948}
   - component: {fileID: 712940950}
   - component: {fileID: 712940949}
+  - component: {fileID: 712940951}
   m_Layer: 8
   m_Name: Timed platform
   m_TagString: Untagged
@@ -27895,6 +28849,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.1247997, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &712940951
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 712940947}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.6
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.13
+  shakeDuration: 0.11
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 0.55, g: 0.92, b: 1, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &713206425
 GameObject:
   m_ObjectHideFlags: 0
@@ -27907,6 +28893,7 @@ GameObject:
   - component: {fileID: 713206429}
   - component: {fileID: 713206428}
   - component: {fileID: 713206427}
+  - component: {fileID: 713206430}
   m_Layer: 8
   m_Name: Moving platform
   m_TagString: Untagged
@@ -27947,6 +28934,7 @@ MonoBehaviour:
   pauseAtEnds: 1
   startProgress: 0
   playerTag: Player
+  startsDormant: 1
 --- !u!50 &713206428
 Rigidbody2D:
   serializedVersion: 5
@@ -28020,6 +29008,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 5.5799994, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &713206430
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 713206425}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.14
+  initialSpeed: 4
+  acceleration: 110
+  maxSpeed: 54
+  overshootAmount: 0.72
+  settleDuration: 0.36
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.22
+  shakeDuration: 0.18
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 0.65, g: 0.92, b: 1, a: 1}
+  movingPlatformStartPause: 0.4
 --- !u!1 &722893756
 GameObject:
   m_ObjectHideFlags: 0
@@ -28923,6 +29943,7 @@ GameObject:
   - component: {fileID: 742093652}
   - component: {fileID: 742093654}
   - component: {fileID: 742093653}
+  - component: {fileID: 742093655}
   m_Layer: 8
   m_Name: Crumbling platform
   m_TagString: Untagged
@@ -29008,6 +30029,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 5.5799994, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &742093655
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 742093651}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.6
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.13
+  shakeDuration: 0.11
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.75, b: 0.44, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &742380609
 GameObject:
   m_ObjectHideFlags: 0
@@ -29407,6 +30460,7 @@ GameObject:
   - component: {fileID: 746613475}
   - component: {fileID: 746613474}
   - component: {fileID: 746613473}
+  - component: {fileID: 746613476}
   m_Layer: 8
   m_Name: Moving platform
   m_TagString: Untagged
@@ -29447,6 +30501,7 @@ MonoBehaviour:
   pauseAtEnds: 1
   startProgress: 0
   playerTag: Player
+  startsDormant: 1
 --- !u!50 &746613474
 Rigidbody2D:
   serializedVersion: 5
@@ -29520,6 +30575,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 5.5799994, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &746613476
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 746613471}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.14
+  initialSpeed: 4
+  acceleration: 110
+  maxSpeed: 54
+  overshootAmount: 0.72
+  settleDuration: 0.36
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.22
+  shakeDuration: 0.18
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.78, b: 0.92, a: 1}
+  movingPlatformStartPause: 0.4
 --- !u!1 &748228710
 GameObject:
   m_ObjectHideFlags: 0
@@ -29639,6 +30726,7 @@ GameObject:
   - component: {fileID: 750427475}
   - component: {fileID: 750427477}
   - component: {fileID: 750427476}
+  - component: {fileID: 750427478}
   m_Layer: 8
   m_Name: Crumbling platform
   m_TagString: Untagged
@@ -29724,6 +30812,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 5.5799994, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &750427478
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 750427474}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.6
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.13
+  shakeDuration: 0.11
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.75, b: 0.44, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &751852602
 GameObject:
   m_ObjectHideFlags: 0
@@ -29831,6 +30951,63 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AnchoredParallax
   parallaxX: 0.8
   driftSpeed: 0.25
+--- !u!1 &753578455
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 753578456}
+  - component: {fileID: 753578457}
+  m_Layer: 0
+  m_Name: SummonAltar_MP_868
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &753578456
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 753578455}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 862.2, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1955071142}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &753578457
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 753578455}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86b6af901b8b9a14182e9dbba264823b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonAltar
+  targets:
+  - {fileID: 336728998}
+  staggerDelay: 0
+  guideShape: 2
+  overlayTitle: DRAW TO SUMMON ELEVATOR
+  interactRadius: 2.8
+  interactKey: 101
+  playerTag: Player
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  idleRuneColor: {r: 0.6, g: 0.9, b: 1, a: 1}
+  activatedRuneColor: {r: 1, g: 0.9, b: 0.52, a: 1}
+  showGhostAnchors: 1
 --- !u!1 &756487932
 GameObject:
   m_ObjectHideFlags: 0
@@ -31075,6 +32252,65 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!1 &770744402
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 770744403}
+  - component: {fileID: 770744404}
+  m_Layer: 0
+  m_Name: SummonAltar_Descend_884
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &770744403
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 770744402}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 878.1, y: 7, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1955071142}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &770744404
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 770744402}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86b6af901b8b9a14182e9dbba264823b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonAltar
+  targets:
+  - {fileID: 1604153526}
+  - {fileID: 878314580}
+  - {fileID: 2055457737}
+  staggerDelay: 0.12
+  guideShape: 3
+  overlayTitle: DRAW THE STAIR RUNE
+  interactRadius: 2.8
+  interactKey: 101
+  playerTag: Player
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  idleRuneColor: {r: 1, g: 0.84, b: 0.56, a: 1}
+  activatedRuneColor: {r: 1, g: 0.9, b: 0.52, a: 1}
+  showGhostAnchors: 1
 --- !u!1 &773771276
 GameObject:
   m_ObjectHideFlags: 0
@@ -31735,6 +32971,7 @@ GameObject:
   m_Component:
   - component: {fileID: 795537131}
   - component: {fileID: 795537132}
+  - component: {fileID: 795537133}
   m_Layer: 8
   m_Name: Step
   m_TagString: Untagged
@@ -31804,6 +33041,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.1247997, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &795537133
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 795537130}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.6
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.13
+  shakeDuration: 0.11
+  hoverAfterArrival: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.84, b: 0.56, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &795844799
 GameObject:
   m_ObjectHideFlags: 0
@@ -32549,6 +33818,7 @@ GameObject:
   - component: {fileID: 823138533}
   - component: {fileID: 823138535}
   - component: {fileID: 823138534}
+  - component: {fileID: 823138536}
   m_Layer: 8
   m_Name: Bounce awning
   m_TagString: Untagged
@@ -32632,6 +33902,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3, y: 0.6}
   m_EdgeRadius: 0
+--- !u!114 &823138536
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 823138532}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.85
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.22
+  shakeDuration: 0.16
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.42, b: 0.58, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &829673825
 GameObject:
   m_ObjectHideFlags: 0
@@ -32644,6 +33946,7 @@ GameObject:
   - component: {fileID: 829673829}
   - component: {fileID: 829673828}
   - component: {fileID: 829673827}
+  - component: {fileID: 829673830}
   m_Layer: 8
   m_Name: Moving platform
   m_TagString: Untagged
@@ -32684,6 +33987,7 @@ MonoBehaviour:
   pauseAtEnds: 1
   startProgress: 0
   playerTag: Player
+  startsDormant: 1
 --- !u!50 &829673828
 Rigidbody2D:
   serializedVersion: 5
@@ -32757,6 +34061,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 5.5799994, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &829673830
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 829673825}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.14
+  initialSpeed: 4
+  acceleration: 110
+  maxSpeed: 54
+  overshootAmount: 0.72
+  settleDuration: 0.36
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.22
+  shakeDuration: 0.18
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.78, b: 0.92, a: 1}
+  movingPlatformStartPause: 0.4
 --- !u!1 &831681270
 GameObject:
   m_ObjectHideFlags: 0
@@ -33224,6 +34560,69 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AnchoredParallax
   parallaxX: 0.12
   driftSpeed: 0
+--- !u!1 &849987210
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 849987211}
+  - component: {fileID: 849987212}
+  m_Layer: 0
+  m_Name: SummonAltar_Bridge1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &849987211
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 849987210}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 110.1, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1955071142}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &849987212
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 849987210}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86b6af901b8b9a14182e9dbba264823b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonAltar
+  targets:
+  - {fileID: 545041776}
+  - {fileID: 441496051}
+  - {fileID: 312866522}
+  - {fileID: 1403396172}
+  - {fileID: 978696438}
+  - {fileID: 397470825}
+  - {fileID: 1884430575}
+  staggerDelay: 0.13
+  guideShape: 0
+  overlayTitle: DRAW THE BRIDGE RUNE
+  interactRadius: 2.8
+  interactKey: 101
+  playerTag: Player
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  idleRuneColor: {r: 0.95, g: 0.72, b: 1, a: 1}
+  activatedRuneColor: {r: 1, g: 0.9, b: 0.52, a: 1}
+  showGhostAnchors: 1
 --- !u!1 &861353365
 GameObject:
   m_ObjectHideFlags: 0
@@ -34001,6 +35400,7 @@ GameObject:
   - component: {fileID: 875518446}
   - component: {fileID: 875518448}
   - component: {fileID: 875518447}
+  - component: {fileID: 875518449}
   m_Layer: 8
   m_Name: Timed platform
   m_TagString: Untagged
@@ -34086,6 +35486,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.1247997, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &875518449
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 875518445}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.6
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.13
+  shakeDuration: 0.11
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 0.55, g: 0.92, b: 1, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &877734181
 GameObject:
   m_ObjectHideFlags: 0
@@ -34295,6 +35727,7 @@ GameObject:
   m_Component:
   - component: {fileID: 878314578}
   - component: {fileID: 878314579}
+  - component: {fileID: 878314580}
   m_Layer: 8
   m_Name: Step
   m_TagString: Untagged
@@ -34364,6 +35797,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.1247997, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &878314580
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 878314577}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.6
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.13
+  shakeDuration: 0.11
+  hoverAfterArrival: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.84, b: 0.56, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &884288794
 GameObject:
   m_ObjectHideFlags: 0
@@ -34437,6 +35902,7 @@ GameObject:
   - component: {fileID: 887707989}
   - component: {fileID: 887707991}
   - component: {fileID: 887707990}
+  - component: {fileID: 887707992}
   m_Layer: 8
   m_Name: Crumbling platform
   m_TagString: Untagged
@@ -34522,6 +35988,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 5.5799994, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &887707992
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 887707988}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.6
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.13
+  shakeDuration: 0.11
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.75, b: 0.44, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &890712493
 GameObject:
   m_ObjectHideFlags: 0
@@ -40497,6 +41995,7 @@ GameObject:
   - component: {fileID: 976920155}
   - component: {fileID: 976920154}
   - component: {fileID: 976920153}
+  - component: {fileID: 976920156}
   m_Layer: 8
   m_Name: Moving platform
   m_TagString: Untagged
@@ -40537,6 +42036,7 @@ MonoBehaviour:
   pauseAtEnds: 1
   startProgress: 0
   playerTag: Player
+  startsDormant: 1
 --- !u!50 &976920154
 Rigidbody2D:
   serializedVersion: 5
@@ -40610,6 +42110,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 5.5799994, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &976920156
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 976920151}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.14
+  initialSpeed: 4
+  acceleration: 110
+  maxSpeed: 54
+  overshootAmount: 0.72
+  settleDuration: 0.36
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.22
+  shakeDuration: 0.18
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.78, b: 0.92, a: 1}
+  movingPlatformStartPause: 0.4
 --- !u!1 &978696435
 GameObject:
   m_ObjectHideFlags: 0
@@ -40620,6 +42152,7 @@ GameObject:
   m_Component:
   - component: {fileID: 978696436}
   - component: {fileID: 978696437}
+  - component: {fileID: 978696438}
   m_Layer: 8
   m_Name: Step
   m_TagString: Untagged
@@ -40689,6 +42222,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.1247997, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &978696438
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 978696435}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.12
+  initialSpeed: 4
+  acceleration: 110
+  maxSpeed: 54
+  overshootAmount: 0.65
+  settleDuration: 0.36
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.15
+  shakeDuration: 0.13
+  hoverAfterArrival: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.72, b: 0.94, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &980268394
 GameObject:
   m_ObjectHideFlags: 0
@@ -41048,6 +42613,7 @@ GameObject:
   - component: {fileID: 984729217}
   - component: {fileID: 984729219}
   - component: {fileID: 984729218}
+  - component: {fileID: 984729220}
   m_Layer: 8
   m_Name: Crumbling platform
   m_TagString: Untagged
@@ -41133,6 +42699,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.1247997, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &984729220
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 984729216}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.6
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.13
+  shakeDuration: 0.11
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.75, b: 0.44, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &992231914
 GameObject:
   m_ObjectHideFlags: 0
@@ -41225,6 +42823,64 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!1 &992606969
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 992606970}
+  - component: {fileID: 992606971}
+  m_Layer: 0
+  m_Name: SummonAltar_Timed_1230
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &992606970
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 992606969}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1224.1, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1955071142}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &992606971
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 992606969}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86b6af901b8b9a14182e9dbba264823b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonAltar
+  targets:
+  - {fileID: 1807647110}
+  - {fileID: 258658952}
+  staggerDelay: 0.12
+  guideShape: 1
+  overlayTitle: DRAW TO SUMMON BLINK PLATFORMS
+  interactRadius: 2.8
+  interactKey: 101
+  playerTag: Player
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  idleRuneColor: {r: 0.55, g: 0.92, b: 1, a: 1}
+  activatedRuneColor: {r: 1, g: 0.9, b: 0.52, a: 1}
+  showGhostAnchors: 1
 --- !u!1 &996602627
 GameObject:
   m_ObjectHideFlags: 0
@@ -42342,6 +43998,7 @@ GameObject:
   - component: {fileID: 1014216360}
   - component: {fileID: 1014216359}
   - component: {fileID: 1014216358}
+  - component: {fileID: 1014216361}
   m_Layer: 8
   m_Name: Moving platform
   m_TagString: Untagged
@@ -42382,6 +44039,7 @@ MonoBehaviour:
   pauseAtEnds: 1
   startProgress: 0
   playerTag: Player
+  startsDormant: 1
 --- !u!50 &1014216359
 Rigidbody2D:
   serializedVersion: 5
@@ -42455,6 +44113,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 5.5799994, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &1014216361
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1014216356}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.14
+  initialSpeed: 4
+  acceleration: 110
+  maxSpeed: 54
+  overshootAmount: 0.72
+  settleDuration: 0.36
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.22
+  shakeDuration: 0.18
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.78, b: 0.92, a: 1}
+  movingPlatformStartPause: 0.4
 --- !u!1 &1016082973
 GameObject:
   m_ObjectHideFlags: 0
@@ -46877,6 +48567,63 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!1 &1062738150
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1062738151}
+  - component: {fileID: 1062738152}
+  m_Layer: 0
+  m_Name: SummonAltar_MP_425
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1062738151
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1062738150}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 420.2, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1955071142}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1062738152
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1062738150}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86b6af901b8b9a14182e9dbba264823b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonAltar
+  targets:
+  - {fileID: 713206430}
+  staggerDelay: 0
+  guideShape: 2
+  overlayTitle: DRAW TO SUMMON ELEVATOR
+  interactRadius: 2.8
+  interactKey: 101
+  playerTag: Player
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  idleRuneColor: {r: 0.6, g: 0.9, b: 1, a: 1}
+  activatedRuneColor: {r: 1, g: 0.9, b: 0.52, a: 1}
+  showGhostAnchors: 1
 --- !u!1 &1065197390
 GameObject:
   m_ObjectHideFlags: 0
@@ -47440,6 +49187,7 @@ GameObject:
   - component: {fileID: 1077388241}
   - component: {fileID: 1077388243}
   - component: {fileID: 1077388242}
+  - component: {fileID: 1077388244}
   m_Layer: 8
   m_Name: Crumbling platform
   m_TagString: Untagged
@@ -47525,6 +49273,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.1247997, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &1077388244
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1077388240}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.6
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.13
+  shakeDuration: 0.11
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.75, b: 0.44, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &1077689672
 GameObject:
   m_ObjectHideFlags: 0
@@ -48750,6 +50530,7 @@ GameObject:
   - component: {fileID: 1105231007}
   - component: {fileID: 1105231009}
   - component: {fileID: 1105231008}
+  - component: {fileID: 1105231010}
   m_Layer: 8
   m_Name: Crumbling platform
   m_TagString: Untagged
@@ -48835,6 +50616,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.1247997, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &1105231010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1105231006}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.6
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.13
+  shakeDuration: 0.11
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.75, b: 0.44, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &1107544456
 GameObject:
   m_ObjectHideFlags: 0
@@ -49795,6 +51608,7 @@ GameObject:
   - component: {fileID: 1145844128}
   - component: {fileID: 1145844130}
   - component: {fileID: 1145844129}
+  - component: {fileID: 1145844131}
   m_Layer: 8
   m_Name: Timed platform
   m_TagString: Untagged
@@ -49880,6 +51694,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.1247997, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &1145844131
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1145844127}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.6
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.13
+  shakeDuration: 0.11
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 0.55, g: 0.92, b: 1, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &1146454537
 GameObject:
   m_ObjectHideFlags: 0
@@ -54769,6 +56615,7 @@ GameObject:
   - component: {fileID: 1270368299}
   - component: {fileID: 1270368301}
   - component: {fileID: 1270368300}
+  - component: {fileID: 1270368302}
   m_Layer: 8
   m_Name: Crumbling platform
   m_TagString: Untagged
@@ -54854,6 +56701,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.1247997, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &1270368302
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1270368298}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.6
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.13
+  shakeDuration: 0.11
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.75, b: 0.44, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &1271261376
 GameObject:
   m_ObjectHideFlags: 0
@@ -55603,6 +57482,7 @@ GameObject:
   - component: {fileID: 1289298690}
   - component: {fileID: 1289298692}
   - component: {fileID: 1289298691}
+  - component: {fileID: 1289298693}
   m_Layer: 8
   m_Name: Crumbling platform
   m_TagString: Untagged
@@ -55688,6 +57568,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.1247997, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &1289298693
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1289298689}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.6
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.13
+  shakeDuration: 0.11
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.75, b: 0.44, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &1289567905
 GameObject:
   m_ObjectHideFlags: 0
@@ -55888,6 +57800,7 @@ GameObject:
   - component: {fileID: 1290943447}
   - component: {fileID: 1290943449}
   - component: {fileID: 1290943448}
+  - component: {fileID: 1290943450}
   m_Layer: 8
   m_Name: Timed platform
   m_TagString: Untagged
@@ -55973,6 +57886,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.1247997, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &1290943450
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1290943446}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.6
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.13
+  shakeDuration: 0.11
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 0.55, g: 0.92, b: 1, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &1291601969
 GameObject:
   m_ObjectHideFlags: 0
@@ -59048,6 +60993,7 @@ GameObject:
   - component: {fileID: 1363553853}
   - component: {fileID: 1363553855}
   - component: {fileID: 1363553854}
+  - component: {fileID: 1363553856}
   m_Layer: 8
   m_Name: Crumbling platform
   m_TagString: Untagged
@@ -59133,6 +61079,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.1247997, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &1363553856
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1363553852}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.6
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.13
+  shakeDuration: 0.11
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.75, b: 0.44, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &1367916317
 GameObject:
   m_ObjectHideFlags: 0
@@ -59436,6 +61414,7 @@ GameObject:
   - component: {fileID: 1371856796}
   - component: {fileID: 1371856798}
   - component: {fileID: 1371856797}
+  - component: {fileID: 1371856799}
   m_Layer: 8
   m_Name: Crumbling platform
   m_TagString: Untagged
@@ -59521,6 +61500,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 5.5799994, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &1371856799
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1371856795}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.6
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.13
+  shakeDuration: 0.11
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.75, b: 0.44, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &1371880427
 GameObject:
   m_ObjectHideFlags: 0
@@ -59810,6 +61821,66 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 60, y: 20.25}
   m_EdgeRadius: 0
+--- !u!1 &1378554902
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1378554903}
+  - component: {fileID: 1378554904}
+  m_Layer: 0
+  m_Name: SummonAltar_Bounce_529
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1378554903
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1378554902}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 520.1, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1955071142}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1378554904
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1378554902}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86b6af901b8b9a14182e9dbba264823b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonAltar
+  targets:
+  - {fileID: 401630708}
+  - {fileID: 2025039253}
+  - {fileID: 823138536}
+  - {fileID: 2081963709}
+  staggerDelay: 0.12
+  guideShape: 4
+  overlayTitle: DRAW THE BOUNCE RUNE
+  interactRadius: 2.8
+  interactKey: 101
+  playerTag: Player
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  idleRuneColor: {r: 1, g: 0.42, b: 0.58, a: 1}
+  activatedRuneColor: {r: 1, g: 0.9, b: 0.52, a: 1}
+  showGhostAnchors: 1
 --- !u!1 &1379338324
 GameObject:
   m_ObjectHideFlags: 0
@@ -60555,6 +62626,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1403396170}
   - component: {fileID: 1403396171}
+  - component: {fileID: 1403396172}
   m_Layer: 8
   m_Name: Step
   m_TagString: Untagged
@@ -60624,6 +62696,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.1247997, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &1403396172
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1403396169}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.12
+  initialSpeed: 4
+  acceleration: 110
+  maxSpeed: 54
+  overshootAmount: 0.65
+  settleDuration: 0.36
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.24
+  shakeDuration: 0.18
+  hoverAfterArrival: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.72, b: 0.94, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &1405351834
 GameObject:
   m_ObjectHideFlags: 0
@@ -61516,6 +63620,68 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!1 &1432307514
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1432307515}
+  - component: {fileID: 1432307516}
+  m_Layer: 0
+  m_Name: SummonAltar_Crumble_320
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1432307515
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1432307514}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 314.1, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1955071142}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1432307516
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1432307514}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86b6af901b8b9a14182e9dbba264823b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonAltar
+  targets:
+  - {fileID: 887707992}
+  - {fileID: 428521341}
+  - {fileID: 593173988}
+  - {fileID: 1371856799}
+  - {fileID: 480907105}
+  - {fileID: 750427478}
+  staggerDelay: 0.09
+  guideShape: 1
+  overlayTitle: DRAW TO SUMMON CRUMBLING BRIDGE
+  interactRadius: 2.8
+  interactKey: 101
+  playerTag: Player
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  idleRuneColor: {r: 1, g: 0.75, b: 0.44, a: 1}
+  activatedRuneColor: {r: 1, g: 0.9, b: 0.52, a: 1}
+  showGhostAnchors: 1
 --- !u!1 &1441760253
 GameObject:
   m_ObjectHideFlags: 0
@@ -61851,6 +64017,63 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AnchoredParallax
   parallaxX: 0.6
   driftSpeed: 0
+--- !u!1 &1447172148
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1447172149}
+  - component: {fileID: 1447172150}
+  m_Layer: 0
+  m_Name: SummonAltar_MP_1168
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1447172149
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1447172148}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1162.2, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1955071142}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1447172150
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1447172148}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86b6af901b8b9a14182e9dbba264823b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonAltar
+  targets:
+  - {fileID: 829673830}
+  staggerDelay: 0
+  guideShape: 1
+  overlayTitle: DRAW TO SUMMON PLATFORM
+  interactRadius: 2.8
+  interactKey: 101
+  playerTag: Player
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  idleRuneColor: {r: 0.95, g: 0.72, b: 1, a: 1}
+  activatedRuneColor: {r: 1, g: 0.9, b: 0.52, a: 1}
+  showGhostAnchors: 1
 --- !u!1 &1461530164
 GameObject:
   m_ObjectHideFlags: 0
@@ -61895,6 +64118,7 @@ GameObject:
   - component: {fileID: 1461741353}
   - component: {fileID: 1461741355}
   - component: {fileID: 1461741354}
+  - component: {fileID: 1461741356}
   m_Layer: 8
   m_Name: Crumbling platform
   m_TagString: Untagged
@@ -61980,6 +64204,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.1247997, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &1461741356
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1461741352}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.6
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.13
+  shakeDuration: 0.11
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.75, b: 0.44, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &1461822131
 GameObject:
   m_ObjectHideFlags: 0
@@ -63408,6 +65664,72 @@ MonoBehaviour:
           rid: -2
         m_Provider2DCache:
           rid: -2
+--- !u!1 &1501198262
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1501198263}
+  - component: {fileID: 1501198264}
+  m_Layer: 0
+  m_Name: SummonAltar_Timed_945
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1501198263
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1501198262}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 938.1, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1955071142}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1501198264
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1501198262}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86b6af901b8b9a14182e9dbba264823b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonAltar
+  targets:
+  - {fileID: 1145844131}
+  - {fileID: 412774533}
+  - {fileID: 875518449}
+  - {fileID: 1290943450}
+  - {fileID: 462086289}
+  - {fileID: 570378564}
+  - {fileID: 1628253548}
+  - {fileID: 1866535971}
+  - {fileID: 712940951}
+  - {fileID: 1978713264}
+  staggerDelay: 0.07
+  guideShape: 1
+  overlayTitle: DRAW TO SUMMON BLINK PLATFORMS
+  interactRadius: 2.8
+  interactKey: 101
+  playerTag: Player
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  idleRuneColor: {r: 0.55, g: 0.92, b: 1, a: 1}
+  activatedRuneColor: {r: 1, g: 0.9, b: 0.52, a: 1}
+  showGhostAnchors: 1
 --- !u!1 &1504127411
 GameObject:
   m_ObjectHideFlags: 0
@@ -64246,6 +66568,7 @@ GameObject:
   - component: {fileID: 1521345521}
   - component: {fileID: 1521345523}
   - component: {fileID: 1521345522}
+  - component: {fileID: 1521345524}
   m_Layer: 8
   m_Name: Crumbling platform
   m_TagString: Untagged
@@ -64331,6 +66654,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.1247997, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &1521345524
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1521345520}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.6
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.13
+  shakeDuration: 0.11
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.75, b: 0.44, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &1521787966
 GameObject:
   m_ObjectHideFlags: 0
@@ -67826,6 +70181,65 @@ Transform:
   - {fileID: 792371338}
   m_Father: {fileID: 278696385}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1603427513
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1603427514}
+  - component: {fileID: 1603427515}
+  m_Layer: 0
+  m_Name: SummonAltar_Descend_468
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1603427514
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1603427513}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 462.1, y: 9, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1955071142}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1603427515
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1603427513}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86b6af901b8b9a14182e9dbba264823b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonAltar
+  targets:
+  - {fileID: 795537133}
+  - {fileID: 176536326}
+  - {fileID: 513589348}
+  staggerDelay: 0.12
+  guideShape: 3
+  overlayTitle: DRAW THE STAIR RUNE
+  interactRadius: 2.8
+  interactKey: 101
+  playerTag: Player
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  idleRuneColor: {r: 1, g: 0.84, b: 0.56, a: 1}
+  activatedRuneColor: {r: 1, g: 0.9, b: 0.52, a: 1}
+  showGhostAnchors: 1
 --- !u!1 &1603680437
 GameObject:
   m_ObjectHideFlags: 0
@@ -67959,6 +70373,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1604153524}
   - component: {fileID: 1604153525}
+  - component: {fileID: 1604153526}
   m_Layer: 8
   m_Name: Step
   m_TagString: Untagged
@@ -68028,6 +70443,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.1247997, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &1604153526
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1604153523}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.6
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.13
+  shakeDuration: 0.11
+  hoverAfterArrival: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.84, b: 0.56, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &1607779672
 GameObject:
   m_ObjectHideFlags: 0
@@ -71015,6 +73462,7 @@ GameObject:
   - component: {fileID: 1628253545}
   - component: {fileID: 1628253547}
   - component: {fileID: 1628253546}
+  - component: {fileID: 1628253548}
   m_Layer: 8
   m_Name: Timed platform
   m_TagString: Untagged
@@ -71100,6 +73548,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.1247997, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &1628253548
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1628253544}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.6
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.13
+  shakeDuration: 0.11
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 0.55, g: 0.92, b: 1, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &1631374997
 GameObject:
   m_ObjectHideFlags: 0
@@ -75532,6 +78012,7 @@ GameObject:
   - component: {fileID: 1766506777}
   - component: {fileID: 1766506779}
   - component: {fileID: 1766506778}
+  - component: {fileID: 1766506780}
   m_Layer: 8
   m_Name: Crumbling platform
   m_TagString: Untagged
@@ -75617,6 +78098,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.1247997, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &1766506780
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1766506776}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.6
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.13
+  shakeDuration: 0.11
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.75, b: 0.44, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &1775943549
 GameObject:
   m_ObjectHideFlags: 0
@@ -76832,6 +79345,7 @@ GameObject:
   - component: {fileID: 1807647107}
   - component: {fileID: 1807647109}
   - component: {fileID: 1807647108}
+  - component: {fileID: 1807647110}
   m_Layer: 8
   m_Name: Timed platform
   m_TagString: Untagged
@@ -76917,6 +79431,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.1247997, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &1807647110
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1807647106}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.6
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.13
+  shakeDuration: 0.11
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 0.55, g: 0.92, b: 1, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &1812733042
 GameObject:
   m_ObjectHideFlags: 0
@@ -77146,6 +79692,7 @@ GameObject:
   - component: {fileID: 1821803446}
   - component: {fileID: 1821803448}
   - component: {fileID: 1821803447}
+  - component: {fileID: 1821803449}
   m_Layer: 8
   m_Name: Crumbling platform
   m_TagString: Untagged
@@ -77231,6 +79778,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.1247997, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &1821803449
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1821803445}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.6
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.13
+  shakeDuration: 0.11
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.75, b: 0.44, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &1825558142
 GameObject:
   m_ObjectHideFlags: 0
@@ -79192,6 +81771,7 @@ GameObject:
   - component: {fileID: 1866535968}
   - component: {fileID: 1866535970}
   - component: {fileID: 1866535969}
+  - component: {fileID: 1866535971}
   m_Layer: 8
   m_Name: Timed platform
   m_TagString: Untagged
@@ -79277,6 +81857,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.1247997, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &1866535971
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1866535967}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.6
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.13
+  shakeDuration: 0.11
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 0.55, g: 0.92, b: 1, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &1866938290
 GameObject:
   m_ObjectHideFlags: 0
@@ -80175,6 +82787,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1884430573}
   - component: {fileID: 1884430574}
+  - component: {fileID: 1884430575}
   m_Layer: 8
   m_Name: Step
   m_TagString: Untagged
@@ -80244,6 +82857,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.1247997, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &1884430575
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1884430572}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.12
+  initialSpeed: 4
+  acceleration: 110
+  maxSpeed: 54
+  overshootAmount: 0.65
+  settleDuration: 0.36
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.24
+  shakeDuration: 0.18
+  hoverAfterArrival: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.72, b: 0.94, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &1889777524
 GameObject:
   m_ObjectHideFlags: 0
@@ -83092,6 +85737,21 @@ Transform:
   - {fileID: 1444828}
   - {fileID: 1807647107}
   - {fileID: 258658949}
+  - {fileID: 849987211}
+  - {fileID: 8410749}
+  - {fileID: 2031953026}
+  - {fileID: 1062738151}
+  - {fileID: 293889006}
+  - {fileID: 753578456}
+  - {fileID: 1447172149}
+  - {fileID: 1432307515}
+  - {fileID: 1603427514}
+  - {fileID: 1378554903}
+  - {fileID: 770744403}
+  - {fileID: 1501198263}
+  - {fileID: 696550925}
+  - {fileID: 541851136}
+  - {fileID: 992606970}
   m_Father: {fileID: 278696385}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1955419440
@@ -84147,6 +86807,7 @@ GameObject:
   - component: {fileID: 1978713261}
   - component: {fileID: 1978713263}
   - component: {fileID: 1978713262}
+  - component: {fileID: 1978713264}
   m_Layer: 8
   m_Name: Timed platform
   m_TagString: Untagged
@@ -84232,6 +86893,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.1247997, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &1978713264
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1978713260}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.6
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.13
+  shakeDuration: 0.11
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 0.55, g: 0.92, b: 1, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &1984001962
 GameObject:
   m_ObjectHideFlags: 0
@@ -85937,6 +88630,7 @@ GameObject:
   - component: {fileID: 2025039250}
   - component: {fileID: 2025039252}
   - component: {fileID: 2025039251}
+  - component: {fileID: 2025039253}
   m_Layer: 8
   m_Name: Bounce awning
   m_TagString: Untagged
@@ -86020,6 +88714,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3, y: 0.6}
   m_EdgeRadius: 0
+--- !u!114 &2025039253
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2025039249}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.85
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.22
+  shakeDuration: 0.16
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.42, b: 0.58, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &2027028562
 GameObject:
   m_ObjectHideFlags: 0
@@ -86268,6 +88994,63 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!1 &2031953025
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2031953026}
+  - component: {fileID: 2031953027}
+  m_Layer: 0
+  m_Name: SummonAltar_MP_252
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2031953026
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2031953025}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 246.2, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1955071142}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2031953027
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2031953025}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86b6af901b8b9a14182e9dbba264823b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonAltar
+  targets:
+  - {fileID: 976920156}
+  staggerDelay: 0
+  guideShape: 1
+  overlayTitle: DRAW TO SUMMON PLATFORM
+  interactRadius: 2.8
+  interactKey: 101
+  playerTag: Player
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  idleRuneColor: {r: 0.95, g: 0.72, b: 1, a: 1}
+  activatedRuneColor: {r: 1, g: 0.9, b: 0.52, a: 1}
+  showGhostAnchors: 1
 --- !u!1 &2032793804
 GameObject:
   m_ObjectHideFlags: 0
@@ -86867,6 +89650,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2055457735}
   - component: {fileID: 2055457736}
+  - component: {fileID: 2055457737}
   m_Layer: 8
   m_Name: Step
   m_TagString: Untagged
@@ -86936,6 +89720,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.1247997, y: 0.5}
   m_EdgeRadius: 0
+--- !u!114 &2055457737
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2055457734}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.6
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.13
+  shakeDuration: 0.11
+  hoverAfterArrival: 1
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.84, b: 0.56, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &2056360623
 GameObject:
   m_ObjectHideFlags: 0
@@ -87668,6 +90484,7 @@ GameObject:
   - component: {fileID: 2081963706}
   - component: {fileID: 2081963708}
   - component: {fileID: 2081963707}
+  - component: {fileID: 2081963709}
   m_Layer: 8
   m_Name: Bounce awning
   m_TagString: Untagged
@@ -87751,6 +90568,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3, y: 0.6}
   m_EdgeRadius: 0
+--- !u!114 &2081963709
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2081963705}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a51b9388589e9f4e81ddc8a70d609b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlatformSummonPlatform
+  startsDormant: 1
+  sinkDistance: 14
+  anticipationDuration: 0.1
+  initialSpeed: 5
+  acceleration: 115
+  maxSpeed: 56
+  overshootAmount: 0.85
+  settleDuration: 0.34
+  impactSquash: {x: 1.16, y: 0.76}
+  impactFlashColor: {r: 1, g: 0.94, b: 0.78, a: 1}
+  flashDuration: 0.24
+  shakeMagnitude: 0.22
+  shakeDuration: 0.16
+  hoverAfterArrival: 0
+  hoverAmplitude: 0.06
+  hoverSpeed: 2.1
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  glowMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  runeAccentColor: {r: 1, g: 0.42, b: 0.58, a: 1}
+  movingPlatformStartPause: 0.45
 --- !u!1 &2088775520
 GameObject:
   m_ObjectHideFlags: 0

@@ -14,10 +14,14 @@ public class TimedPlatform : MonoBehaviour
 	private const float blinkRate = 40f; //Blink speed while the warning is showing
 	private const float blinkDimAlpha = 0.35f;
 
+	public bool IsActive => m_active;
+
 	private Collider2D[] m_colliders;
 	private SpriteRenderer[] m_sprites;
 	private Color[] m_baseColors;
 	private bool m_solid = true;
+	private bool m_active = true;
+	private float m_activatedAt;
 
 	private void Awake()
 	{
@@ -25,6 +29,21 @@ public class TimedPlatform : MonoBehaviour
 		m_sprites = GetComponentsInChildren<SpriteRenderer>();
 		m_baseColors = new Color[m_sprites.Length];
 		for (int i = 0; i < m_sprites.Length; i++) m_baseColors[i] = m_sprites[i].color;
+	}
+
+	/// <summary>Pauses or resumes the blink cycle (used by PlatformSummonPlatform while waiting to be summoned).</summary>
+	public void SetDormant(bool dormant)
+	{
+		m_active = !dormant;
+	}
+
+	/// <summary>Starts the blink cycle fresh so the platform stays solid immediately after being summoned.</summary>
+	public void Activate()
+	{
+		m_solid = true;
+		m_activatedAt = Time.time;
+		m_active = true;
+		Apply(true, false);
 	}
 
 	private void OnDisable()
@@ -36,8 +55,10 @@ public class TimedPlatform : MonoBehaviour
 
 	private void Update()
 	{
+		if (!m_active) return;
+
 		float cycle = Mathf.Max(0.01f, solidTime + goneTime);
-		float t = Mathf.Repeat(Time.time + phaseSeconds, cycle);
+		float t = Mathf.Repeat((Time.time - m_activatedAt) + phaseSeconds, cycle);
 
 		bool solid = t < solidTime;
 		bool warning = solid && t > solidTime - warnTime;
