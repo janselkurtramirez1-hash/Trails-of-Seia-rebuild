@@ -57,7 +57,7 @@ public class CrumblingPlatform : MonoBehaviour
 		}
 
 		transform.position = m_home;
-		SetSolid(false);
+SetSolid(false);
 		yield return new WaitForSeconds(respawnDelay);
 
 		SetSolid(true);

@@ -150,7 +150,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraDivisionZone
   viewpointOverride: {fileID: 0}
-  cam: {fileID: 1713425845341471558}
+  cam: {fileID: 0}
   playerTag: Player
   use16x9Shape: 1
   waves:
@@ -418,7 +418,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraDivisionZone
   viewpointOverride: {fileID: 0}
-  cam: {fileID: 1713425845341471558}
+  cam: {fileID: 0}
   playerTag: Player
   use16x9Shape: 1
   waves:
@@ -605,7 +605,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraDivisionZone
   viewpointOverride: {fileID: 0}
-  cam: {fileID: 1713425845341471558}
+  cam: {fileID: 0}
   playerTag: Player
   use16x9Shape: 1
   waves:
@@ -719,7 +719,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraDivisionZone
   viewpointOverride: {fileID: 0}
-  cam: {fileID: 1713425845341471558}
+  cam: {fileID: 0}
   playerTag: Player
   use16x9Shape: 1
   waves:
@@ -833,7 +833,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraDivisionZone
   viewpointOverride: {fileID: 0}
-  cam: {fileID: 1713425845341471558}
+  cam: {fileID: 0}
   playerTag: Player
   use16x9Shape: 1
   waves:
@@ -1009,7 +1009,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraDivisionZone
   viewpointOverride: {fileID: 0}
-  cam: {fileID: 1713425845341471558}
+  cam: {fileID: 0}
   playerTag: Player
   use16x9Shape: 1
   waves:
@@ -1123,7 +1123,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraDivisionZone
   viewpointOverride: {fileID: 0}
-  cam: {fileID: 1713425845341471558}
+  cam: {fileID: 0}
   playerTag: Player
   use16x9Shape: 1
   waves:
@@ -1237,7 +1237,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraDivisionZone
   viewpointOverride: {fileID: 0}
-  cam: {fileID: 1713425845341471558}
+  cam: {fileID: 0}
   playerTag: Player
   use16x9Shape: 1
   waves:
@@ -1351,7 +1351,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraDivisionZone
   viewpointOverride: {fileID: 0}
-  cam: {fileID: 1713425845341471558}
+  cam: {fileID: 0}
   playerTag: Player
   use16x9Shape: 1
   waves:
@@ -1531,6 +1531,63 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: da170f3e3c1f4dd4a9ebc3b540a1e7e4, type: 3}
+--- !u!1001 &1324413203
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 696030789579157815, guid: 876e9b99ec7121b49b81532b4e258eec, type: 3}
+      propertyPath: m_Name
+      value: Main function new 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6779070337826793951, guid: 876e9b99ec7121b49b81532b4e258eec, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -5.689147
+      objectReference: {fileID: 0}
+    - target: {fileID: 6779070337826793951, guid: 876e9b99ec7121b49b81532b4e258eec, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -7.5559874
+      objectReference: {fileID: 0}
+    - target: {fileID: 6779070337826793951, guid: 876e9b99ec7121b49b81532b4e258eec, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -10
+      objectReference: {fileID: 0}
+    - target: {fileID: 6779070337826793951, guid: 876e9b99ec7121b49b81532b4e258eec, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6779070337826793951, guid: 876e9b99ec7121b49b81532b4e258eec, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6779070337826793951, guid: 876e9b99ec7121b49b81532b4e258eec, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6779070337826793951, guid: 876e9b99ec7121b49b81532b4e258eec, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6779070337826793951, guid: 876e9b99ec7121b49b81532b4e258eec, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6779070337826793951, guid: 876e9b99ec7121b49b81532b4e258eec, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6779070337826793951, guid: 876e9b99ec7121b49b81532b4e258eec, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 876e9b99ec7121b49b81532b4e258eec, type: 3}
 --- !u!1001 &1328366335
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1631,7 +1688,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraDivisionZone
   viewpointOverride: {fileID: 0}
-  cam: {fileID: 1713425845341471558}
+  cam: {fileID: 0}
   playerTag: Player
   use16x9Shape: 1
   waves: []
@@ -16769,83 +16826,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a3101e3729399b146a755216ed62638f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ResultsScreen
---- !u!114 &1713425845341471558 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 4761862906929816913, guid: 7b89b78897bb0cc4b9477ba04720004d, type: 3}
-  m_PrefabInstance: {fileID: 7416862733606501192}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d54a2ffbd18b418418ea08f9fe35502a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CameraFollow
---- !u!1001 &7416862733606501192
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 4761862906929816913, guid: 7b89b78897bb0cc4b9477ba04720004d, type: 3}
-      propertyPath: startingDivision
-      value: 
-      objectReference: {fileID: 1515629642}
-    - target: {fileID: 7236952791031708669, guid: 7b89b78897bb0cc4b9477ba04720004d, type: 3}
-      propertyPath: m_Name
-      value: Main function
-      objectReference: {fileID: 0}
-    - target: {fileID: 7257951068341678894, guid: 7b89b78897bb0cc4b9477ba04720004d, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 1.45
-      objectReference: {fileID: 0}
-    - target: {fileID: 7257951068341678894, guid: 7b89b78897bb0cc4b9477ba04720004d, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: -1.56
-      objectReference: {fileID: 0}
-    - target: {fileID: 7257951068341678894, guid: 7b89b78897bb0cc4b9477ba04720004d, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: -10
-      objectReference: {fileID: 0}
-    - target: {fileID: 7257951068341678894, guid: 7b89b78897bb0cc4b9477ba04720004d, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 7257951068341678894, guid: 7b89b78897bb0cc4b9477ba04720004d, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7257951068341678894, guid: 7b89b78897bb0cc4b9477ba04720004d, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7257951068341678894, guid: 7b89b78897bb0cc4b9477ba04720004d, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7257951068341678894, guid: 7b89b78897bb0cc4b9477ba04720004d, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7257951068341678894, guid: 7b89b78897bb0cc4b9477ba04720004d, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7257951068341678894, guid: 7b89b78897bb0cc4b9477ba04720004d, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 7b89b78897bb0cc4b9477ba04720004d, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 7416862733606501192}
   - {fileID: 1591700384}
   - {fileID: 134151280}
   - {fileID: 298631360}
@@ -16865,3 +16849,4 @@ SceneRoots:
   - {fileID: 864790836}
   - {fileID: 628170274}
   - {fileID: 1624598280}
+  - {fileID: 1324413203}

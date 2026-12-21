@@ -123,6 +123,7 @@ public class ShieldSkill : MonoBehaviour, ISkillCooldown
 		float incomingAngle = Mathf.Atan2(towardAttacker.y, towardAttacker.x) * Mathf.Rad2Deg;
 		float diff = Mathf.Abs(Mathf.DeltaAngle(FacingAngleDegrees, incomingAngle));
 
-		return diff <= BlockArcDegrees / 2f;
+		bool blocked = diff <= BlockArcDegrees / 2f;
+return blocked;
 	}
 }

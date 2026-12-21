@@ -308,7 +308,7 @@ public class GlopEnemy : EnemyBase
 		if (glob == null) return;
 
 		var projectile = glob.GetComponent<GlopProjectile>();
-		if (projectile != null) projectile.Launch(velocity);
+if (projectile != null) projectile.Launch(velocity);
 	}
 
 	private void SpawnPuddle(Vector2 position, float scale)

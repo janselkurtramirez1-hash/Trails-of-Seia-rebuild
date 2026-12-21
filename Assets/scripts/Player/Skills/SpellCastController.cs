@@ -71,7 +71,7 @@ public class SpellCastController : MonoBehaviour
 
 		m_castStartFrame = Time.frameCount;
 
-		Time.timeScale = slowMoTimeScale;
+Time.timeScale = slowMoTimeScale;
 		Time.fixedDeltaTime = m_originalFixedDeltaTime * slowMoTimeScale;
 
 		if (wandAnimator != null)
@@ -209,12 +209,12 @@ private void EndCast()
 		Time.timeScale = 1f;
 		Time.fixedDeltaTime = m_originalFixedDeltaTime;
 
-		OnGestureComplete?.Invoke(null, new List<Vector2>());
+OnGestureComplete?.Invoke(null, new List<Vector2>());
 	}
 
 private void CastRecognizedSpell(string name)
 	{
-		switch (name)
+switch (name)
 		{
 			case "sword":
 				if (CanUse(SkillId.Sword)) sword?.Activate(aim.AimAngleDegrees);

@@ -55,7 +55,7 @@ public class PitRespawn : MonoBehaviour
 		if (m_health.IsDead || Time.time < m_nextFallAllowed) return;
 		m_nextFallAllowed = Time.time + 0.2f;
 
-		m_health.TakeEnvironmentDamage(damage);
+m_health.TakeEnvironmentDamage(damage);
 
 		if (m_health.IsDead)
 		{

@@ -701,7 +701,7 @@ public class SwordSkill : MonoBehaviour, ISkillCooldown
 			knockDir.Normalize();
 
 			damageable.TakeDamage(new DamageInfo(damage, knockDir * knockback, isProjectile: false, source: DamageSource.Sword, swordPhase: phase));
-			SpawnHitEffect(hit.ClosestPoint(bladeCenter));
+SpawnHitEffect(hit.ClosestPoint(bladeCenter));
 		}
 	}
 

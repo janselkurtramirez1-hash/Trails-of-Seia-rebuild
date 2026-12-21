@@ -126,6 +126,7 @@ public class PlayerController : MonoBehaviour
 		m_dustParticle = GetComponentInChildren<ParticleSystem>();
 	}
 
+	private bool m_sfxWasGrounded; private float m_sfxLastVy; private float m_sfxStepTimer;
 	private void FixedUpdate()
 	{
 
@@ -135,6 +136,7 @@ public class PlayerController : MonoBehaviour
 
 		//Wall flags are probed once each, then combined, so a step costs 3 overlap queries instead of up to 5.
 		isGrounded = Physics2D.OverlapCircle(groundCheck.position, groundCheckRadius, whatIsGround);
+		 m_sfxWasGrounded = isGrounded; m_sfxLastVy = m_rb.linearVelocity.y; if (isGrounded && Mathf.Abs(m_rb.linearVelocity.x) > 0.5f) { m_sfxStepTimer -= step; if (m_sfxStepTimer <= 0f) { m_sfxStepTimer = 0.34f;  } } else { m_sfxStepTimer = 0f; }
 		m_onRightWall = Physics2D.OverlapCircle(position + grabRightOffset, grabCheckRadius, whatIsGround);
 		m_onLeftWall = Physics2D.OverlapCircle(position + grabLeftOffset, grabCheckRadius, whatIsGround);
 		m_onWall = m_onRightWall || m_onLeftWall;
@@ -299,6 +301,7 @@ public class PlayerController : MonoBehaviour
 		if(jumpPressed && isGrounded)
 		{
 			m_rb.linearVelocity = new Vector2(m_rb.linearVelocity.x, JumpForce);
+			Sfx.Play("jump", 0.7f, 0.05f);
 			m_jumpCutArmed = true;
 
 			// Jump puff removed.

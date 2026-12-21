@@ -174,6 +174,7 @@ public class PauseMenu : MonoBehaviour
 
 	public void Pause()
 	{
+		Sfx.Play("ui_pause", 0.7f);
 		if (m_paused) return;
 		m_paused = true;
 
@@ -196,6 +197,7 @@ public class PauseMenu : MonoBehaviour
 
 	public void Resume()
 	{
+		Sfx.Play("ui_back", 0.6f);
 		if (!m_paused) return;
 		RestoreGame();
 		if (m_open && !m_closing)
@@ -545,6 +547,7 @@ public class PauseMenu : MonoBehaviour
 
 	private void Activate(Item item)
 	{
+		Sfx.Play("ui_confirm", 0.6f);
 		if (item == null) return;
 
 		switch (item.kind)

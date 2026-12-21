@@ -47,7 +47,7 @@ public class EnergyBallProjectile : PoolObject
 	{
 		Vector2 point = other != null ? other.ClosestPoint(transform.position) : (Vector2)transform.position;
 
-		if (SpellImpactFX.instance != null)
+if (SpellImpactFX.instance != null)
 			SpellImpactFX.instance.PlayAt(point);
 
 		gameObject.SetActive(false);

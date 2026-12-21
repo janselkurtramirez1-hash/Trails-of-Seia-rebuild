@@ -36,6 +36,7 @@ public class SkillPickupZone : MonoBehaviour
 		if (m_collected) return;
 
 		m_collected = true;
+		bool firstSpell = !SkillTreeManager.SpellcastingUnlocked;
 		SkillTreeManager.Acquire(skill);
 		if (!string.IsNullOrEmpty(popupBody)) SkillPopup.Show(popupTitle, popupBody);
 	}

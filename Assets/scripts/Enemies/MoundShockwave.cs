@@ -79,7 +79,7 @@ public class MoundShockwave : PoolObject
 
 		SnapToFloor();
 		m_lastColumn = TileRippleEffect.GetColumn(transform.position);
-		TileRippleEffect.RaiseAt(transform.position + Vector3.down * 0.1f);
+TileRippleEffect.RaiseAt(transform.position + Vector3.down * 0.1f);
 	}
 
 	private void FixedUpdate()

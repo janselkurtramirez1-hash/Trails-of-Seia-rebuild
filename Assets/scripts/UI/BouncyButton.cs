@@ -23,9 +23,9 @@ public class BouncyButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 		m_press = false;
 	}
 
-	public void OnPointerEnter(PointerEventData eventData) { m_hover = true; }
+	public void OnPointerEnter(PointerEventData eventData) { if (!m_hover) Sfx.Play("ui_move", 0.5f); m_hover = true; }
 	public void OnPointerExit(PointerEventData eventData) { m_hover = false; m_press = false; }
-	public void OnPointerDown(PointerEventData eventData) { m_press = true; }
+	public void OnPointerDown(PointerEventData eventData) { Sfx.Play("ui_confirm", 0.6f); m_press = true; }
 	public void OnPointerUp(PointerEventData eventData) { m_press = false; }
 
 	private void Update()

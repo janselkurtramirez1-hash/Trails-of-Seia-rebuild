@@ -291,7 +291,7 @@ public class RangerEnemy : EnemyBase
 		RaiseAttackStruck();
 
 		if (PoolManager.instance != null)
-			PoolManager.instance.ReuseObject(arrowPrefab, spawnPos, Quaternion.Euler(0f, 0f, angle));
+PoolManager.instance.ReuseObject(arrowPrefab, spawnPos, Quaternion.Euler(0f, 0f, angle));
 
 		SetAttackCooldown(shootCooldown);
 	}

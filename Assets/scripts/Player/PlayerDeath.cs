@@ -73,7 +73,7 @@ public class PlayerDeath : MonoBehaviour
 		if (IsDead) return;
 		IsDead = true;
 
-		DisableControl();
+DisableControl();
 		PlayDeathAnimation();
 		StartCoroutine(GameOverRoutine());
 	}
