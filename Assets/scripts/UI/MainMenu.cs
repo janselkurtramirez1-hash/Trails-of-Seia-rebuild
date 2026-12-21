@@ -62,6 +62,33 @@ public class MainMenu : MonoBehaviour
 		if (carousel != null) carousel.MapConfirmed += PickMap;
 		if (skinCarousel != null) skinCarousel.SkinConfirmed += OnSkinConfirmed;
 
+		// Build polished Pause-Menu-styled screens inside the existing MainMenu page containers.
+		if (settingsPage != null)
+		{
+			var sUi = settingsPage.GetComponent<SettingsPanelUI>();
+			if (sUi == null) sUi = settingsPage.AddComponent<SettingsPanelUI>();
+			sUi.Initialize(Back);
+		}
+		if (achievementsPage != null)
+		{
+			var aUi = achievementsPage.GetComponent<AchievementsPanelUI>();
+			if (aUi == null) aUi = achievementsPage.AddComponent<AchievementsPanelUI>();
+			aUi.Initialize(Back);
+		}
+		if (leaderboardPage != null)
+		{
+			var lUi = leaderboardPage.GetComponent<LeaderboardMenuUI>();
+			if (lUi == null) lUi = leaderboardPage.AddComponent<LeaderboardMenuUI>();
+			lUi.Initialize(Back);
+		}
+		if (mapPage != null)
+		{
+			var mUi = mapPage.GetComponent<MapScreenUI>();
+			if (mUi == null) mUi = mapPage.AddComponent<MapScreenUI>();
+			var entries = carousel != null ? carousel.maps : null;
+			mUi.Initialize(entries, Back, PickMap);
+		}
+
 		if (zigzag == null) zigzag = ZigzagBorder.Create(GetComponentInParent<Canvas>().transform);
 		zigzag.CreateBackground(
 			settingsPage != null ? settingsPage.transform : null,
@@ -100,6 +127,11 @@ public class MainMenu : MonoBehaviour
 	private void OpenLeaderboard()
 	{
 		if (leaderboardBody != null) leaderboardBody.text = BuildLeaderboardText();
+		if (leaderboardPage != null)
+		{
+			var lUi = leaderboardPage.GetComponent<LeaderboardMenuUI>();
+			if (lUi != null) lUi.Refresh();
+		}
 		Go(leaderboardPage, 1);
 	}
 

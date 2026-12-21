@@ -113,6 +113,14 @@ public void CreateBackground(params Transform[] pages)
 		if (m_visible) m_chompClock = 0f;
 	}
 
+	/// <summary>Adjusts border band thickness and tooth depth (as fractions of screen height).</summary>
+	public void SetShape(float newThickness, float newToothDepth)
+	{
+		thickness = Mathf.Max(0f, newThickness);
+		toothDepth = Mathf.Max(0f, newToothDepth);
+		SetVerticesDirty();
+	}
+
 	private void Update()
 	{
 		float dt = Mathf.Min(Time.unscaledDeltaTime, 0.033f);

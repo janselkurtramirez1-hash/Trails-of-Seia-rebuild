@@ -409,6 +409,7 @@ public class ResultsScreen : MonoBehaviour
 	{
 		Time.timeScale = 1f;
 		RunStatsStore.ResetRun();
+		AchievementStore.ResetCurrentRun();
 		SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
 	}
 

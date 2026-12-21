@@ -554,6 +554,7 @@ public class BeamSkill : MonoBehaviour, ISkillCooldown
 		SpawnBlastRing();
 
 		OnFired?.Invoke();
+		Hitstop.Trigger(0.045f, 0.04f);
 
 		if (cam != null)
 		{

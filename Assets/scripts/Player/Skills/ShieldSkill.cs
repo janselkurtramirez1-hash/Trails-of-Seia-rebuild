@@ -124,6 +124,11 @@ public class ShieldSkill : MonoBehaviour, ISkillCooldown
 		float diff = Mathf.Abs(Mathf.DeltaAngle(FacingAngleDegrees, incomingAngle));
 
 		bool blocked = diff <= BlockArcDegrees / 2f;
-return blocked;
+		if (blocked)
+		{
+			Hitstop.Trigger(0.045f, 0.05f);
+			if (CameraFollow.Current != null) CameraFollow.Current.Shake(0.14f, 0.12f);
+		}
+		return blocked;
 	}
 }

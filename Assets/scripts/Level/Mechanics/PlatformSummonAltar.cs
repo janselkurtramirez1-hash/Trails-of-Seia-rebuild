@@ -234,6 +234,7 @@ public class PlatformSummonAltar : MonoBehaviour
 		m_activated = true;
 
 		if (m_crystalSr != null) m_crystalSr.color = activatedRuneColor;
+		AchievementStore.RecordAltarAwakened();
 		Sfx.Play("sigil_unlock", 0.65f, 0.04f);
 
 		if (CameraFollow.Current != null)

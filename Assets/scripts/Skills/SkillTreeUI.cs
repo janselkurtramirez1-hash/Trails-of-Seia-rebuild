@@ -280,6 +280,7 @@ public class SkillTreeUI : MonoBehaviour
 
 		if (m_border != null) Destroy(m_border.gameObject);
 		m_border = ZigzagBorder.Create(m_panel.transform);
+		m_border.SetShape(0.042f, 0.028f); // Max reach 7% top & bottom so teeth never overlap WindowRoot (12% inset)
 		m_border.transform.SetSiblingIndex(1);
 		m_border.SetVisible(true);
 
@@ -850,7 +851,7 @@ public class SkillTreeUI : MonoBehaviour
 
 		m_dim = MakeSlant("Dim", panelRect, Vector2.zero, Vector2.one, dimColor, 0f, 1f);
 
-		m_windowRoot = MakeRect("WindowRoot", panelRect, new Vector2(0.1f, 0.08f), new Vector2(0.9f, 0.92f));
+		m_windowRoot = MakeRect("WindowRoot", panelRect, new Vector2(0.09f, 0.12f), new Vector2(0.91f, 0.88f));
 		m_windowGroup = m_windowRoot.gameObject.AddComponent<CanvasGroup>();
 
 		var frame = MakeSlant("Frame", m_windowRoot, Vector2.zero, Vector2.one, frameColor, 0f, 1f);

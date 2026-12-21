@@ -34,6 +34,7 @@ public class RunStatsTracker : MonoBehaviour
 	private void Awake()
 	{
 		RunStatsStore.BeginMap(mapId);
+		AchievementStore.BeginRun(mapId);
 
 		if (playerHealth == null) playerHealth = FindAnyObjectByType<PlayerHealth>();
 		if (spellCast == null) spellCast = FindAnyObjectByType<SpellCastController>();

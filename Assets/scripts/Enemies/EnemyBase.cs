@@ -851,7 +851,14 @@ IgnorePlayerCollision();
 		m_flashRoutine = StartCoroutine(FlashRoutine());
 
 		if (m_currentHealth <= 0)
+		{
+			Hitstop.Trigger(0.052f, 0.04f);
 			Die();
+		}
+		else if (damage >= 8)
+		{
+			Hitstop.Trigger(0.025f, 0.08f);
+		}
 	}
 
 	private IEnumerator StunRoutine()
@@ -919,6 +926,7 @@ IgnorePlayerCollision();
 	{
 		IsDead = true;
 		SkillTreeManager.RegisterKill();
+		AchievementStore.RecordEnemyKill();
 		CancelAttack();
 		OnDeath();
 		Died?.Invoke();

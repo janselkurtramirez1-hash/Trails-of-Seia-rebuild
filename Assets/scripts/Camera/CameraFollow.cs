@@ -15,6 +15,14 @@ public class CameraFollow : MonoBehaviour
 	private const float smoothSpeed = 0.125f; //Smooth speed
 	public Vector3 offset;
 
+	[Header("Look-Ahead & Vertical Softness")]
+	[SerializeField] private bool enableLookAhead = true;
+	[SerializeField] private float lookAheadDistance = 2.6f;
+	[SerializeField] private float lookAheadSpeed = 4.2f;
+	[SerializeField] private float verticalDeadZone = 0.55f;
+	[SerializeField] private float horizontalSmooth = 7.5f;
+	[SerializeField] private float verticalSmooth = 4.6f;
+
 	[Header("Starting division")]
 	[Tooltip("Which division the camera should be locked to at scene start, before the player has triggered any zone yet.")]
 	[SerializeField] private CameraDivisionZone startingDivision;
@@ -42,6 +50,12 @@ public class CameraFollow : MonoBehaviour
 	private float m_shakeDuration;
 	private float m_shakeTimer;
 
+	private Rigidbody2D m_targetRb;
+	private PenAimController m_targetAim;
+	private float m_lookAheadX;
+	private float m_trackedY;
+	private bool m_hasTrackedY;
+
 	private void Awake()
 	{
 		Current = this;
@@ -54,8 +68,16 @@ public class CameraFollow : MonoBehaviour
 
 	private void Start()
 	{
+		CacheTargetRefs();
 		if (startingDivision != null)
 			SnapToDivision(startingDivision);
+	}
+
+	private void CacheTargetRefs()
+	{
+		if (target == null) return;
+		m_targetRb = target.GetComponent<Rigidbody2D>();
+		m_targetAim = target.GetComponentInChildren<PenAimController>(true);
 	}
 
 	private void FixedUpdate()
@@ -64,17 +86,41 @@ public class CameraFollow : MonoBehaviour
 
 		if (Mode != CameraFollowMode.Following || target == null) return;
 
-		// World space throughout: this camera and the player sit under different parents
-		// (Main Camera is a child of "Main function"), so raw local positions are not
-		// comparable, and division viewpoints are authored in world space.
-		Vector3 desiredPosition = target.position + offset;
-		desiredPosition.z = transform.position.z;
-		Vector3 smoothedPosition = Vector3.Lerp(transform.position, desiredPosition, smoothSpeed);
+		float dt = Time.fixedDeltaTime;
+		if (m_targetRb == null) CacheTargetRefs();
+
+		// Horizontal velocity + slight aim look-ahead so upcoming gaps & enemies read earlier.
+		float targetLook = 0f;
+		if (enableLookAhead)
+		{
+			float vx = m_targetRb != null ? m_targetRb.linearVelocity.x : 0f;
+			if (Mathf.Abs(vx) > 0.35f)
+				targetLook = Mathf.Clamp(vx / 7f, -1f, 1f) * lookAheadDistance;
+			else if (m_targetAim != null && InputSystem.BasicAttackHeld())
+				targetLook = Mathf.Clamp(m_targetAim.AimDirection.x, -1f, 1f) * (lookAheadDistance * 0.55f);
+		}
+		m_lookAheadX = Mathf.Lerp(m_lookAheadX, targetLook, 1f - Mathf.Exp(-lookAheadSpeed * dt));
+
+		// Soft vertical dead-zone so tiny hops don't bob the screen.
+		float desiredRawY = target.position.y + offset.y;
+		if (!m_hasTrackedY)
+		{
+			m_trackedY = desiredRawY;
+			m_hasTrackedY = true;
+		}
+		else if (Mathf.Abs(desiredRawY - m_trackedY) > verticalDeadZone)
+		{
+			m_trackedY = desiredRawY - Mathf.Sign(desiredRawY - m_trackedY) * verticalDeadZone;
+		}
+
+		Vector3 current = transform.position;
+		float desiredX = target.position.x + offset.x + m_lookAheadX;
+		float smoothedX = Mathf.Lerp(current.x, desiredX, 1f - Mathf.Exp(-horizontalSmooth * dt));
+		float smoothedY = Mathf.Lerp(current.y, m_trackedY, 1f - Mathf.Exp(-verticalSmooth * dt));
+		Vector3 smoothedPosition = new Vector3(smoothedX, smoothedY, current.z);
 
 		if (m_hasBounds)
 		{
-			// Only X/Y are corridor limits. Z is the camera's render depth — clamping it
-			// to a 2D bounds rectangle would push the camera through the sprite planes.
 			smoothedPosition.x = Mathf.Clamp(smoothedPosition.x, m_minBounds.x, m_maxBounds.x);
 			smoothedPosition.y = Mathf.Clamp(smoothedPosition.y, m_minBounds.y, m_maxBounds.y);
 		}
@@ -191,6 +237,8 @@ public class CameraFollow : MonoBehaviour
 	public void SetTarget(Transform targetToSet)
 	{
 		target = targetToSet;
+		CacheTargetRefs();
+		m_hasTrackedY = false;
 	}
 
 	/// <summary>The camera in the scene (registered in Awake). Lets effects call Current.Shake without a reference.</summary>
@@ -204,6 +252,9 @@ public class CameraFollow : MonoBehaviour
 		StopTransitionRoutine();
 		RemoveShake();
 
+		m_lookAheadX = 0f;
+		m_trackedY = target.position.y + offset.y;
+		m_hasTrackedY = true;
 		Vector3 desired = target.position + offset;
 		transform.position = new Vector3(desired.x, desired.y, transform.position.z);
 	}
@@ -280,6 +331,7 @@ public class CameraFollow : MonoBehaviour
 		StopTransitionRoutine();
 
 		Mode = CameraFollowMode.Following;
+		m_hasTrackedY = false;
 		m_hasBounds = zone.HasBounds;
 		if (m_hasBounds)
 		{

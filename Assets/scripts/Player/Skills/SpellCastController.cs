@@ -43,6 +43,7 @@ public class SpellCastController : MonoBehaviour
 	private void Awake()
 	{
 		m_originalFixedDeltaTime = Time.fixedDeltaTime;
+		slowMoTimeScale = GameSettings.EffectiveCastTimeScale();
 
 		//Heal takes no aim, so a reference is all it needs — resolve it if the field was left empty.
 		if (heal == null) heal = GetComponent<HealSkill>();

@@ -321,6 +321,8 @@ MonoBehaviour:
   triggerRange: 5
   warnTime: 0.7
   fallSpeed: 14
+  gravity: 38
+  maxFallSpeed: 28
   damage: 10
   resetDelay: 4
   groundMask:
@@ -7143,6 +7145,8 @@ MonoBehaviour:
   triggerRange: 5
   warnTime: 0.7
   fallSpeed: 14
+  gravity: 38
+  maxFallSpeed: 28
   damage: 10
   resetDelay: 4
   groundMask:
@@ -19402,6 +19406,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 3994034529018187151, guid: 876e9b99ec7121b49b81532b4e258eec, type: 3}
       insertIndex: -1
       addedObject: {fileID: 560473108}
+    - targetCorrespondingSourceObject: {fileID: 3994034529018187151, guid: 876e9b99ec7121b49b81532b4e258eec, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 560473118}
   m_SourcePrefab: {fileID: 100100000, guid: 876e9b99ec7121b49b81532b4e258eec, type: 3}
 --- !u!1 &526058430
 GameObject:
@@ -20523,6 +20530,38 @@ MonoBehaviour:
   groundMask:
     serializedVersion: 2
     m_Bits: 256
+--- !u!114 &560473118
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 560473097}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9273c17263897174fb03a94773d323fd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SeiaMovementJuice
+  controller: {fileID: 0}
+  rb: {fileID: 0}
+  rigRoot: {fileID: 0}
+  rigAim: {fileID: 0}
+  beam: {fileID: 0}
+  spellCast: {fileID: 0}
+  glowSprite: {fileID: 21300000, guid: 45c8b0031ae2f474596bb06f30cec210, type: 3}
+  fxMaterial: {fileID: 2100000, guid: 32c52ba552993cb4eba0e52afd8bd564, type: 2}
+  springSpeed: 16
+  landShakeMinSpeed: 11
+  runLeanDegrees: 6.5
+  runBobHeight: 0.06
+  runBobSpeed: 14
+  stepDustInterval: 0.22
+  ghostInterval: 0.026
+  ghostLifetime: 0.24
+  ghostColor: {r: 0.95, g: 0.42, b: 0.92, a: 0.52}
+  staffGlowColor: {r: 1, g: 0.55, b: 0.95, a: 0.65}
+  staffGlowIdleScale: 0.35
+  staffGlowActiveScale: 1.65
 --- !u!1 &564248814
 GameObject:
   m_ObjectHideFlags: 0
@@ -50409,6 +50448,8 @@ MonoBehaviour:
   triggerRange: 5
   warnTime: 0.7
   fallSpeed: 14
+  gravity: 38
+  maxFallSpeed: 28
   damage: 10
   resetDelay: 4
   groundMask:
@@ -54034,6 +54075,8 @@ MonoBehaviour:
   triggerRange: 5
   warnTime: 0.7
   fallSpeed: 14
+  gravity: 38
+  maxFallSpeed: 28
   damage: 10
   resetDelay: 4
   groundMask:
@@ -57710,6 +57753,8 @@ MonoBehaviour:
   triggerRange: 5
   warnTime: 0.7
   fallSpeed: 14
+  gravity: 38
+  maxFallSpeed: 28
   damage: 10
   resetDelay: 4
   groundMask:
@@ -81206,6 +81251,8 @@ MonoBehaviour:
   triggerRange: 5
   warnTime: 0.7
   fallSpeed: 14
+  gravity: 38
+  maxFallSpeed: 28
   damage: 10
   resetDelay: 4
   groundMask:

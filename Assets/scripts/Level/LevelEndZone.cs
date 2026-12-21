@@ -116,6 +116,7 @@ public class LevelEndZone : MonoBehaviour
 		};
 
 		LeaderboardSubmitResult submitted = LeaderboardStore.Submit(entry);
+		AchievementStore.RecordRunComplete(run, score);
 
 		Time.timeScale = 0f;
 		var data = new ResultsData

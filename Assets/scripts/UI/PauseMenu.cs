@@ -122,7 +122,8 @@ public class PauseMenu : MonoBehaviour
 	private void Awake()
 	{
 		m_font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-		if (spellCast != null && spellCast.slowMoTimeScale < 0.999f) m_slowMoStrength = spellCast.slowMoTimeScale;
+		m_slowMoStrength = GameSettings.SlowMoPower;
+		if (spellCast != null) spellCast.slowMoTimeScale = GameSettings.EffectiveCastTimeScale();
 		BuildUI();
 		m_panel.SetActive(false);
 	}
@@ -371,34 +372,28 @@ public class PauseMenu : MonoBehaviour
 
 	private void SetVolume(float value)
 	{
-		value = Mathf.Clamp01(value);
+		GameSettings.SetVolume(value);
 		if (value > 0.0001f) m_volumeBeforeMute = value;
-		AudioListener.volume = value;
 	}
 
 	private void SetMuted(bool muted)
 	{
-		if (muted)
-		{
-			if (AudioListener.volume > 0.0001f) m_volumeBeforeMute = AudioListener.volume;
-			AudioListener.volume = 0f;
-		}
-		else
-		{
-			AudioListener.volume = Mathf.Max(0.05f, m_volumeBeforeMute);
-		}
+		GameSettings.SetMuted(muted);
+		if (!muted) m_volumeBeforeMute = GameSettings.SavedVolume;
 	}
 
 	private void SetSlowMo(bool enabled)
 	{
+		GameSettings.SlowMoEnabled = enabled;
 		if (spellCast == null) return;
-		spellCast.slowMoTimeScale = enabled ? Mathf.Clamp(m_slowMoStrength, 0.05f, 1f) : 1f;
+		spellCast.slowMoTimeScale = GameSettings.EffectiveCastTimeScale();
 	}
 
 	private void SetSlowMoStrength(float value)
 	{
 		m_slowMoStrength = Mathf.Clamp(value, 0.05f, 1f);
-		if (spellCast != null && spellCast.slowMoTimeScale < 0.999f) spellCast.slowMoTimeScale = m_slowMoStrength;
+		GameSettings.SlowMoPower = m_slowMoStrength;
+		if (spellCast != null) spellCast.slowMoTimeScale = GameSettings.EffectiveCastTimeScale();
 	}
 
 	private static string QualityName()

@@ -3267,6 +3267,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 681686994}
+  - component: {fileID: 681686995}
   m_Layer: 5
   m_Name: MapPage
   m_TagString: Untagged
@@ -3302,6 +3303,36 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &681686995
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 681686993}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf2634a9ef640154eafea1d9eb5b5d55, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MapScreenUI
+  stage1Art:
+    sky: {fileID: -1955448553306655712, guid: 194d7ec2344e20e4f8e4b2a40c01915f, type: 3}
+    cloud1: {fileID: 8875591370243746762, guid: 968890fe1c5209241b443163794229af, type: 3}
+    cloud2: {fileID: -8267144598275211663, guid: c62a0d7aead2265419129c0ac9ff986a, type: 3}
+    cloud3: {fileID: -5731500140864086410, guid: ec17bfac6205a554aa784d02b4e827ad, type: 3}
+    hills: {fileID: 5489337440669673932, guid: 5b37dcf53ec0e464ba382fb5a17321d2, type: 3}
+    tree1: {fileID: -4832618155596115187, guid: 2db2b08c42d514441b4bb48856f6e2c8, type: 3}
+    tree2: {fileID: 4296731722166109183, guid: 3b7da7fc586f264459cf3b20caae648d, type: 3}
+    tree3: {fileID: -3819293021117696179, guid: 1998717d8b2776046aec3594e2aafd4f, type: 3}
+    house1: {fileID: -7411974349392773033, guid: 3809bf53537e63541be70195350446d7, type: 3}
+    house2: {fileID: 7130627388057041330, guid: eb66304e26aafb549826b5c472d91357, type: 3}
+    fence: {fileID: -5397573168801136404, guid: 9bbb6a768a8414e41b5f874ccb36993f, type: 3}
+    lampPost: {fileID: 6864307162720162125, guid: c88eb0125f0a3b84b8e9d8633b967999, type: 3}
+    bush1: {fileID: -3956231219045124126, guid: cfd12ec30cae0544ba89881da71b71ec, type: 3}
+    bush2: {fileID: 8931794057646554146, guid: 8440820a66f47af4eab94b7e5e428117, type: 3}
+    longGroundPlatform: {fileID: -8412932400423491393, guid: 9070f5c9d3ca7b04286503c8e5bd3ee2, type: 3}
+    groundPlatform: {fileID: -2398740509848533606, guid: 6d44ae89e0e2bec4c9367718aecacb7e, type: 3}
+    floatingPlatform: {fileID: -3223786809542888324, guid: 50ec30111c6115747bc429c3a2512f91, type: 3}
 --- !u!1 &684892068
 GameObject:
   m_ObjectHideFlags: 0
