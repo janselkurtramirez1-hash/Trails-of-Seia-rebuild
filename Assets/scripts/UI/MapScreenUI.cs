@@ -160,6 +160,7 @@ public class MapScreenUI : MonoBehaviour
 	private SpringBtn m_backBtn;
 	private SpringBtn m_playBtn;
 	private readonly List<PillTab> m_tabs = new List<PillTab>();
+	private GameObject m_tabLine;
 
 	private Sprite m_radialGlowSprite;
 	private Sprite m_scrimSprite;
@@ -250,7 +251,9 @@ public class MapScreenUI : MonoBehaviour
 		}
 
 		// Clicking directly on the stage card launches the selected stage
-		if (Input.GetMouseButtonDown(0) && m_cardHolder != null &&
+		// The arrows sit on the card's edges, so clicking them must not also launch the stage.
+		bool onArrow = (m_prevBtn != null && m_prevBtn.hovered) || (m_nextBtn != null && m_nextBtn.hovered);
+		if (!onArrow && Input.GetMouseButtonDown(0) && m_cardHolder != null &&
 		    RectTransformUtility.RectangleContainsScreenPoint(m_cardHolder, mouse, null))
 		{
 			Confirm();
@@ -449,7 +452,10 @@ public class MapScreenUI : MonoBehaviour
 		}
 		if (m_cardOutline != null)
 		{
-			m_cardOutline.color = Color.Lerp(FrameColor, GoldColor, 0.2f + 0.25f * pulse);
+			bool overCard = RectTransformUtility.RectangleContainsScreenPoint(m_cardHolder, m_lastMouse, null);
+			m_cardOutline.color = overCard
+				? Color.Lerp(GoldColor, Color.white, 0.35f * pulse)
+				: Color.Lerp(FrameColor, GoldColor, 0.2f + 0.25f * pulse);
 		}
 
 		// Live score count-up & achievement progress bar lerp
@@ -573,7 +579,7 @@ public class MapScreenUI : MonoBehaviour
 		for (int i = 0; i < transform.childCount; i++)
 		{
 			var ch = transform.GetChild(i);
-			if (ch.name != "ZigzagBackground" && ch.name != "MapWindowRoot" && ch.name != "MapInfoCard")
+			if (ch.name != "ZigzagBackground" && ch.name != "SpeedLines" && ch.name != "MapWindowRoot" && ch.name != "MapInfoCard")
 				ch.gameObject.SetActive(false);
 		}
 	}
@@ -587,67 +593,57 @@ public class MapScreenUI : MonoBehaviour
 
 		HideLegacyChildren();
 
-		// Exact same two-panel silhouette & proportions as Settings, Achievements & Leaderboard!
+		// The stage art floats straight on the background; only the info card keeps a panel.
 		m_windowRoot = MakeRect("MapWindowRoot", transform, new Vector2(0.06f, 0.125f), new Vector2(0.60f, 0.805f));
 		m_windowGroup = m_windowRoot.gameObject.AddComponent<CanvasGroup>();
 
-		var frame = MakeSlant("Frame", m_windowRoot, Vector2.zero, Vector2.one, FrameColor, 0f, 1f);
-		frame.rectTransform.offsetMin = new Vector2(-12f, -12f);
-		frame.rectTransform.offsetMax = new Vector2(12f, 12f);
-		frame.gameObject.AddComponent<DancingBorder>().bobHeight = 4f;
-
-		MakeSlant("Window", m_windowRoot, Vector2.zero, Vector2.one, WindowColor, 0f, 1f);
-		MakeSlant("AccentBand", m_windowRoot, new Vector2(0.72f, 0f), new Vector2(0.84f, 1f), new Color(0.30f, 0.10f, 0.40f, 0.35f), 140f, 1f);
-		MakeSlant("AccentLine", m_windowRoot, new Vector2(0.86f, 0f), new Vector2(0.875f, 1f), new Color(FrameColor.r, FrameColor.g, FrameColor.b, 0.25f), 140f, 1f);
 
 		// Header strip matching Settings / Achievements / Leaderboard.
 		m_headerGroup = MakeRect("HeaderGroup", m_windowRoot, Vector2.zero, Vector2.one);
-		MakeSlant("HeaderStrip", m_headerGroup, new Vector2(0f, 0.875f), new Vector2(0.50f, 0.985f), FrameColor, 38f, 0.8f);
-		var hdr = MakeLabel("HeaderText", m_headerGroup, new Vector2(0.045f, 0.875f), new Vector2(0.49f, 0.985f), 34, Color.white, TextAnchor.MiddleLeft);
+		var hdr = MakeLabel("HeaderText", m_headerGroup, new Vector2(0f, 0.885f), new Vector2(0.60f, 0.985f), 44, Color.white, TextAnchor.MiddleLeft);
 		hdr.text = "SELECT STAGE";
 		var hs = hdr.gameObject.AddComponent<Shadow>();
 		hs.effectColor = new Color(0.10f, 0.04f, 0.15f, 0.9f);
 		hs.effectDistance = new Vector2(3f, -3f);
 
-		m_indexText = MakeLabel("StageCount", m_headerGroup, new Vector2(0.55f, 0.885f), new Vector2(0.955f, 0.972f), 22, GoldColor, TextAnchor.MiddleRight);
+		m_indexText = MakeLabel("StageCount", m_headerGroup, new Vector2(0.60f, 0.885f), new Vector2(1f, 0.972f), 22, GoldColor, TextAnchor.MiddleRight);
 
 		// Quick stage number tabs (01..05)
 		RebuildTabs();
 
-		// Hero Stage Showcase Card holder (framed cleanly inside the window)
-		m_cardHolder = MakeRect("CardHolder", m_windowRoot, new Vector2(0.095f, 0.13f), new Vector2(0.905f, 0.765f));
+		// Hero stage showcase card, slanted to match the info card
+		m_cardHolder = MakeRect("CardHolder", m_windowRoot, new Vector2(0f, 0.135f), new Vector2(1f, 0.855f));
 		m_cardFrameRect = MakeRect("CardFrame", m_cardHolder, Vector2.zero, Vector2.one);
 
-		var shadow = MakeSlant("Shadow", m_cardFrameRect, Vector2.zero, Vector2.one, new Color(0f, 0f, 0f, 0.55f), 0f, 1f);
-		shadow.rectTransform.offsetMin = new Vector2(7f, -9f);
-		shadow.rectTransform.offsetMax = new Vector2(7f, -9f);
+		var shadow = MakeSlant("Shadow", m_cardFrameRect, Vector2.zero, Vector2.one, new Color(0f, 0f, 0f, 0.45f), 34f, 1f);
+		shadow.rectTransform.offsetMin = new Vector2(10f, -12f);
+		shadow.rectTransform.offsetMax = new Vector2(10f, -12f);
 
-		m_cardOutline = MakeSlant("Outline", m_cardFrameRect, Vector2.zero, Vector2.one, FrameColor, 0f, 1f);
+		m_cardOutline = MakeSlant("Outline", m_cardFrameRect, Vector2.zero, Vector2.one, FrameColor, 34f, 1f);
 		m_cardOutline.rectTransform.offsetMin = new Vector2(-5f, -5f);
 		m_cardOutline.rectTransform.offsetMax = new Vector2(5f, 5f);
 
-		var maskRect = MakeRect("CardMask", m_cardFrameRect, Vector2.zero, Vector2.one);
-		maskRect.gameObject.AddComponent<RectMask2D>();
-		var bg = maskRect.gameObject.AddComponent<Image>();
-		bg.color = new Color(0.12f, 0.05f, 0.18f, 1f);
-		bg.raycastTarget = false;
+		var mask = MakeSlant("CardMask", m_cardFrameRect, Vector2.zero, Vector2.one, new Color(0.12f, 0.05f, 0.18f, 1f), 34f, 1f);
+		mask.gameObject.AddComponent<Mask>();
+		var maskRect = mask.rectTransform;
+
 
 		BuildStage1Diorama(maskRect);
 		BuildFallbackCard(maskRect);
 
-		// Sleek slanted left/right arrows flanking the hero card
-		m_prevBtn = BuildBtn("PrevArrow", m_windowRoot, new Vector2(0.024f, 0.37f), new Vector2(0.078f, 0.525f), "<", 32, ButtonColor, SelectedColor);
-		m_nextBtn = BuildBtn("NextArrow", m_windowRoot, new Vector2(0.922f, 0.37f), new Vector2(0.976f, 0.525f), ">", 32, ButtonColor, SelectedColor);
+		// Slanted left/right arrows overlapping the card edges
+		m_prevBtn = BuildBtn("PrevArrow", m_windowRoot, new Vector2(-0.027f, 0.42f), new Vector2(0.040f, 0.57f), "<", 32, ButtonColor, SelectedColor);
+		m_nextBtn = BuildBtn("NextArrow", m_windowRoot, new Vector2(0.960f, 0.42f), new Vector2(1.027f, 0.57f), ">", 32, ButtonColor, SelectedColor);
 
-		// Footer strip with BACK + PLAY buttons
+		// BACK + PLAY, with the key hints underneath
 		m_footerGroup = MakeRect("FooterGroup", m_windowRoot, Vector2.zero, Vector2.one);
-		MakeSlant("FooterStrip", m_footerGroup, new Vector2(0f, 0.018f), new Vector2(0.60f, 0.082f), new Color(0.18f, 0.06f, 0.25f, 0.92f), 28f, 1f);
-		var hints = MakeLabel("Hints", m_footerGroup, new Vector2(0.035f, 0.018f), new Vector2(0.58f, 0.082f), 17, new Color(TextColor.r, TextColor.g, TextColor.b, 0.78f), TextAnchor.MiddleLeft);
+		var hints = MakeLabel("Hints", m_footerGroup, new Vector2(0f, -0.065f), new Vector2(1f, -0.005f), 16, new Color(TextColor.r, TextColor.g, TextColor.b, 0.7f), TextAnchor.MiddleLeft);
 		hints.text = "A / D  STAGE      ENTER  PLAY      ESC  BACK";
 		hints.horizontalOverflow = HorizontalWrapMode.Overflow;
 
-		m_backBtn = BuildBtn("BackBtn", m_footerGroup, new Vector2(0.625f, 0.018f), new Vector2(0.785f, 0.082f), "BACK", 21, ButtonColor, SelectedColor);
-		m_playBtn = BuildBtn("PlayBtn", m_footerGroup, new Vector2(0.805f, 0.018f), new Vector2(0.965f, 0.082f), "PLAY", 22, PlayColor, PlayHoverColor);
+		m_backBtn = BuildBtn("BackBtn", m_footerGroup, new Vector2(0.625f, 0.018f), new Vector2(0.795f, 0.09f), "BACK", 21, ButtonColor, SelectedColor);
+		m_playBtn = BuildBtn("PlayBtn", m_footerGroup, new Vector2(0.825f, 0.018f), new Vector2(0.995f, 0.09f), "PLAY", 22, PlayColor, PlayHoverColor);
+
 
 		// Right-side stage detail card (exact same slot as Settings / Achievements / Leaderboard!)
 		m_infoRoot = MakeRect("MapInfoCard", transform, new Vector2(0.635f, 0.36f), new Vector2(0.94f, 0.77f));
@@ -691,10 +687,19 @@ public class MapScreenUI : MonoBehaviour
 		if (m_windowRoot == null) return;
 
 		int count = Mathf.Min(m_maps.Count, 6);
+
+		// A line joining the tabs, so they read as a path through the stages
+		if (m_tabLine != null) Destroy(m_tabLine);
+		if (count > 1)
+		{
+			m_tabLine = MakeSlant("TabLine", m_windowRoot, new Vector2(0.040f, 0.051f), new Vector2(0.040f + (count - 1) * 0.110f, 0.057f), new Color(FrameColor.r, FrameColor.g, FrameColor.b, 0.6f), 0f, 1f).gameObject;
+			m_tabLine.transform.SetAsFirstSibling();
+		}
+
 		for (int i = 0; i < count; i++)
 		{
-			float x0 = 0.095f + i * 0.092f;
-			var rt = MakeRect("StageTab_" + i, m_windowRoot, new Vector2(x0, 0.788f), new Vector2(x0 + 0.080f, 0.848f));
+			float x0 = i * 0.110f;
+			var rt = MakeRect("StageTab_" + i, m_windowRoot, new Vector2(x0, 0.022f), new Vector2(x0 + 0.080f, 0.086f));
 			var outl = MakeSlant("Outline", rt, Vector2.zero, Vector2.one, new Color(1f, 1f, 1f, 0f), 16f, 1f);
 			outl.rectTransform.offsetMin = new Vector2(-2f, -2f);
 			outl.rectTransform.offsetMax = new Vector2(2f, 2f);
