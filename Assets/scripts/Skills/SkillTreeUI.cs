@@ -181,6 +181,7 @@ public class SkillTreeUI : MonoBehaviour
 		SkillTreeManager.OnSkillAcquired += HandleSkillAcquired;
 		SkillTreeManager.OnPointsGained += HandlePointsGained;
 		SceneManager.sceneLoaded += HandleSceneLoaded;
+		ZigzagBorder.RegisterInteractiveTest(IsPointerOverControl);
 	}
 
 	private void OnDisable()
@@ -189,6 +190,16 @@ public class SkillTreeUI : MonoBehaviour
 		SkillTreeManager.OnSkillAcquired -= HandleSkillAcquired;
 		SkillTreeManager.OnPointsGained -= HandlePointsGained;
 		SceneManager.sceneLoaded -= HandleSceneLoaded;
+		ZigzagBorder.UnregisterInteractiveTest(IsPointerOverControl);
+	}
+
+	private bool IsPointerOverControl(Vector2 screenPos)
+	{
+		if (!m_open || m_closing) return false;
+		if (m_closeRect != null && RectTransformUtility.RectangleContainsScreenPoint(m_closeRect, screenPos, null)) return true;
+		for (int i = 0; i < m_nodes.Count; i++)
+			if (m_nodes[i].appear >= 0.6f && m_nodes[i].rect != null && RectTransformUtility.RectangleContainsScreenPoint(m_nodes[i].rect, screenPos, null)) return true;
+		return false;
 	}
 
 	private void Start()
@@ -277,6 +288,7 @@ public class SkillTreeUI : MonoBehaviour
 		m_footerText.text = string.Empty;
 
 		m_panel.SetActive(true);
+		Sfx.Play("skill_open", 0.65f);
 
 		if (m_border != null) Destroy(m_border.gameObject);
 		m_border = ZigzagBorder.Create(m_panel.transform);
@@ -308,6 +320,7 @@ public class SkillTreeUI : MonoBehaviour
 
 		m_closing = true;
 		m_closeClock = 0f;
+		Sfx.Play("ui_back", 0.6f);
 		if (m_border != null) m_border.SetVisible(false);
 	}
 
@@ -367,7 +380,9 @@ public class SkillTreeUI : MonoBehaviour
 		bool moved = (mouse - m_lastMouse).sqrMagnitude > 0.25f;
 		m_lastMouse = mouse;
 
-		m_closeHover = RectTransformUtility.RectangleContainsScreenPoint(m_closeRect, mouse, null);
+		bool closeHov = RectTransformUtility.RectangleContainsScreenPoint(m_closeRect, mouse, null);
+		if (closeHov && !m_closeHover) Sfx.Play("skill_hover", 0.5f);
+		m_closeHover = closeHov;
 
 		int hovered = -1;
 		for (int i = 0; i < m_nodes.Count; i++)
@@ -415,6 +430,7 @@ public class SkillTreeUI : MonoBehaviour
 		if (index < 0 || index >= m_nodes.Count || index == m_selected) return;
 
 		m_selected = index;
+		Sfx.Play("skill_hover", 0.55f);
 		m_nodes[index].scaleVelocity += 3.5f;
 		m_nodes[index].rect.SetAsLastSibling();
 	}
@@ -429,12 +445,14 @@ public class SkillTreeUI : MonoBehaviour
 
 		if (success)
 		{
+			Sfx.Play("skill_upgrade", 0.7f);
 			node.flash = 1f;
 			m_shake = 1f;
 			SpawnShards(node);
 		}
 		else
 		{
+			Sfx.Play("skill_error", 0.55f);
 			node.shake = 1f;
 		}
 	}

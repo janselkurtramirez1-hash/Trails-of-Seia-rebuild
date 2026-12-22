@@ -38,6 +38,11 @@ public class StageIntroCinematic : MonoBehaviour
 	[SerializeField] private Color titleColor = new Color(1f, 0.96f, 0.92f);
 	[SerializeField] private Color subtitleColor = new Color(1f, 0.78f, 0.86f);
 
+	[Header("Audio")]
+	[Range(0f, 1f)] [SerializeField] private float ambienceVolume = 0.75f;
+	[SerializeField] private float ambienceMinPitch = 0.82f;
+	[SerializeField] private float ambienceMaxPitch = 1.08f;
+
 	[Header("HUD")]
 	[Tooltip("Hidden during the intro and faded in when the player gets control.")]
 	[SerializeField] private GameObject[] hideDuringIntro;
@@ -84,6 +89,8 @@ public class StageIntroCinematic : MonoBehaviour
 	private Vector2[] m_hudHome;
 	private float[] m_hudDir;
 	private Coroutine m_textRoutine;
+	private AudioSource m_ambienceSource;
+	private float m_barOpen;
 	private float m_elapsed;
 	private bool m_finishing;
 
@@ -124,6 +131,7 @@ public class StageIntroCinematic : MonoBehaviour
 
 	private void OnDestroy()
 	{
+		StopAmbience();
 		if (!IsPlaying) return;
 
 		IsPlaying = false;
@@ -172,13 +180,32 @@ private IEnumerator Play()
 		// The bars already cover the whole screen, so dropping the black cover is invisible. The camera starts scrolling
 		// back toward the start the moment they begin to open.
 		SetFade(0f);
+		m_barOpen = 0f;
+		StartAmbience();
 		m_textRoutine = StartCoroutine(TextTimeline());
-		StartCoroutine(Tween(1.4f, t => { SetBars(Ease(t)); m_hintGroup.alpha = t * 0.6f; }));
-		yield return Tween(forwardDuration, t => SetCamera(ScrollProgress(t)));
+		StartCoroutine(Tween(1.4f, t =>
+		{
+			m_barOpen = Ease(t);
+			SetBars(m_barOpen);
+			m_hintGroup.alpha = t * 0.6f;
+		}));
+		yield return Tween(forwardDuration, t =>
+		{
+			SetCamera(ScrollProgress(t));
+			UpdateAmbienceForScroll(ScrollSpeed(t));
+		});
 
 		HideText();
 		m_cam.transform.position = m_startCam;
-		Coroutine barsOut = StartCoroutine(Tween(1f, t => { SetBarHeight(m_barHeight * (1f - Ease(t))); m_hintGroup.alpha = (1f - t) * 0.6f; }));
+		float endVol = m_ambienceSource != null ? m_ambienceSource.volume : ambienceVolume * 0.35f;
+		float endPitch = m_ambienceSource != null ? m_ambienceSource.pitch : ambienceMinPitch;
+		Coroutine barsOut = StartCoroutine(Tween(1f, t =>
+		{
+			float e = Ease(t);
+			SetBarHeight(m_barHeight * (1f - e));
+			m_hintGroup.alpha = (1f - t) * 0.6f;
+			SetAmbience(Mathf.Lerp(endVol, 0f, e), Mathf.Lerp(endPitch, ambienceMinPitch * 0.92f, e));
+		}));
 		yield return Walk();
 		yield return barsOut;
 
@@ -215,7 +242,8 @@ private IEnumerator Walk()
 
 	private IEnumerator SkipRoutine()
 	{
-		yield return Tween(0.3f, t => { SetFade(t); m_hintGroup.alpha = (1f - t) * 0.6f; });
+		float startVol = m_ambienceSource != null ? m_ambienceSource.volume : 0f;
+		yield return Tween(0.3f, t => { SetFade(t); m_hintGroup.alpha = (1f - t) * 0.6f; SetAmbienceVolume(Mathf.Lerp(startVol, 0f, t)); });
 
 		m_cam.transform.position = m_startCam;
 		SnapPlayer(m_origin.x);
@@ -231,6 +259,7 @@ private IEnumerator Walk()
 
 	private void Finish()
 	{
+		StopAmbience();
 		m_finishing = true;
 		IsPlaying = false;
 		InputSystem.Blocked = false;
@@ -290,6 +319,53 @@ private IEnumerator Walk()
 		m_lineGroup.alpha = 0f;
 	}
 
+	private void StartAmbience()
+	{
+		if (!Sfx.Enabled) return;
+		AudioClip clip = Sfx.Get("intro_ambience");
+		if (clip == null) return;
+
+		if (m_ambienceSource == null)
+		{
+			m_ambienceSource = gameObject.AddComponent<AudioSource>();
+			m_ambienceSource.playOnAwake = false;
+			m_ambienceSource.spatialBlend = 0f;
+			m_ambienceSource.loop = false;
+		}
+		m_ambienceSource.clip = clip;
+		m_ambienceSource.volume = 0f;
+		m_ambienceSource.pitch = ambienceMinPitch;
+		m_ambienceSource.Play();
+	}
+
+	private void UpdateAmbienceForScroll(float speed01)
+	{
+		if (m_ambienceSource == null) return;
+		float vol = Mathf.Lerp(ambienceVolume * 0.35f, ambienceVolume, speed01) * m_barOpen;
+		float pitch = Mathf.Lerp(ambienceMinPitch, ambienceMaxPitch, speed01);
+		SetAmbience(vol, pitch);
+	}
+
+	private void SetAmbience(float volume, float pitch)
+	{
+		if (m_ambienceSource == null) return;
+		m_ambienceSource.volume = Mathf.Clamp01(volume);
+		m_ambienceSource.pitch = pitch;
+	}
+
+	private void SetAmbienceVolume(float volume)
+	{
+		if (m_ambienceSource != null) m_ambienceSource.volume = Mathf.Clamp01(volume);
+	}
+
+	private void StopAmbience()
+	{
+		if (m_ambienceSource == null) return;
+		m_ambienceSource.Stop();
+		Destroy(m_ambienceSource);
+		m_ambienceSource = null;
+	}
+
 	// ---------------------------------------------------------------- helpers
 
 	private IEnumerator Tween(float duration, System.Action<float> apply)
@@ -317,7 +393,17 @@ private IEnumerator Walk()
 		m_cam.transform.position = new Vector3(x, y, m_startCam.z);
 	}
 
-/// <summary>Constant-speed scroll (eased in at the start) with one jump forward at the halfway flash.</summary>
+	/// <summary>Normalized camera scroll speed (0..1) matching the ease-in / cruise / ease-out curve of ScrollProgress.</summary>
+	private static float ScrollSpeed(float t)
+	{
+		const float easeIn = 0.05f;
+		const float easeOut = 0.12f;
+		if (t < easeIn) return Mathf.Clamp01(t / easeIn);
+		if (t <= 1f - easeOut) return 1f;
+		return Mathf.Clamp01((1f - t) / easeOut);
+	}
+
+	/// <summary>Constant-speed scroll (eased in at the start) with one jump forward at the halfway flash.</summary>
 private static float ScrollProgress(float t)
 	{
 		// Constant-speed scroll, eased in at the start and out at the end. Returns 1 (far point) down to 0 (stage start).

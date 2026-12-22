@@ -138,6 +138,7 @@ public class BeamSkill : MonoBehaviour, ISkillCooldown
 	private readonly Vector3[] m_arcBuffer = new Vector3[arcSegments];
 
 	private Transform m_tip;
+	private AudioSource m_loopSource;
 	private static Sprite s_fallbackDisc;
 	private static Sprite s_fallbackRing;
 	private static Material s_fallbackMat;
@@ -198,7 +199,34 @@ public class BeamSkill : MonoBehaviour, ISkillCooldown
 		}
 
 		BuildEnhancedVisuals();
+		BuildAudio();
 		HideAll();
+	}
+
+	private void BuildAudio()
+	{
+		m_loopSource = gameObject.AddComponent<AudioSource>();
+		m_loopSource.playOnAwake = false;
+		m_loopSource.loop = true;
+		m_loopSource.spatialBlend = 0f;
+		m_loopSource.volume = 0f;
+	}
+
+	private void StartBeamLoop()
+	{
+		if (m_loopSource == null || !Sfx.Enabled) return;
+		AudioClip clip = Sfx.Get("beam_loop");
+		if (clip == null) return;
+		m_loopSource.clip = clip;
+		m_loopSource.volume = 0f;
+		m_loopSource.pitch = 1f;
+		m_loopSource.Play();
+	}
+
+	private void StopBeamLoop()
+	{
+		if (m_loopSource != null && m_loopSource.isPlaying)
+			m_loopSource.Stop();
 	}
 
 	private void AddLine(LineRenderer line, ref int index)
@@ -394,6 +422,7 @@ public class BeamSkill : MonoBehaviour, ISkillCooldown
 		m_angularVelocity = 0f;
 		m_state = State.Charging;
 		m_stateTimer = chargeDuration;
+		Sfx.Play("beam_charge", 0.85f);
 
 		if (pivot != null) pivot.gameObject.SetActive(true);
 		SetLinesEnabled(false);
@@ -427,6 +456,9 @@ public class BeamSkill : MonoBehaviour, ISkillCooldown
 
 	public void Deactivate()
 	{
+		bool wasFiring = m_state == State.Firing;
+		StopBeamLoop();
+		if (wasFiring) Sfx.Play("beam_end", 0.72f);
 		m_state = State.Idle;
 		HideAll();
 	}
@@ -503,11 +535,19 @@ public class BeamSkill : MonoBehaviour, ISkillCooldown
 		bool hitSomething = UpdateBeam();
 
 		// Sustained heavy screen shake while shooting the beam!
+		float fade = Mathf.Clamp01(m_stateTimer / Mathf.Max(0.01f, fadeOutTime));
 		if (cam != null)
 		{
-			float fade = Mathf.Clamp01(m_stateTimer / Mathf.Max(0.01f, fadeOutTime));
 			float shakeMag = (sustainShakeMagnitude + (hitSomething ? hitExtraShake : 0f)) * fade;
 			cam.MaintainShake(shakeMag, 0.14f);
+		}
+		if (m_loopSource != null && m_loopSource.isPlaying)
+		{
+			float enter = Mathf.Clamp01(m_firingElapsed / 0.10f);
+			float targetVol = Sfx.Enabled ? (hitSomething ? 0.62f : 0.48f) * enter * fade : 0f;
+			float targetPitch = hitSomething ? 1.05f : 1.0f;
+			m_loopSource.volume = Mathf.MoveTowards(m_loopSource.volume, targetVol, dt * 6f);
+			m_loopSource.pitch = Mathf.MoveTowards(m_loopSource.pitch, targetPitch, dt * 4f);
 		}
 
 		m_tickTimer -= Time.deltaTime;
@@ -554,6 +594,8 @@ public class BeamSkill : MonoBehaviour, ISkillCooldown
 		SpawnBlastRing();
 
 		OnFired?.Invoke();
+		Sfx.Play("beam_fire", 0.92f);
+		StartBeamLoop();
 		Hitstop.Trigger(0.045f, 0.04f);
 
 		if (cam != null)

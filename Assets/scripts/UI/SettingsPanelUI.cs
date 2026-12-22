@@ -93,6 +93,20 @@ public class SettingsPanelUI : MonoBehaviour
 			m_items[i].flash = 0f;
 		}
 		UpdateInfoCard();
+		ZigzagBorder.RegisterInteractiveTest(IsPointerOverControl);
+	}
+
+	private void OnDisable()
+	{
+		ZigzagBorder.UnregisterInteractiveTest(IsPointerOverControl);
+	}
+
+	private bool IsPointerOverControl(Vector2 screenPos)
+	{
+		if (!isActiveAndEnabled || !m_built) return false;
+		for (int i = 0; i < m_items.Count; i++)
+			if (m_items[i].rect != null && RectTransformUtility.RectangleContainsScreenPoint(m_items[i].rect, screenPos, null)) return true;
+		return false;
 	}
 
 	private void Update()
@@ -167,6 +181,7 @@ public class SettingsPanelUI : MonoBehaviour
 		index = (index + m_items.Count) % m_items.Count;
 		if (index == m_selected) return;
 		m_selected = index;
+		Sfx.Play("ui_move", 0.5f);
 		m_items[index].scaleVelocity += 3.5f;
 		m_infoPunch = 1f;
 		UpdateInfoCard();
@@ -182,6 +197,7 @@ public class SettingsPanelUI : MonoBehaviour
 		}
 		else if (item.kind == Kind.Toggle || item.kind == Kind.Cycle)
 		{
+			Sfx.Play("ui_toggle", 0.6f);
 			item.step(direction);
 			item.flash = 1f;
 		}
@@ -190,12 +206,12 @@ public class SettingsPanelUI : MonoBehaviour
 	private void Activate(Item item)
 	{
 		if (item == null) return;
-		Sfx.Play("ui_confirm", 0.6f);
 		if (item.kind == Kind.Toggle || item.kind == Kind.Cycle)
 		{
 			Adjust(item, 1);
 			return;
 		}
+		Sfx.Play("ui_confirm", 0.6f);
 		if (item.kind == Kind.Slider) return;
 		item.scaleVelocity += 5f;
 		item.flash = 1f;

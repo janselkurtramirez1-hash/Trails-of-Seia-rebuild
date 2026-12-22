@@ -76,6 +76,7 @@ public class PitRespawn : MonoBehaviour
 		AchievementStore.RecordPitFall();
 
 		m_health.TakeEnvironmentDamage(damage);
+		Sfx.Play("pit_fall_skill", 0.72f);
 
 		if (m_health.IsDead)
 		{

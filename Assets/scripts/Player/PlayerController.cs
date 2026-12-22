@@ -272,6 +272,7 @@ public class PlayerController : MonoBehaviour
 			if (InputSystem.Dash())
 			{
 				isDashing = true;
+				Sfx.Play("dash_skill", 0.72f, 0.06f);
 
 				PoolManager.instance.ReuseObject(dashEffect, transform.position, Quaternion.identity);
 
@@ -321,18 +322,21 @@ public class PlayerController : MonoBehaviour
 				m_rb.linearVelocity = new Vector2(-m_onWallSide * wallClimbForce.x, wallClimbForce.y);
 			else
 				m_rb.linearVelocity = new Vector2(-m_onWallSide * wallJumpForce.x, wallJumpForce.y);
+			Sfx.Play("wall_kick_skill", 0.62f, 0.07f);
 		}
 		else if(jumpPressed && !isGrounded && m_extraJumps > 0 && SkillTreeManager.IsActive(SkillId.DoubleJump))
 		{
 			m_rb.linearVelocity = new Vector2(m_rb.linearVelocity.x, JumpForce * extraJumpMultiplier);
 			m_extraJumps--;
 			m_jumpCutArmed = true;
+			Sfx.Play("double_jump_skill", 0.68f, 0.06f);
 
 			// Jump puff removed.
 		}
 		else if(jumpPressed && m_groundedRemember > 0f)
 		{
 			m_rb.linearVelocity = new Vector2(m_rb.linearVelocity.x, JumpForce);
+			Sfx.Play("jump", 0.7f, 0.05f);
 			m_jumpCutArmed = true;
 
 			// Jump puff removed.

@@ -41,5 +41,6 @@ public class BasicAttackSkill : MonoBehaviour
 			: (Vector2)player.position + aimDirection * spawnDistance;
 
 		PoolManager.instance.ReuseObject(energyBallPrefab, spawnPos, Quaternion.Euler(0f, 0f, aimAngleDegrees));
+		Sfx.Play("bolt_skill_shot", 0.36f, 0.09f);
 	}
 }

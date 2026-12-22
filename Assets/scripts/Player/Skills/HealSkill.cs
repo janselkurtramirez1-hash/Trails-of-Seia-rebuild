@@ -52,6 +52,7 @@ public class HealSkill : MonoBehaviour, ISkillCooldown
 		m_readyTime = Time.time + CooldownLength;
 
 		SpawnEffect();
+		Sfx.Play("heal_skill", 0.8f, 0.04f);
 		if (SkillTreeManager.Level(SkillId.Heal) >= 3) StartRegen();
 		return true;
 	}
@@ -73,6 +74,7 @@ public class HealSkill : MonoBehaviour, ISkillCooldown
 			yield return wait;
 			if (health == null || health.IsDead) break;
 			health.Heal(regenPerTick);
+			Sfx.Play("heal_regen_tick", 0.36f, 0.06f);
 		}
 		m_regenRoutine = null;
 	}

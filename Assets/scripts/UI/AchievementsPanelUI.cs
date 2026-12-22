@@ -123,6 +123,26 @@ public class AchievementsPanelUI : MonoBehaviour
 		m_detailBarDisplay = 0f;
 		m_lastMouse = Input.mousePosition;
 		RebuildList();
+		ZigzagBorder.RegisterInteractiveTest(IsPointerOverControl);
+	}
+
+	private void OnDisable()
+	{
+		ZigzagBorder.UnregisterInteractiveTest(IsPointerOverControl);
+	}
+
+	private bool IsPointerOverControl(Vector2 screenPos)
+	{
+		if (!isActiveAndEnabled || !m_built) return false;
+		if (m_backRect != null && RectTransformUtility.RectangleContainsScreenPoint(m_backRect, screenPos, null)) return true;
+		for (int i = 0; i < m_tabs.Count; i++)
+			if (m_tabs[i].rect != null && RectTransformUtility.RectangleContainsScreenPoint(m_tabs[i].rect, screenPos, null)) return true;
+		if (m_scroll != null && m_scroll.viewport != null && RectTransformUtility.RectangleContainsScreenPoint(m_scroll.viewport, screenPos, null))
+		{
+			for (int i = 0; i < m_cards.Count; i++)
+				if (m_cards[i].rect != null && RectTransformUtility.RectangleContainsScreenPoint(m_cards[i].rect, screenPos, null)) return true;
+		}
+		return false;
 	}
 
 	private void Update()
@@ -173,7 +193,9 @@ public class AchievementsPanelUI : MonoBehaviour
 		m_lastMouse = mouse;
 
 		// Back button hover / click
-		m_backHover = m_backRect != null && RectTransformUtility.RectangleContainsScreenPoint(m_backRect, mouse, null);
+		bool backHov = m_backRect != null && RectTransformUtility.RectangleContainsScreenPoint(m_backRect, mouse, null);
+		if (backHov && !m_backHover) Sfx.Play("ui_move", 0.5f);
+		m_backHover = backHov;
 		if (Input.GetMouseButtonDown(0) && m_backHover)
 		{
 			m_backFlashAmt = 1f;
@@ -187,6 +209,7 @@ public class AchievementsPanelUI : MonoBehaviour
 		for (int i = 0; i < m_tabs.Count; i++)
 		{
 			bool hov = RectTransformUtility.RectangleContainsScreenPoint(m_tabs[i].rect, mouse, null);
+			if (hov && !m_tabs[i].hovered) Sfx.Play("ui_move", 0.5f);
 			m_tabs[i].hovered = hov;
 			if (hov && Input.GetMouseButtonDown(0))
 			{
@@ -208,6 +231,7 @@ public class AchievementsPanelUI : MonoBehaviour
 					if (Input.GetMouseButtonDown(0))
 					{
 						SelectCard(i, false);
+						Sfx.Play("ui_confirm", 0.55f);
 						m_cards[i].flash = 0.85f;
 						m_cards[i].scaleVelocity += 4.5f;
 					}
@@ -224,6 +248,7 @@ public class AchievementsPanelUI : MonoBehaviour
 		if (index == m_selected) return;
 
 		m_selected = index;
+		Sfx.Play("ui_move", 0.5f);
 		m_cards[index].scaleVelocity += 3.5f;
 		m_cards[index].rect.SetAsLastSibling();
 		m_infoPunch = 1f;

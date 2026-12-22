@@ -111,6 +111,23 @@ public class LeaderboardMenuUI : MonoBehaviour
 		m_shownScore = 0f;
 		m_lastMouse = Input.mousePosition;
 		Refresh();
+		ZigzagBorder.RegisterInteractiveTest(IsPointerOverControl);
+	}
+
+	private void OnDisable()
+	{
+		ZigzagBorder.UnregisterInteractiveTest(IsPointerOverControl);
+	}
+
+	private bool IsPointerOverControl(Vector2 screenPos)
+	{
+		if (!isActiveAndEnabled || !m_built) return false;
+		if (m_backRect != null && RectTransformUtility.RectangleContainsScreenPoint(m_backRect, screenPos, null)) return true;
+		for (int i = 0; i < m_tabs.Count; i++)
+			if (m_tabs[i].rect != null && RectTransformUtility.RectangleContainsScreenPoint(m_tabs[i].rect, screenPos, null)) return true;
+		for (int i = 0; i < m_rows.Count; i++)
+			if (m_rows[i].rect != null && RectTransformUtility.RectangleContainsScreenPoint(m_rows[i].rect, screenPos, null)) return true;
+		return false;
 	}
 
 	private void Update()
@@ -143,7 +160,9 @@ public class LeaderboardMenuUI : MonoBehaviour
 		m_lastMouse = mouse;
 
 		// Back button hover / click
-		m_backHover = m_backRect != null && RectTransformUtility.RectangleContainsScreenPoint(m_backRect, mouse, null);
+		bool backHov = m_backRect != null && RectTransformUtility.RectangleContainsScreenPoint(m_backRect, mouse, null);
+		if (backHov && !m_backHover) Sfx.Play("ui_move", 0.5f);
+		m_backHover = backHov;
 		if (Input.GetMouseButtonDown(0) && m_backHover)
 		{
 			m_backFlashAmt = 1f;
@@ -157,6 +176,7 @@ public class LeaderboardMenuUI : MonoBehaviour
 		for (int i = 0; i < m_tabs.Count; i++)
 		{
 			bool hov = RectTransformUtility.RectangleContainsScreenPoint(m_tabs[i].rect, mouse, null);
+			if (hov && !m_tabs[i].hovered) Sfx.Play("ui_move", 0.5f);
 			m_tabs[i].hovered = hov;
 			if (hov && Input.GetMouseButtonDown(0))
 			{
@@ -181,6 +201,7 @@ public class LeaderboardMenuUI : MonoBehaviour
 				if (Input.GetMouseButtonDown(0))
 				{
 					SelectRow(i);
+					Sfx.Play("ui_confirm", 0.55f);
 					m_rows[i].flash = 0.85f;
 					m_rows[i].scaleVelocity += 4.5f;
 				}
@@ -221,6 +242,7 @@ public class LeaderboardMenuUI : MonoBehaviour
 		if (index == m_selected) return;
 
 		m_selected = index;
+		Sfx.Play("ui_move", 0.5f);
 		m_rows[index].scaleVelocity += 3.5f;
 		m_rows[index].rect.SetAsLastSibling();
 		m_infoPunch = 1f;

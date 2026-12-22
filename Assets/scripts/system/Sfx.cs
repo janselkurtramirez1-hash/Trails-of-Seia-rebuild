@@ -5,7 +5,7 @@ using System.Collections.Generic;
 public static class Sfx
 {
     /// <summary>Master switch. false = every Sfx.Play call is silent. Set true to bring sound back.</summary>
-	public static bool Enabled = false;
+	public static bool Enabled = true;
 
 	/// <summary>Clip name used for footsteps. Change per region (e.g. "step_stone" in the City).</summary>
     public static string StepSurface = "step_grass";

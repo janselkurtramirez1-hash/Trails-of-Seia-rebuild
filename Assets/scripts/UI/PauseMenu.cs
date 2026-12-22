@@ -521,6 +521,7 @@ public class PauseMenu : MonoBehaviour
 
 		m_selected = index;
 		m_armed = null;
+		Sfx.Play("ui_move", 0.5f);
 		m_items[index].scaleVelocity += 3.5f;
 	}
 
@@ -535,6 +536,7 @@ public class PauseMenu : MonoBehaviour
 		}
 		else if (item.kind == Kind.Toggle || item.kind == Kind.Cycle)
 		{
+			Sfx.Play("ui_toggle", 0.6f);
 			item.step(direction);
 			item.flash = 1f;
 		}
@@ -542,7 +544,6 @@ public class PauseMenu : MonoBehaviour
 
 	private void Activate(Item item)
 	{
-		Sfx.Play("ui_confirm", 0.6f);
 		if (item == null) return;
 
 		switch (item.kind)
@@ -555,6 +556,7 @@ public class PauseMenu : MonoBehaviour
 				return;
 		}
 
+		Sfx.Play("ui_confirm", 0.6f);
 		item.scaleVelocity += 5f;
 
 		if (item.confirm && m_armed != item)

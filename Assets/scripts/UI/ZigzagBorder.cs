@@ -38,6 +38,25 @@ public class ZigzagBorder : MaskableGraphic
 	private float m_show;
 	private float m_chompClock = 999f;
 
+	private static readonly List<System.Func<Vector2, bool>> s_interactiveTests = new List<System.Func<Vector2, bool>>();
+
+	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+	private static void ResetStatics()
+	{
+		s_interactiveTests.Clear();
+	}
+
+	/// <summary>Registers a hit-test callback for procedural UI controls so clicking them does not trigger a background chomp.</summary>
+	public static void RegisterInteractiveTest(System.Func<Vector2, bool> test)
+	{
+		if (test != null && !s_interactiveTests.Contains(test)) s_interactiveTests.Add(test);
+	}
+
+	public static void UnregisterInteractiveTest(System.Func<Vector2, bool> test)
+	{
+		if (test != null) s_interactiveTests.Remove(test);
+	}
+
 	public static ZigzagBorder Create(Transform canvas)
 	{
 		var go = new GameObject("ZigzagBorder", typeof(RectTransform), typeof(CanvasRenderer), typeof(ZigzagBorder));
@@ -274,6 +293,10 @@ private Color Sample(float x, Rect r, float time, float shift)
 		}
 #endif
 		if (!pressed) return false;
+		for (int i = 0; i < s_interactiveTests.Count; i++)
+		{
+			if (s_interactiveTests[i] != null && s_interactiveTests[i](position)) return false;
+		}
 		if (EventSystem.current == null) return true;
 
 		var data = new PointerEventData(EventSystem.current) { position = position };

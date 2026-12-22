@@ -72,6 +72,7 @@ public class PlayerDeath : MonoBehaviour
 	{
 		if (IsDead) return;
 		IsDead = true;
+		Sfx.Play("player_skill_death", 0.85f);
 
 DisableControl();
 		PlayDeathAnimation();

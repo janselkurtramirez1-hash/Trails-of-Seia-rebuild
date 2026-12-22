@@ -74,6 +74,7 @@ public class SpellCastController : MonoBehaviour
 
 Time.timeScale = slowMoTimeScale;
 		Time.fixedDeltaTime = m_originalFixedDeltaTime * slowMoTimeScale;
+		Sfx.Play("spell_slowmo_enter", 0.7f);
 
 		if (wandAnimator != null)
 			wandAnimator.SetTrigger(PullWand);
@@ -184,6 +185,7 @@ private void EndCast()
 		m_screenPath.Clear();
 
 		CastRecognizedSpell(recognized);
+		if (scored && string.IsNullOrEmpty(recognized)) Sfx.Play("spell_cast_fail", 0.55f, 0.05f);
 		if (scored) OnGestureScored?.Invoke(recognized, Mathf.Clamp01(gestureScore));
 		OnGestureComplete?.Invoke(recognized, path);
 	}
@@ -209,6 +211,7 @@ private void EndCast()
 
 		Time.timeScale = 1f;
 		Time.fixedDeltaTime = m_originalFixedDeltaTime;
+		Sfx.Play("spell_cast_fail", 0.45f, 0.05f);
 
 OnGestureComplete?.Invoke(null, new List<Vector2>());
 	}

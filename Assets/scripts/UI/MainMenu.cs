@@ -121,6 +121,7 @@ public class MainMenu : MonoBehaviour
 	private void Back()
 	{
 		if (m_page == mainPage) return;
+		Sfx.Play("ui_back", 0.6f);
 		Go(m_page == skinPage ? mapPage : m_page == mapPage ? modePage : mainPage, -1);
 	}
 
@@ -145,6 +146,7 @@ public class MainMenu : MonoBehaviour
 	private IEnumerator ZigzagTransition(GameObject next)
 	{
 		bool covered = false;
+		Sfx.Play("ui_swipe", 0.55f);
 		ZigzagSwipe.Play(() => covered = true);
 		while (ZigzagSwipe.IsRunning && !covered) yield return null;
 
@@ -217,6 +219,7 @@ public class MainMenu : MonoBehaviour
 
 	private IEnumerator Sweep(int direction)
 	{
+		Sfx.Play("ui_swipe", 0.5f);
 		m_wipe.gameObject.SetActive(true);
 		m_wipe.SetAsLastSibling();
 		const float duration = 0.45f;

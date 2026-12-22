@@ -22662,6 +22662,54 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!1 &620211953
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 620211955}
+  - component: {fileID: 620211954}
+  m_Layer: 0
+  m_Name: Stage1Ambience
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &620211954
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 620211953}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 75f12bb6774e8d14c99cc28ce8bd1c01, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StageAmbience
+  clipName: stage1_ambience
+  volume: 0.35
+  fadeInSeconds: 2.5
+  waitForIntro: 1
+--- !u!4 &620211955
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 620211953}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &623625108
 GameObject:
   m_ObjectHideFlags: 0
@@ -63245,6 +63293,9 @@ MonoBehaviour:
   barShare: 0.12
   titleColor: {r: 1, g: 0.96, b: 0.92, a: 1}
   subtitleColor: {r: 1, g: 0.78, b: 0.86, a: 1}
+  ambienceVolume: 0.75
+  ambienceMinPitch: 0.82
+  ambienceMaxPitch: 1.08
   hideDuringIntro:
   - {fileID: 1218920905}
   - {fileID: 1021048409}
@@ -95863,3 +95914,4 @@ SceneRoots:
   - {fileID: 2523337}
   - {fileID: 1702188574}
   - {fileID: 983666873}
+  - {fileID: 620211955}

@@ -43,6 +43,7 @@ public class ShieldSkill : MonoBehaviour, ISkillCooldown
 
 		if (shieldVisual != null) shieldVisual.gameObject.SetActive(true);
 		PositionVisual();
+		Sfx.Play("shield_skill_up", 0.78f, 0.04f);
 	}
 
 	public void Deactivate()
@@ -112,6 +113,8 @@ public class ShieldSkill : MonoBehaviour, ISkillCooldown
 
 		int absorbed = Mathf.Min(amount, m_barrier);
 		m_barrier -= absorbed;
+		if (m_barrier <= 0)
+			Sfx.Play("shield_skill_break", 0.85f, 0.04f);
 		return amount - absorbed;
 	}
 
@@ -126,6 +129,7 @@ public class ShieldSkill : MonoBehaviour, ISkillCooldown
 		bool blocked = diff <= BlockArcDegrees / 2f;
 		if (blocked)
 		{
+			Sfx.Play("shield_skill_block", 0.85f, 0.05f);
 			Hitstop.Trigger(0.045f, 0.05f);
 			if (CameraFollow.Current != null) CameraFollow.Current.Shake(0.14f, 0.12f);
 		}

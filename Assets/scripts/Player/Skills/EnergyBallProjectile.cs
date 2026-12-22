@@ -35,17 +35,18 @@ public class EnergyBallProjectile : PoolObject
 		{
 			var damageable = other.GetComponent<IDamageable>();
 			damageable?.TakeDamage(new DamageInfo(damage, (Vector2)transform.right * knockbackForce, isProjectile: true, source: DamageSource.Missile));
-			Impact(other);
+			Impact(other, true);
 			return;
 		}
 
 		if ((mask & obstacleLayer) != 0)
-			Impact(other);
+			Impact(other, false);
 	}
 
-	private void Impact(Collider2D other)
+	private void Impact(Collider2D other, bool hitEnemy)
 	{
 		Vector2 point = other != null ? other.ClosestPoint(transform.position) : (Vector2)transform.position;
+		Sfx.Play("bolt_skill_hit", hitEnemy ? 0.42f : 0.24f, 0.1f);
 
 if (SpellImpactFX.instance != null)
 			SpellImpactFX.instance.PlayAt(point);

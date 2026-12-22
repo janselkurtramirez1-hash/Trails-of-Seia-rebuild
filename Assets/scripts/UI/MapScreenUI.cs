@@ -188,6 +188,25 @@ public class MapScreenUI : MonoBehaviour
 		m_featDisplayed = 0f;
 		m_lastMouse = Input.mousePosition;
 		RefreshStage(false);
+		ZigzagBorder.RegisterInteractiveTest(IsPointerOverControl);
+	}
+
+	private void OnDisable()
+	{
+		ZigzagBorder.UnregisterInteractiveTest(IsPointerOverControl);
+	}
+
+	private bool IsPointerOverControl(Vector2 screenPos)
+	{
+		if (!isActiveAndEnabled || !m_built) return false;
+		if (m_prevBtn != null && m_prevBtn.interactable && m_prevBtn.rect != null && RectTransformUtility.RectangleContainsScreenPoint(m_prevBtn.rect, screenPos, null)) return true;
+		if (m_nextBtn != null && m_nextBtn.interactable && m_nextBtn.rect != null && RectTransformUtility.RectangleContainsScreenPoint(m_nextBtn.rect, screenPos, null)) return true;
+		if (m_backBtn != null && m_backBtn.interactable && m_backBtn.rect != null && RectTransformUtility.RectangleContainsScreenPoint(m_backBtn.rect, screenPos, null)) return true;
+		if (m_playBtn != null && m_playBtn.interactable && m_playBtn.rect != null && RectTransformUtility.RectangleContainsScreenPoint(m_playBtn.rect, screenPos, null)) return true;
+		for (int i = 0; i < m_tabs.Count; i++)
+			if (m_tabs[i].rect != null && RectTransformUtility.RectangleContainsScreenPoint(m_tabs[i].rect, screenPos, null)) return true;
+		if (m_cardHolder != null && RectTransformUtility.RectangleContainsScreenPoint(m_cardHolder, screenPos, null)) return true;
+		return false;
 	}
 
 	private void OnDestroy()

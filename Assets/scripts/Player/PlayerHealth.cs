@@ -92,6 +92,7 @@ private void Awake()
 
 		m_rb.linearVelocity = ResolveKnockback(info.knockback);
 		OnHit?.Invoke(amount);
+		Sfx.Play("player_skill_hurt", 0.8f, 0.05f);
 
 		if (controller != null)
 		{

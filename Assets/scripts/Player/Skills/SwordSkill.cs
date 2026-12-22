@@ -125,6 +125,7 @@ public class SwordSkill : MonoBehaviour, ISkillCooldown
 
 	private Transform m_staffTip;
 	private bool m_staffTipSearched;
+	private AudioSource m_spinLoopSource;
 
 	//The tip of the wand: the sword orbits, is thrown from and returns to this point. Falls back to the player's body when there is no rig.
 	private Transform StaffTip
@@ -173,7 +174,34 @@ public class SwordSkill : MonoBehaviour, ISkillCooldown
 			chain.positionCount = Mathf.Max(2, chainSegments);
 		}
 
+		BuildAudio();
 		Deactivate();
+	}
+
+	private void BuildAudio()
+	{
+		m_spinLoopSource = gameObject.AddComponent<AudioSource>();
+		m_spinLoopSource.playOnAwake = false;
+		m_spinLoopSource.loop = true;
+		m_spinLoopSource.spatialBlend = 0f;
+		m_spinLoopSource.volume = 0f;
+	}
+
+	private void StartSpinLoop()
+	{
+		if (m_spinLoopSource == null || !Sfx.Enabled) return;
+		AudioClip clip = Sfx.Get("sword_skill_spin_loop");
+		if (clip == null) return;
+		m_spinLoopSource.clip = clip;
+		m_spinLoopSource.volume = 0.25f;
+		m_spinLoopSource.pitch = 0.85f;
+		m_spinLoopSource.Play();
+	}
+
+	private void StopSpinLoop()
+	{
+		if (m_spinLoopSource != null && m_spinLoopSource.isPlaying)
+			m_spinLoopSource.Stop();
 	}
 
 	private void Start()
@@ -220,6 +248,7 @@ public class SwordSkill : MonoBehaviour, ISkillCooldown
 
 	private void OnDestroy()
 	{
+		StopSpinLoop();
 		for (int i = 0; i < m_blades.Count; i++)
 		{
 			if (m_blades[i].sweep != null) Destroy(m_blades[i].sweep.gameObject);
@@ -342,10 +371,12 @@ public class SwordSkill : MonoBehaviour, ISkillCooldown
 
 		PlaceOnOrbit(false);
 		ClearTrails();
+		Sfx.Play("sword_skill_summon", 0.78f, 0.04f);
 	}
 
 	public void Deactivate()
 	{
+		StopSpinLoop();
 		m_state = State.Idle;
 		m_cooldownEnd = 0f;
 
@@ -413,6 +444,8 @@ public class SwordSkill : MonoBehaviour, ISkillCooldown
 
 		for (int i = 0; i < m_bladeCount; i++)
 			m_blades[i].nextHitTime.Clear();
+
+		StartSpinLoop();
 	}
 
 	private void UpdateSpinning()
@@ -424,6 +457,14 @@ public class SwordSkill : MonoBehaviour, ISkillCooldown
 		float speed = Mathf.Lerp(spinStartSpeed, spinMaxSpeed, ramp) * m_spinSpeedMultiplier;
 		float delta = speed * SpinSign * Time.deltaTime;
 		float previous = m_spinAngle;
+
+		if (m_spinLoopSource != null && m_spinLoopSource.isPlaying)
+		{
+			float targetVol = Sfx.Enabled ? Mathf.Lerp(0.4f, 0.62f, ramp) : 0f;
+			float targetPitch = Mathf.Lerp(0.85f, 1.25f, ramp) * (m_spinSpeedMultiplier > 1f ? 1.12f : 1f);
+			m_spinLoopSource.volume = Mathf.MoveTowards(m_spinLoopSource.volume, targetVol, Time.deltaTime * 4f);
+			m_spinLoopSource.pitch = Mathf.MoveTowards(m_spinLoopSource.pitch, targetPitch, Time.deltaTime * 3f);
+		}
 
 		m_spinAngle += delta;
 		PlaceOnOrbit(false);
@@ -451,6 +492,7 @@ public class SwordSkill : MonoBehaviour, ISkillCooldown
 
 	private void Throw()
 	{
+		StopSpinLoop();
 		m_state = State.Throwing;
 
 		LaunchBlade(m_blades[0]);
@@ -481,6 +523,7 @@ public class SwordSkill : MonoBehaviour, ISkillCooldown
 
 		ApplySword(blade);
 		ClearTrail(blade);
+		Sfx.Play("sword_skill_throw", 0.85f, 0.06f);
 	}
 
 	private void UpdateThrowing()
@@ -555,6 +598,7 @@ public class SwordSkill : MonoBehaviour, ISkillCooldown
 
 		ApplySword(blade);
 		SpawnHitEffect(point);
+		Sfx.Play("sword_skill_embed", 0.82f, 0.05f);
 	}
 
 	private void UpdateEmbedded(Blade blade)
@@ -570,6 +614,7 @@ public class SwordSkill : MonoBehaviour, ISkillCooldown
 		blade.returnSpeed = returnStartSpeed;
 		if (blade.sweep != null) blade.sweep.Clear();
 		blade.nextHitTime.Clear();
+		Sfx.Play("sword_skill_return", 0.8f, 0.05f);
 	}
 
 	private void UpdateReturning(Blade blade)
@@ -582,6 +627,7 @@ public class SwordSkill : MonoBehaviour, ISkillCooldown
 		if (distance <= catchDistance)
 		{
 			HideBlade(blade);
+			Sfx.Play("sword_skill_catch", 0.75f, 0.05f);
 			return;
 		}
 
@@ -701,7 +747,9 @@ public class SwordSkill : MonoBehaviour, ISkillCooldown
 			knockDir.Normalize();
 
 			damageable.TakeDamage(new DamageInfo(damage, knockDir * knockback, isProjectile: false, source: DamageSource.Sword, swordPhase: phase));
-SpawnHitEffect(hit.ClosestPoint(bladeCenter));
+			float hitVol = phase == SwordHitPhase.Throw ? 0.82f : (phase == SwordHitPhase.Return ? 0.72f : 0.62f);
+			Sfx.Play("sword_skill_hit", hitVol, phase == SwordHitPhase.Spin ? 0.08f : 0.06f);
+			SpawnHitEffect(hit.ClosestPoint(bladeCenter));
 		}
 	}
 

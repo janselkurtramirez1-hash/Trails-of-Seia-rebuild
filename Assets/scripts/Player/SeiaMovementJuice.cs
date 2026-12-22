@@ -67,6 +67,8 @@ public class SeiaMovementJuice : MonoBehaviour
 	private Transform m_staffGlow;
 	private SpriteRenderer m_staffGlowSr;
 	private float m_staffGlowBlend;
+	private TrailRenderer m_playerTrail;
+	private bool m_trailBaseEmitting;
 
 	private static Sprite s_fallbackDisc;
 	private static Sprite s_fallbackRing;
@@ -81,6 +83,11 @@ public class SeiaMovementJuice : MonoBehaviour
 		if (rigRoot == null && rigAim != null) rigRoot = rigAim.transform;
 		if (beam == null) beam = GetComponentInChildren<BeamSkill>(true);
 		if (spellCast == null) spellCast = GetComponentInChildren<SpellCastController>(true);
+		if (controller != null)
+		{
+			m_playerTrail = controller.GetComponent<TrailRenderer>();
+			if (m_playerTrail != null) m_trailBaseEmitting = m_playerTrail.emitting;
+		}
 
 		if (rigRoot != null)
 		{
@@ -159,6 +166,7 @@ public class SeiaMovementJuice : MonoBehaviour
 				m_squashX = Mathf.Lerp(1.08f, 1.28f, impact);
 				m_squashY = Mathf.Lerp(0.92f, 0.70f, impact);
 				SpawnDustPuff(GetFeetPos(), Mathf.RoundToInt(Mathf.Lerp(5f, 13f, impact)), Mathf.Lerp(1.2f, 3.2f, impact), Mathf.Lerp(0.20f, 0.36f, impact));
+				Sfx.Play("player_land", Mathf.Lerp(0.28f, 0.68f, impact), 0.08f);
 
 				if (-m_lastVy >= landShakeMinSpeed && CameraFollow.Current != null)
 					CameraFollow.Current.Shake(Mathf.Lerp(0.06f, 0.14f, impact), 0.10f);
@@ -180,6 +188,7 @@ public class SeiaMovementJuice : MonoBehaviour
 			{
 				m_stepDustTimer = stepDustInterval;
 				SpawnDustPuff(GetFeetPos() + new Vector3(0f, 0.06f, 0f), 2, 0.9f, 0.16f);
+				Sfx.Play(Sfx.StepSurface, 0.22f, 0.1f);
 			}
 		}
 		else
@@ -187,7 +196,7 @@ public class SeiaMovementJuice : MonoBehaviour
 			m_stepDustTimer = 0.05f;
 		}
 
-		// 4. Dash stretch + translucent afterimage ghosts!
+		// 4. Dash stretch + translucent afterimage ghosts (suppress the Player TrailRenderer while dashing).
 		if (controller.isDashing)
 		{
 			if (!m_wasDashing)
@@ -195,6 +204,11 @@ public class SeiaMovementJuice : MonoBehaviour
 				m_squashX = 1.26f;
 				m_squashY = 0.78f;
 				m_ghostTimer = 0f;
+				if (m_playerTrail != null)
+				{
+					m_playerTrail.emitting = false;
+					m_playerTrail.Clear();
+				}
 			}
 
 			m_ghostTimer -= dt;
@@ -203,6 +217,10 @@ public class SeiaMovementJuice : MonoBehaviour
 				m_ghostTimer = ghostInterval;
 				SpawnDashGhost();
 			}
+		}
+		else if (m_wasDashing && m_playerTrail != null)
+		{
+			m_playerTrail.emitting = m_trailBaseEmitting;
 		}
 
 		// Spring back squash/stretch, lean & bob smoothly.
